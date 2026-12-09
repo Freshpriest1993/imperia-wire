@@ -640,13 +640,14 @@ document.getElementById("stop-transmission")
 
         canvas.height = Math.ceil(paperHeight);
 
-        // Paper background
-        ctx.fillStyle = "#e4d9bb";
-        ctx.fillRect(
-            0, 0,
-            canvas.width,
-            canvas.height
-        );
+        // IW-005A / IW-015: Custom paper appearance
+const appearance = window.wireAppearance.drawPaper(
+    ctx,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+);
 
         // Paper border
         ctx.strokeStyle = "#b3a68a";
@@ -659,7 +660,7 @@ document.getElementById("stop-transmission")
         );
 
         // International wire header
-        ctx.fillStyle = "#302c22";
+        ctx.fillStyle = appearance.ink;
         ctx.textAlign = "center";
         ctx.font = "28px Courier New, monospace";
 
@@ -679,7 +680,7 @@ document.getElementById("stop-transmission")
 
         // Transmission body
         ctx.textAlign = "left";
-        ctx.fillStyle = "#302c22";
+        ctx.fillStyle = appearance.ink;
         ctx.font = bodyFont;
 
         lines.forEach((line, index) => {
@@ -698,7 +699,7 @@ document.getElementById("stop-transmission")
 
         // Roleplay disclaimer
         ctx.textAlign = "center";
-        ctx.fillStyle = "#655e4c";
+        ctx.fillStyle = appearance.ink;
         ctx.font = "22px Courier New, monospace";
 
         ctx.fillText(
@@ -1426,6 +1427,278 @@ updateCustomAgency();
 
     console.log(
         "IMPERIA WIRE: IW-007 Communications System operational."
+    );
+
+})();
+</script>
+
+<style>
+    /* IW-005A: Historical perforated paper */
+
+    .paper.wire-perforated {
+        position: relative;
+        padding-left: 32px;
+        padding-right: 32px;
+    }
+
+    .paper.wire-perforated::before,
+    .paper.wire-perforated::after {
+        content: "";
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        width: 14px;
+        pointer-events: none;
+
+        background-image: radial-gradient(
+            circle at center,
+            #0b100d 0,
+            #0b100d 3px,
+            transparent 3.8px
+        );
+
+        background-size: 14px 24px;
+        background-repeat: repeat-y;
+    }
+
+    .paper.wire-perforated::before {
+        left: 4px;
+        border-right: 1px dashed #9a907a;
+    }
+
+    .paper.wire-perforated::after {
+        right: 4px;
+        border-left: 1px dashed #9a907a;
+    }
+</style>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-005A: Perforated Paper
+// IW-015: Shared Appearance System
+
+(() => {
+    "use strict";
+
+    const papers = {
+        cream: "#e4d9bb",
+        white: "#f4f2eb",
+        yellow: "#dfc88d",
+        grey: "#c8ccc3"
+    };
+
+    const inks = {
+        black: "#302c22",
+        blue: "#304d79",
+        faded: "#665e50"
+    };
+
+    const transmitButton =
+        document.getElementById("transmit");
+
+    transmitButton.insertAdjacentHTML("beforebegin", `
+        <div style="border:1px solid #35513b;
+                    padding:15px;
+                    margin-top:18px;">
+
+            <p style="font-size:13px;
+                      font-weight:bold;
+                      margin-top:0;">
+                TELEPRINTER APPEARANCE
+            </p>
+
+            <label for="paper-style">
+                PAPER STYLE
+            </label>
+
+            <select id="paper-style">
+                <option value="cream">
+                    HISTORICAL CREAM
+                </option>
+                <option value="white">
+                    CLEAN WHITE
+                </option>
+                <option value="yellow">
+                    ARCHIVAL YELLOW
+                </option>
+                <option value="grey">
+                    MILITARY GREY
+                </option>
+            </select>
+
+            <label for="ink-style">
+                INK COLOR
+            </label>
+
+            <select id="ink-style">
+                <option value="black">
+                    STANDARD BLACK
+                </option>
+                <option value="blue">
+                    TELEPRINTER BLUE
+                </option>
+                <option value="faded">
+                    FADED ARCHIVAL INK
+                </option>
+            </select>
+
+            <label for="paper-perforated">
+                <input type="checkbox"
+                       id="paper-perforated"
+                       style="width:auto;"
+                       checked>
+
+                ENABLE PERFORATED PAPER EDGES
+            </label>
+
+        </div>
+    `);
+
+    function getAppearance() {
+        return {
+            paper: papers[
+                document.getElementById("paper-style").value
+            ] || papers.cream,
+
+            ink: inks[
+                document.getElementById("ink-style").value
+            ] || inks.black,
+
+            perforated: document.getElementById(
+                "paper-perforated"
+            ).checked
+        };
+    }
+
+    // Apply appearance to the live preview.
+    function updateAppearance() {
+        const appearance = getAppearance();
+
+        const paper = document.querySelector(".paper");
+
+        paper.style.backgroundColor = appearance.paper;
+        paper.style.color = appearance.ink;
+
+        paper.classList.toggle(
+            "wire-perforated",
+            appearance.perforated
+        );
+
+        const disclaimer =
+            paper.querySelector(".disclaimer");
+
+        if (disclaimer) {
+            disclaimer.style.color = appearance.ink;
+        }
+    }
+
+    // Shared canvas renderer for PNG and video.
+    function drawPaper(ctx, x, y, width, height) {
+        const appearance = getAppearance();
+
+        ctx.save();
+
+        ctx.fillStyle = appearance.paper;
+
+        ctx.fillRect(
+            x, y, width, height
+        );
+
+        if (appearance.perforated) {
+
+            const inset = width * 0.025;
+            const radius = width * 0.006;
+            const spacing = width * 0.027;
+
+            ctx.fillStyle = "#0b100d";
+
+            for (
+                let offset = spacing / 2;
+                offset < height - radius;
+                offset += spacing
+            ) {
+                // Left sprocket hole.
+                ctx.beginPath();
+
+                ctx.arc(
+                    x + inset,
+                    y + offset,
+                    radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+
+                // Right sprocket hole.
+                ctx.beginPath();
+
+                ctx.arc(
+                    x + width - inset,
+                    y + offset,
+                    radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+            }
+
+            // Detachable paper margins.
+            ctx.strokeStyle = "#9a907a";
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([6, 6]);
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+                x + inset * 1.65, y
+            );
+
+            ctx.lineTo(
+                x + inset * 1.65, y + height
+            );
+
+            ctx.moveTo(
+                x + width - inset * 1.65, y
+            );
+
+            ctx.lineTo(
+                x + width - inset * 1.65,
+                y + height
+            );
+
+            ctx.stroke();
+        }
+
+        ctx.restore();
+
+        return appearance;
+    }
+
+    // Make the shared renderer available to
+    // the PNG and video export engines.
+    window.wireAppearance = {
+        get: getAppearance,
+        drawPaper: drawPaper
+    };
+
+    [
+        "paper-style",
+        "ink-style",
+        "paper-perforated"
+    ].forEach(id => {
+        document.getElementById(id)
+            .addEventListener(
+                "change",
+                updateAppearance
+            );
+    });
+
+    updateAppearance();
+
+    console.log(
+        "IMPERIA WIRE: Appearance system operational."
     );
 
 })();

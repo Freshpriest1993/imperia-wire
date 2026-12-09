@@ -29,16 +29,21 @@
         ctx.fillStyle = "#0b100d";
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-        // Historical paper.
-        ctx.fillStyle = "#e4d9bb";
-        ctx.fillRect(120, 40, 1680, 1000);
+        // IW-005A / IW-015: Custom paper appearance
+const appearance = window.wireAppearance.drawPaper(
+    ctx,
+    120,
+    40,
+    1680,
+    1000
+);
 
         ctx.strokeStyle = "#b3a68a";
         ctx.lineWidth = 3;
         ctx.strokeRect(140, 60, 1640, 960);
 
         // Newswire header.
-        ctx.fillStyle = "#302c22";
+        ctx.fillStyle = appearance.ink;
         ctx.textAlign = "center";
         ctx.font = "28px Courier New, monospace";
 
