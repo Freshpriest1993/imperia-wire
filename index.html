@@ -1817,6 +1817,110 @@ updateCustomAgency();
         return "";
     }
 
+// IW-005C.1: Advanced Stamp Selection
+
+stampToggle.closest("label")
+    .insertAdjacentHTML("afterend", `
+        <label for="stamp-selection">
+            STAMP SELECTION
+        </label>
+
+        <select id="stamp-selection">
+            <option value="AUTOMATIC">AUTOMATIC</option>
+
+            <optgroup label="SECURITY CLASSIFICATION">
+                <option>TOP SECRET</option>
+                <option>SECRET</option>
+                <option>CONFIDENTIAL</option>
+                <option>RESTRICTED</option>
+                <option>UNCLASSIFIED</option>
+                <option>DECLASSIFIED</option>
+                <option>EYES ONLY</option>
+                <option>OFFICIAL USE ONLY</option>
+                <option>DO NOT DISTRIBUTE</option>
+            </optgroup>
+
+            <optgroup label="TRANSMISSION PRIORITY">
+                <option>FLASH</option>
+                <option>URGENT</option>
+                <option>IMMEDIATE</option>
+                <option>PRIORITY</option>
+                <option>ROUTINE</option>
+            </optgroup>
+
+            <optgroup label="PRESS AND NEWS">
+                <option>EXCLUSIVE</option>
+                <option>BREAKING NEWS</option>
+                <option>FOR IMMEDIATE RELEASE</option>
+                <option>SPECIAL BULLETIN</option>
+            </optgroup>
+
+            <option value="CUSTOM">CUSTOM STAMP</option>
+            <option value="NONE">NO STAMP</option>
+        </select>
+
+        <div id="custom-stamp-container" hidden>
+            <label for="custom-stamp">
+                CUSTOM STAMP TEXT
+            </label>
+
+            <input type="text"
+                   id="custom-stamp"
+                   maxlength="30"
+                   placeholder="ENTER CUSTOM STAMP">
+        </div>
+    `);
+
+const stampSelection =
+    document.getElementById("stamp-selection");
+
+const customStamp =
+    document.getElementById("custom-stamp");
+
+const customStampContainer =
+    document.getElementById("custom-stamp-container");
+
+// Preserve automatic stamp selection.
+const automaticStamp = getStamp;
+
+// Expand the existing stamp engine.
+getStamp = function () {
+
+    if (!stampToggle.checked) {
+        return "";
+    }
+
+    const selected = stampSelection.value;
+
+    if (selected === "NONE") {
+        return "";
+    }
+
+    if (selected === "AUTOMATIC") {
+        return automaticStamp();
+    }
+
+    if (selected === "CUSTOM") {
+        return customStamp.value
+            .trim()
+            .toUpperCase()
+            .slice(0, 30);
+    }
+
+    return selected;
+};
+
+stampSelection.addEventListener("change", () => {
+
+    customStampContainer.hidden =
+        stampSelection.value !== "CUSTOM";
+
+    updateStamp();
+});
+
+customStamp.addEventListener("input", updateStamp);
+
+
     // Update live preview.
     function updateStamp() {
 
