@@ -215,7 +215,18 @@
         <textarea id="message" maxlength="2000">PRESIDENT RICHARD NIXON MET WITH NATIONAL SECURITY ADVISER HENRY A. KISSINGER TODAY TO REVIEW UNITED STATES FOREIGN POLICY TOWARD THE PEOPLE'S REPUBLIC OF CHINA.
 
 FURTHER DETAILS TO FOLLOW.</textarea>
+<label for="audio-enabled">
+    <input type="checkbox" id="audio-enabled"
+           style="width: auto;" checked>
+    ENABLE MECHANICAL AUDIO
+</label>
 
+<label for="audio-volume">
+    MASTER VOLUME — <span id="volume-display">65%</span>
+</label>
+
+<input type="range" id="audio-volume"
+       min="0" max="100" value="65">
         <button id="transmit">
             INITIATE TRANSMISSION
         </button>
@@ -294,9 +305,87 @@ END OF TRANSMISSION
 NNNN`.toUpperCase();
     }
 
+    // IW-003B: Mechanical Teletype Audio Engine
+
+    const teletypeAudio = {
+        printing: new Audio("assets/audio/Teletype Loop.mp3"),
+        bell: new Audio("assets/audio/Bell.mp3"),
+        carriage: new Audio("assets/audio/Carriage Return.mp3"),
+        paper: new Audio("assets/audio/Paper Feed.mp3")
+    };
+
+    teletypeAudio.printing.loop = true;
+
+    const audioLevels = {
+        printing: 0.65,
+        bell: 0.50,
+        carriage: 0.35,
+        paper: 0.50
+    };
+
+    const effectTimers = new Map();
+    let startTimer = null;
+
+    function audioEnabled() {
+        return document.getElementById("audio-enabled").checked;
+    }
+
+    function updateAudioVolume() {
+        const volume =
+            Number(document.getElementById("audio-volume").value);
+
+        document.getElementById("volume-display").textContent =
+            volume + "%";
+
+        for (const [name, audio] of Object.entries(teletypeAudio)) {
+            audio.volume = (volume / 100) * audioLevels[name];
+        }
+    }
+
+    function stopSound(name) {
+        const audio = teletypeAudio[name];
+
+        clearTimeout(effectTimers.get(name));
+        effectTimers.delete(name);
+
+        audio.pause();
+        audio.currentTime = 0;
+    }
+
+    function stopAllAudio() {
+        for (const name of Object.keys(teletypeAudio)) {
+            stopSound(name);
+        }
+    }
+
+    function playSound(name, duration = 0) {
+        if (!audioEnabled()) return;
+
+        stopSound(name);
+
+        const audio = teletypeAudio[name];
+
+        audio.play().catch(error => {
+            if (error.name !== "AbortError") {
+                console.warn("Audio playback unavailable:", name);
+            }
+        });
+
+        if (duration > 0) {
+            effectTimers.set(name, setTimeout(() => {
+                stopSound(name);
+            }, duration));
+        }
+    }
+
     function stopPrinting() {
         clearInterval(printing);
+        clearTimeout(startTimer);
+
         printing = null;
+        startTimer = null;
+
+        stopAllAudio();
     }
 
     function updatePreview() {
@@ -307,25 +396,80 @@ NNNN`.toUpperCase();
     function transmit() {
         stopPrinting();
 
-        const transmission = Array.from(createTransmission());
+        const transmission =
+            Array.from(createTransmission());
 
-        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        const priority = getValue("priority");
+
+        if (window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches) {
             updatePreview();
             return;
         }
 
         let position = 0;
+
         output.textContent = "";
 
-        printing = setInterval(() => {
-            output.textContent += transmission[position];
-            position++;
+        function beginPrinting() {
+            startTimer = null;
 
-            if (position >= transmission.length) {
-                stopPrinting();
-            }
-        }, 25);
+            playSound("printing");
+
+            printing = setInterval(() => {
+
+                const character = transmission[position];
+
+                output.textContent += character;
+
+                // Mechanical carriage return.
+                if (
+                    character === "\n" &&
+                    transmission[position - 1] !== "\n"
+                ) {
+                    playSound("carriage", 500);
+                }
+
+                position++;
+
+                // Transmission complete.
+                if (position >= transmission.length) {
+                    stopPrinting();
+                    playSound("paper", 1500);
+                }
+
+            }, 25);
+        }
+
+        // Incoming priority transmission bell.
+        if (
+            audioEnabled() &&
+            (priority === "FLASH" || priority === "URGENT")
+        ) {
+            playSound("bell", 700);
+            startTimer = setTimeout(beginPrinting, 700);
+        } else {
+            beginPrinting();
+        }
     }
+
+    // Live master volume adjustment.
+    document.getElementById("audio-volume")
+        .addEventListener("input", updateAudioVolume);
+
+    // Enable or disable mechanical sound effects.
+    document.getElementById("audio-enabled")
+        .addEventListener("change", () => {
+            if (!audioEnabled()) {
+                stopAllAudio();
+            } else if (printing !== null) {
+                playSound("printing");
+            }
+        });
+
+    updateAudioVolume();
+
 
     function downloadTransmission() {
         const content = createTransmission() +
