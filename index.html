@@ -223,7 +223,9 @@ FURTHER DETAILS TO FOLLOW.</textarea>
         <button id="download">
             EXPORT TRANSMISSION (.TXT)
         </button>
-
+        <button id="download-png">
+            EXPORT TRANSMISSION (.PNG)
+        </button>
     </section>
 
     <section class="panel">
@@ -347,6 +349,114 @@ NNNN`.toUpperCase();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
+    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
+        const paragraphs = text.split("\n");
+        let currentY = y;
+
+        for (const paragraph of paragraphs) {
+            if (paragraph.trim() === "") {
+                currentY += lineHeight;
+                continue;
+            }
+
+            const words = paragraph.split(" ");
+            let line = "";
+
+            for (let n = 0; n < words.length; n++) {
+                const testLine = line + words[n] + " ";
+                const metrics = ctx.measureText(testLine);
+                const testWidth = metrics.width;
+
+                if (testWidth > maxWidth && n > 0) {
+                    ctx.fillText(line.trimEnd(), x, currentY);
+                    line = words[n] + " ";
+                    currentY += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+
+            ctx.fillText(line.trimEnd(), x, currentY);
+            currentY += lineHeight;
+        }
+
+        return currentY;
+    }
+
+    function downloadPng() {
+        const transmission = createTransmission();
+        const disclaimer = "IMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION";
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        canvas.width = 1600;
+        canvas.height = 2000;
+
+        // Background
+        ctx.fillStyle = "#e4d9bb";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // Paper border
+        ctx.strokeStyle = "#b3a68a";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+        // Inner content bounds
+        const left = 100;
+        const right = canvas.width - 100;
+        const width = right - left;
+
+        // Header
+        ctx.fillStyle = "#302c22";
+        ctx.font = "28px Courier New";
+        ctx.textAlign = "center";
+        ctx.fillText("INTERNATIONAL WIRE SERVICE", canvas.width / 2, 120);
+
+        ctx.strokeStyle = "#9a907a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(left, 160);
+        ctx.lineTo(right, 160);
+        ctx.stroke();
+
+        // Body text
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#302c22";
+        ctx.font = "38px Courier New";
+
+        const lineHeight = 58;
+        const finalY = wrapCanvasText(
+            ctx,
+            transmission,
+            left,
+            230,
+            width,
+            lineHeight
+        );
+
+        // Bottom divider
+        const dividerY = Math.min(finalY + 40, canvas.height - 130);
+        ctx.beginPath();
+        ctx.moveTo(left, dividerY);
+        ctx.lineTo(right, dividerY);
+        ctx.stroke();
+
+        // Disclaimer
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#655e4c";
+        ctx.font = "22px Courier New";
+        ctx.fillText(disclaimer, canvas.width / 2, dividerY + 45);
+
+        // Download
+        const link = document.createElement("a");
+        link.href = canvas.toDataURL("image/png");
+        link.download = "imperia-wire-transmission.png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+    }
+
     fields.forEach(id => {
         document.getElementById(id)
             .addEventListener("input", updatePreview);
@@ -357,6 +467,9 @@ NNNN`.toUpperCase();
 
     document.getElementById("download")
         .addEventListener("click", downloadTransmission);
+
+    document.getElementById("download-png")
+        .addEventListener("click", downloadPng);
 
     updatePreview();
 </script>
