@@ -606,7 +606,9 @@ document.getElementById("stop-transmission")
         const contentWidth = paperWidth - margin * 2;
         const bodyFont = "38px Courier New, monospace";
         const lineHeight = 58;
-        const startY = 230;
+        const startY = window.wireEmblem?.active()
+    ? 410
+    : 230;
 
         canvas.width = paperWidth;
         ctx.font = bodyFont;
@@ -683,6 +685,13 @@ window.wireStamp?.draw(
     canvas.width - 280,
     110,
     300
+);
+// IW-018: Institutional emblem
+window.wireEmblem?.draw(
+    ctx,
+    0,
+    canvas.width,
+    250
 );
         // Transmission body
         ctx.textAlign = "left";
@@ -2457,6 +2466,498 @@ customStamp.addEventListener("input", updateStamp);
 
     console.log(
         "IMPERIA WIRE: IW-020 Interface System operational."
+    );
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-018: Institutional Identity System
+
+(() => {
+    "use strict";
+
+    const byId = id =>
+        document.getElementById(id);
+
+    const actions =
+        document.querySelector(".wire-actions");
+
+    const output = byId("output");
+
+    if (!actions || !output) {
+        console.warn("IW-018: Required controls missing.");
+        return;
+    }
+
+    // ==========================================
+    // CREATE EMBLEM CONTROL PANEL
+    // ==========================================
+
+    const section =
+        document.createElement("details");
+
+    section.className = "wire-section";
+
+    section.innerHTML = `
+        <summary>EMBLEMS & INSTITUTIONAL IDENTITY</summary>
+
+        <div class="wire-section-content">
+
+            <label for="emblem-enabled">
+                <input type="checkbox"
+                       id="emblem-enabled"
+                       style="width:auto;"
+                       checked>
+                ENABLE INSTITUTIONAL EMBLEM
+            </label>
+
+            <label for="emblem-file">
+                UPLOAD EMBLEM OR LOGO
+            </label>
+
+            <input type="file"
+                   id="emblem-file"
+                   accept="image/png,image/jpeg,image/webp">
+
+            <label for="emblem-size">
+                EMBLEM SIZE —
+                <span id="emblem-size-display">120</span>
+            </label>
+
+            <input type="range"
+                   id="emblem-size"
+                   min="80"
+                   max="160"
+                   value="120">
+
+            <label for="emblem-position">
+                EMBLEM POSITION
+            </label>
+
+            <select id="emblem-position">
+                <option value="left">LEFT ALIGNED</option>
+                <option value="center" selected>
+                    CENTERED
+                </option>
+                <option value="right">RIGHT ALIGNED</option>
+            </select>
+
+            <label for="emblem-style">
+                EMBLEM STYLE
+            </label>
+
+            <select id="emblem-style">
+                <option value="color">
+                    ORIGINAL COLOR
+                </option>
+                <option value="mono">
+                    ARCHIVAL MONOCHROME
+                </option>
+            </select>
+
+            <button type="button" id="remove-emblem">
+                REMOVE EMBLEM
+            </button>
+
+            <p id="emblem-status"
+               role="status"
+               style="font-size:11px;">
+                NO EMBLEM LOADED
+            </p>
+
+            <p style="font-size:11px;color:#668b6c;">
+                PNG / JPEG / WEBP — MAXIMUM 5 MB.
+                IMAGES PROCESSED LOCALLY.
+            </p>
+
+        </div>
+    `;
+
+    actions.before(section);
+
+    // ==========================================
+    // LIVE PAPER PREVIEW
+    // ==========================================
+
+    const preview =
+        document.createElement("div");
+
+    preview.id = "emblem-preview";
+    preview.hidden = true;
+
+    preview.style.cssText = `
+        padding:12px 0;
+        text-align:center;
+    `;
+
+    const previewCanvas =
+        document.createElement("canvas");
+
+    previewCanvas.style.cssText = `
+        display:inline-block;
+        max-width:100%;
+        height:auto;
+        vertical-align:middle;
+    `;
+
+    preview.appendChild(previewCanvas);
+
+    output.before(preview);
+
+    let originalImage = null;
+    let monochromeImage = null;
+    let uploadVersion = 0;
+
+    // ==========================================
+    // SHARED EMBLEM SETTINGS
+    // ==========================================
+
+    function getSettings() {
+
+        return {
+            enabled:
+                byId("emblem-enabled").checked,
+
+            size:
+                Number(byId("emblem-size").value),
+
+            position:
+                byId("emblem-position").value,
+
+            style:
+                byId("emblem-style").value
+        };
+    }
+
+    function isActive() {
+        return Boolean(
+            originalImage &&
+            byId("emblem-enabled").checked
+        );
+    }
+
+    function getImage() {
+
+        return getSettings().style === "mono"
+            ? monochromeImage
+            : originalImage;
+    }
+
+    // ==========================================
+    // GENERATE MONOCHROME EMBLEM
+    // ==========================================
+
+    function createMonochrome(source) {
+
+        const canvas =
+            document.createElement("canvas");
+
+        canvas.width = source.width;
+        canvas.height = source.height;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.drawImage(source, 0, 0);
+
+        const pixels = ctx.getImageData(
+            0, 0,
+            canvas.width,
+            canvas.height
+        );
+
+        const data = pixels.data;
+
+        for (let i = 0; i < data.length; i += 4) {
+
+            const gray = Math.round(
+                data[i] * 0.299 +
+                data[i + 1] * 0.587 +
+                data[i + 2] * 0.114
+            );
+
+            data[i] = gray;
+            data[i + 1] = gray;
+            data[i + 2] = gray;
+
+            // Preserve transparency.
+        }
+
+        ctx.putImageData(pixels, 0, 0);
+
+        return canvas;
+    }
+
+    // ==========================================
+    // LOCAL IMAGE LOADING
+    // ==========================================
+
+    byId("emblem-file").addEventListener(
+        "change",
+        event => {
+
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            const version = ++uploadVersion;
+
+            const status = byId("emblem-status");
+
+            const allowedTypes = [
+                "image/png",
+                "image/jpeg",
+                "image/webp"
+            ];
+
+            if (
+                !allowedTypes.includes(file.type) ||
+                file.size > 5 * 1024 * 1024
+            ) {
+                status.textContent =
+                    "INVALID IMAGE — CHECK FORMAT OR SIZE.";
+
+                event.target.value = "";
+                return;
+            }
+
+            status.textContent = "LOADING EMBLEM...";
+
+            const url = URL.createObjectURL(file);
+
+            const image = new Image();
+
+            image.onload = () => {
+
+                URL.revokeObjectURL(url);
+
+                if (version !== uploadVersion) return;
+
+                try {
+
+                    if (
+                        image.naturalWidth *
+                        image.naturalHeight > 20000000
+                    ) {
+                        throw new Error(
+                            "IMAGE DIMENSIONS TOO LARGE."
+                        );
+                    }
+
+                    // Limit internal image dimensions.
+                    const scale = Math.min(
+                        1,
+                        1024 / Math.max(
+                            image.naturalWidth,
+                            image.naturalHeight
+                        )
+                    );
+
+                    const canvas =
+                        document.createElement("canvas");
+
+                    canvas.width = Math.max(
+                        1,
+                        Math.round(
+                            image.naturalWidth * scale
+                        )
+                    );
+
+                    canvas.height = Math.max(
+                        1,
+                        Math.round(
+                            image.naturalHeight * scale
+                        )
+                    );
+
+                    const ctx =
+                        canvas.getContext("2d");
+
+                    ctx.drawImage(
+                        image,
+                        0, 0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+                    const mono =
+                        createMonochrome(canvas);
+
+                    originalImage = canvas;
+                    monochromeImage = mono;
+
+                    byId("emblem-enabled").checked = true;
+
+                    status.textContent =
+                        "EMBLEM LOADED — " + file.name;
+
+                    updatePreview();
+
+                } catch (error) {
+
+                    status.textContent =
+                        "EMBLEM COULD NOT BE PROCESSED.";
+
+                    event.target.value = "";
+                }
+            };
+
+            image.onerror = () => {
+
+                URL.revokeObjectURL(url);
+
+                if (version !== uploadVersion) return;
+
+                status.textContent =
+                    "UNABLE TO READ IMAGE.";
+
+                event.target.value = "";
+            };
+
+            image.src = url;
+        }
+    );
+
+    // ==========================================
+    // LIVE PREVIEW ENGINE
+    // ==========================================
+
+    function updatePreview() {
+
+        const settings = getSettings();
+
+        byId("emblem-size-display").textContent =
+            settings.size;
+
+        preview.hidden = !isActive();
+
+        if (!isActive()) return;
+
+        const image = getImage();
+
+        previewCanvas.width = image.width;
+        previewCanvas.height = image.height;
+
+        const ctx =
+            previewCanvas.getContext("2d");
+
+        ctx.drawImage(image, 0, 0);
+
+        const scale =
+            settings.size * 0.55 /
+            Math.max(image.width, image.height);
+
+        previewCanvas.style.width =
+            Math.round(image.width * scale) + "px";
+
+        preview.style.textAlign =
+            settings.position;
+    }
+
+    // ==========================================
+    // SHARED PNG AND VIDEO RENDERER
+    // ==========================================
+
+    function drawEmblem(
+        ctx,
+        paperX,
+        paperWidth,
+        centerY
+    ) {
+
+        if (!isActive()) return;
+
+        const settings = getSettings();
+        const image = getImage();
+
+        const scale = settings.size /
+            Math.max(image.width, image.height);
+
+        const width = image.width * scale;
+        const height = image.height * scale;
+
+        let x;
+
+        if (settings.position === "left") {
+
+            x = paperX + 100;
+
+        } else if (settings.position === "right") {
+
+            x = paperX + paperWidth - 100 - width;
+
+        } else {
+
+            x = paperX +
+                (paperWidth - width) / 2;
+        }
+
+        const y = centerY - height / 2;
+
+        ctx.save();
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        ctx.drawImage(
+            image,
+            x, y,
+            width, height
+        );
+
+        ctx.restore();
+    }
+
+    // ==========================================
+    // CONTROL EVENTS
+    // ==========================================
+
+    [
+        "emblem-enabled",
+        "emblem-position",
+        "emblem-style"
+    ].forEach(id => {
+
+        byId(id).addEventListener(
+            "change",
+            updatePreview
+        );
+    });
+
+    byId("emblem-size").addEventListener(
+        "input",
+        updatePreview
+    );
+
+    byId("remove-emblem").addEventListener(
+        "click",
+        () => {
+
+            uploadVersion++;
+
+            originalImage = null;
+            monochromeImage = null;
+
+            byId("emblem-file").value = "";
+
+            byId("emblem-status").textContent =
+                "NO EMBLEM LOADED";
+
+            updatePreview();
+        }
+    );
+
+    // Expose shared emblem engine.
+    window.wireEmblem = {
+        active: isActive,
+        draw: drawEmblem
+    };
+
+    updatePreview();
+
+    console.log(
+        "IMPERIA WIRE: IW-018 Emblem System operational."
     );
 
 })();

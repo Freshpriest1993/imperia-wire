@@ -67,17 +67,35 @@ window.wireStamp?.draw(
     105,
     300
 );
+// IW-018: Institutional emblem
+window.wireEmblem?.draw(
+    ctx,
+    120,
+    1680,
+    240
+);
+
+const emblemActive =
+    Boolean(window.wireEmblem?.active());
+
+const textStartY =
+    emblemActive ? 385 : 205;
+
+const visibleLines =
+    emblemActive ? 12 : 16;
         // Rolling teleprinter output.
         ctx.textAlign = "left";
         ctx.font = "30px Courier New, monospace";
 
-        const lines = text.split("\n").slice(-16);
+        const lines = text
+    .split("\n")
+    .slice(-visibleLines);
 
         lines.forEach((line, index) => {
             ctx.fillText(
                 line,
                 200,
-                205 + index * 44
+                textStartY + index * 44
             );
         });
 
