@@ -349,112 +349,197 @@ NNNN`.toUpperCase();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
 
-    function wrapCanvasText(ctx, text, x, y, maxWidth, lineHeight) {
-        const paragraphs = text.split("\n");
-        let currentY = y;
 
-        for (const paragraph of paragraphs) {
-            if (paragraph.trim() === "") {
-                currentY += lineHeight;
+    // IW-002B: Dynamic paper sizing engine
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+        const lines = [];
+
+        for (const paragraph of text.split("\n")) {
+            if (!paragraph.trim()) {
+                lines.push("");
                 continue;
             }
 
-            const words = paragraph.split(" ");
+            const words = paragraph.trim().split(/\s+/);
             let line = "";
 
-            for (let n = 0; n < words.length; n++) {
-                const testLine = line + words[n] + " ";
-                const metrics = ctx.measureText(testLine);
-                const testWidth = metrics.width;
+            for (const word of words) {
+                const candidate = line
+                    ? line + " " + word
+                    : word;
 
-                if (testWidth > maxWidth && n > 0) {
-                    ctx.fillText(line.trimEnd(), x, currentY);
-                    line = words[n] + " ";
-                    currentY += lineHeight;
-                } else {
-                    line = testLine;
+                if (ctx.measureText(candidate).width <= maxWidth) {
+                    line = candidate;
+                    continue;
+                }
+
+                if (line) {
+                    lines.push(line);
+                    line = "";
+                }
+
+                // Handle exceptionally long words.
+                for (const character of word) {
+                    const next = line + character;
+
+                    if (ctx.measureText(next).width > maxWidth) {
+                        if (line) lines.push(line);
+                        line = character;
+                    } else {
+                        line = next;
+                    }
                 }
             }
 
-            ctx.fillText(line.trimEnd(), x, currentY);
-            currentY += lineHeight;
+            lines.push(line);
         }
 
-        return currentY;
+        return lines;
     }
 
     function downloadPng() {
         const transmission = createTransmission();
-        const disclaimer = "IMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION";
+        const disclaimer =
+            "IMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION";
 
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
 
-        canvas.width = 1600;
-        canvas.height = 2000;
+        if (!ctx) {
+            alert("PNG rendering is unavailable in this browser.");
+            return;
+        }
 
-        // Background
+        // Paper dimensions and typography
+        const paperWidth = 1600;
+        const margin = 100;
+        const contentWidth = paperWidth - margin * 2;
+        const bodyFont = "38px Courier New, monospace";
+        const lineHeight = 58;
+        const startY = 230;
+
+        canvas.width = paperWidth;
+        ctx.font = bodyFont;
+
+        // Calculate the required paper length.
+        const lines = wrapCanvasLines(
+            ctx,
+            transmission,
+            contentWidth
+        );
+
+        const lastLineY =
+            startY + (lines.length - 1) * lineHeight;
+
+        const dividerY = lastLineY + 85;
+        const footerY = dividerY + 45;
+
+        const paperHeight = Math.max(
+            550,
+            footerY + 90
+        );
+
+        // Prevent excessively large canvas allocations.
+        if (paperHeight > 10000) {
+            alert(
+                "This transmission is too long for a single PNG. " +
+                "Please divide it into smaller bulletins."
+            );
+            return;
+        }
+
+        canvas.height = Math.ceil(paperHeight);
+
+        // Paper background
         ctx.fillStyle = "#e4d9bb";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(
+            0, 0,
+            canvas.width,
+            canvas.height
+        );
 
         // Paper border
         ctx.strokeStyle = "#b3a68a";
         ctx.lineWidth = 4;
-        ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+        ctx.strokeRect(
+            20,
+            20,
+            canvas.width - 40,
+            canvas.height - 40
+        );
 
-        // Inner content bounds
-        const left = 100;
-        const right = canvas.width - 100;
-        const width = right - left;
-
-        // Header
+        // International wire header
         ctx.fillStyle = "#302c22";
-        ctx.font = "28px Courier New";
         ctx.textAlign = "center";
-        ctx.fillText("INTERNATIONAL WIRE SERVICE", canvas.width / 2, 120);
+        ctx.font = "28px Courier New, monospace";
 
+        ctx.fillText(
+            "INTERNATIONAL WIRE SERVICE",
+            canvas.width / 2,
+            120
+        );
+
+        // Header divider
         ctx.strokeStyle = "#9a907a";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(left, 160);
-        ctx.lineTo(right, 160);
+        ctx.moveTo(margin, 160);
+        ctx.lineTo(canvas.width - margin, 160);
         ctx.stroke();
 
-        // Body text
+        // Transmission body
         ctx.textAlign = "left";
         ctx.fillStyle = "#302c22";
-        ctx.font = "38px Courier New";
+        ctx.font = bodyFont;
 
-        const lineHeight = 58;
-        const finalY = wrapCanvasText(
-            ctx,
-            transmission,
-            left,
-            230,
-            width,
-            lineHeight
-        );
+        lines.forEach((line, index) => {
+            ctx.fillText(
+                line,
+                margin,
+                startY + index * lineHeight
+            );
+        });
 
-        // Bottom divider
-        const dividerY = Math.min(finalY + 40, canvas.height - 130);
+        // Footer divider
         ctx.beginPath();
-        ctx.moveTo(left, dividerY);
-        ctx.lineTo(right, dividerY);
+        ctx.moveTo(margin, dividerY);
+        ctx.lineTo(canvas.width - margin, dividerY);
         ctx.stroke();
 
-        // Disclaimer
+        // Roleplay disclaimer
         ctx.textAlign = "center";
         ctx.fillStyle = "#655e4c";
-        ctx.font = "22px Courier New";
-        ctx.fillText(disclaimer, canvas.width / 2, dividerY + 45);
+        ctx.font = "22px Courier New, monospace";
 
-        // Download
-        const link = document.createElement("a");
-        link.href = canvas.toDataURL("image/png");
-        link.download = "imperia-wire-transmission.png";
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
+        ctx.fillText(
+            disclaimer,
+            canvas.width / 2,
+            footerY
+        );
+
+        // Generate downloadable PNG.
+        canvas.toBlob(blob => {
+            if (!blob) {
+                alert("Unable to generate PNG.");
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "imperia-wire-transmission.png";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(
+                () => URL.revokeObjectURL(url),
+                1000
+            );
+        }, "image/png");
     }
 
     fields.forEach(id => {
