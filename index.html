@@ -2963,6 +2963,515 @@ customStamp.addEventListener("input", updateStamp);
 })();
 </script>
 
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-022: Personal Transmission Template Library
+
+(() => {
+    "use strict";
+
+    const byId = id => document.getElementById(id);
+
+    const panel =
+        byId("transmit")?.closest(".panel");
+
+    const firstSection =
+        panel?.querySelector(".wire-section");
+
+    if (!firstSection ||
+        !window.wireEmblem?.snapshot ||
+        !window.wireEmblem?.restore) {
+
+        console.warn("IW-022: Required systems missing.");
+        return;
+    }
+
+    const MAX_TEMPLATES = 30;
+    const DATABASE = "imperia-wire-templates";
+    const STORE = "templates";
+
+    // Settings included in reusable layouts.
+    const fields = [
+        "transmission-format",
+        "agency",
+        "custom-agency",
+        "origin",
+        "priority",
+        "classification",
+        "transmission-sender",
+        "transmission-recipient",
+        "audio-enabled",
+        "audio-volume",
+        "print-speed",
+        "paper-style",
+        "ink-style",
+        "paper-perforated",
+        "stamp-enabled",
+        "stamp-selection",
+        "custom-stamp",
+        "emblem-enabled",
+        "emblem-size",
+        "emblem-position",
+        "emblem-style"
+    ];
+
+    // ==========================================
+    // CREATE TEMPLATE CONTROL PANEL
+    // ==========================================
+
+    const section =
+        document.createElement("details");
+
+    section.className = "wire-section";
+    section.open = true;
+
+    section.innerHTML = `
+        <summary>PERSONAL TEMPLATE LIBRARY</summary>
+
+        <div class="wire-section-content">
+
+            <label for="preset-select">
+                SAVED TRANSMISSION TEMPLATES
+            </label>
+
+            <select id="preset-select">
+                <option value="">
+                    SELECT SAVED TEMPLATE
+                </option>
+            </select>
+
+            <button type="button" id="preset-load">
+                LOAD TEMPLATE
+            </button>
+
+            <label for="preset-name">
+                TEMPLATE NAME
+            </label>
+
+            <input type="text"
+                   id="preset-name"
+                   maxlength="80"
+                   placeholder="ENTER TEMPLATE NAME">
+
+            <button type="button" id="preset-save">
+                SAVE CURRENT LAYOUT
+            </button>
+
+            <button type="button"
+                    id="preset-delete"
+                    style="color:#df8680;
+                           border-color:#80504c;">
+                DELETE SELECTED TEMPLATE
+            </button>
+
+            <p id="preset-status"
+               role="status"
+               style="font-size:11px;">
+                INITIALIZING TEMPLATE LIBRARY...
+            </p>
+
+            <p style="font-size:11px;color:#668b6c;">
+                TEMPLATES ARE SAVED IN THIS BROWSER.
+                MESSAGE CONTENT IS NOT OVERWRITTEN.
+            </p>
+
+        </div>
+    `;
+
+    firstSection.before(section);
+
+    const selector = byId("preset-select");
+    const nameInput = byId("preset-name");
+    const status = byId("preset-status");
+
+    // ==========================================
+    // LOCAL DATABASE
+    // ==========================================
+
+    const databasePromise = new Promise(
+        (resolve, reject) => {
+
+            const request =
+                indexedDB.open(DATABASE, 1);
+
+            request.onupgradeneeded = () => {
+
+                const database = request.result;
+
+                if (!database.objectStoreNames
+                    .contains(STORE)) {
+
+                    database.createObjectStore(
+                        STORE,
+                        { keyPath: "id" }
+                    );
+                }
+            };
+
+            request.onsuccess = () =>
+                resolve(request.result);
+
+            request.onerror = () =>
+                reject(request.error);
+        }
+    );
+
+    async function databaseAction(mode, action) {
+
+        const database = await databasePromise;
+
+        return new Promise((resolve, reject) => {
+
+            const transaction =
+                database.transaction(STORE, mode);
+
+            const store =
+                transaction.objectStore(STORE);
+
+            const request = action(store);
+
+            transaction.oncomplete = () =>
+                resolve(request.result);
+
+            transaction.onerror = () =>
+                reject(transaction.error);
+
+            transaction.onabort = () =>
+                reject(transaction.error ||
+                    new Error("Transaction aborted."));
+        });
+    }
+
+    // ==========================================
+    // CAPTURE AND RESTORE SETTINGS
+    // ==========================================
+
+    function captureSettings() {
+
+        const settings = {};
+
+        fields.forEach(id => {
+
+            const element = byId(id);
+
+            if (!element) return;
+
+            settings[id] =
+                element.type === "checkbox"
+                    ? element.checked
+                    : element.value;
+        });
+
+        return settings;
+    }
+
+    function applySettings(settings) {
+
+        // Assign every value before triggering events.
+        fields.forEach(id => {
+
+            const element = byId(id);
+
+            if (!element ||
+                !(id in settings)) return;
+
+            if (element.type === "checkbox") {
+
+                element.checked =
+                    Boolean(settings[id]);
+
+            } else {
+
+                const value = String(settings[id]);
+
+                if (
+                    element.tagName === "SELECT" &&
+                    !Array.from(element.options)
+                        .some(option =>
+                            option.value === value)
+                ) {
+                    return;
+                }
+
+                element.value = value;
+            }
+        });
+
+        // Refresh the existing preview engines.
+        fields.forEach(id => {
+
+            const element = byId(id);
+
+            if (!element) return;
+
+            element.dispatchEvent(
+                new Event("input", {
+                    bubbles: true
+                })
+            );
+
+            element.dispatchEvent(
+                new Event("change", {
+                    bubbles: true
+                })
+            );
+        });
+    }
+
+    // ==========================================
+    // RENDER SAVED TEMPLATE LIST
+    // ==========================================
+
+    let templates = [];
+
+    async function refreshTemplates(selected = "") {
+
+        templates = await databaseAction(
+            "readonly",
+            store => store.getAll()
+        );
+
+        templates.sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+
+        selector.replaceChildren(
+            new Option("SELECT SAVED TEMPLATE", "")
+        );
+
+        templates.forEach(template => {
+
+            selector.add(
+                new Option(
+                    template.name,
+                    template.id
+                )
+            );
+        });
+
+        selector.value = selected;
+
+        status.textContent =
+            templates.length +
+            " / " + MAX_TEMPLATES +
+            " TEMPLATES SAVED";
+    }
+
+    // ==========================================
+    // SAFE OPERATION HANDLER
+    // ==========================================
+
+    let busy = false;
+
+    async function runOperation(operation) {
+
+        if (busy) return;
+
+        busy = true;
+
+        const controls = section.querySelectorAll(
+            "button, select, input"
+        );
+
+        controls.forEach(control => {
+            control.disabled = true;
+        });
+
+        try {
+
+            await operation();
+
+        } catch (error) {
+
+            console.error("IW-022:", error);
+
+            status.textContent =
+                "TEMPLATE OPERATION FAILED — " +
+                "CHECK BROWSER STORAGE.";
+
+        } finally {
+
+            busy = false;
+
+            controls.forEach(control => {
+                control.disabled = false;
+            });
+        }
+    }
+
+    // ==========================================
+    // SAVE NAMED TEMPLATE
+    // ==========================================
+
+    byId("preset-save").addEventListener(
+        "click",
+        () => runOperation(async () => {
+
+            const name =
+                nameInput.value.trim().slice(0, 80);
+
+            if (!name) {
+
+                status.textContent =
+                    "ENTER A TEMPLATE NAME.";
+
+                return;
+            }
+
+            const id = name.toLowerCase();
+
+            const existing = await databaseAction(
+                "readonly",
+                store => store.get(id)
+            );
+
+            if (existing && !confirm(
+                'Overwrite template "' +
+                existing.name + '"?'
+            )) {
+                return;
+            }
+
+            if (!existing && templates.length >= MAX_TEMPLATES) {
+
+                status.textContent =
+                    "TEMPLATE LIMIT REACHED.";
+
+                return;
+            }
+
+            const template = {
+                id,
+                name,
+                version: 1,
+                updated: new Date().toISOString(),
+                settings: captureSettings(),
+                emblem: window.wireEmblem.snapshot()
+            };
+
+            await databaseAction(
+                "readwrite",
+                store => store.put(template)
+            );
+
+            await refreshTemplates(id);
+
+            status.textContent =
+                "TEMPLATE SAVED — " + name;
+        })
+    );
+
+    // ==========================================
+    // LOAD NAMED TEMPLATE
+    // ==========================================
+
+    byId("preset-load").addEventListener(
+        "click",
+        () => runOperation(async () => {
+
+            const id = selector.value;
+
+            if (!id) {
+
+                status.textContent =
+                    "SELECT A TEMPLATE FIRST.";
+
+                return;
+            }
+
+            const template = await databaseAction(
+                "readonly",
+                store => store.get(id)
+            );
+
+            if (!template) {
+
+                await refreshTemplates();
+
+                status.textContent =
+                    "TEMPLATE NOT FOUND.";
+
+                return;
+            }
+
+            await window.wireEmblem.restore(
+                template.emblem
+            );
+
+            applySettings(template.settings);
+
+            nameInput.value = template.name;
+
+            status.textContent =
+                "TEMPLATE LOADED — " + template.name;
+        })
+    );
+
+    // ==========================================
+    // DELETE NAMED TEMPLATE
+    // ==========================================
+
+    byId("preset-delete").addEventListener(
+        "click",
+        () => runOperation(async () => {
+
+            const id = selector.value;
+
+            if (!id) {
+
+                status.textContent =
+                    "SELECT A TEMPLATE FIRST.";
+
+                return;
+            }
+
+            const template = templates.find(
+                item => item.id === id
+            );
+
+            if (!template || !confirm(
+                'Delete template "' +
+                template.name + '"?'
+            )) {
+                return;
+            }
+
+            await databaseAction(
+                "readwrite",
+                store => store.delete(id)
+            );
+
+            nameInput.value = "";
+
+            await refreshTemplates();
+
+            status.textContent =
+                "TEMPLATE DELETED.";
+        })
+    );
+
+    selector.addEventListener("change", () => {
+
+        const template = templates.find(
+            item => item.id === selector.value
+        );
+
+        if (template) {
+            nameInput.value = template.name;
+        }
+    });
+
+    runOperation(async () => {
+        await refreshTemplates();
+
+        console.log(
+            "IMPERIA WIRE: IW-022 Template Library operational."
+        );
+    });
+
+})();
+</script>
+
 <script src="js/video.js"></script>
 
 </body>
