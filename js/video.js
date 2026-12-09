@@ -12,7 +12,7 @@
     const WIDTH = 1920;
     const HEIGHT = 1080;
     const FPS = 30;
-    const MAX_SECONDS = 120;
+    const MAX_SECONDS = 240;
 
     const audioFiles = {
         printing: "assets/audio/Teletype Loop.mp3",
@@ -484,7 +484,7 @@ const visibleLines =
 
             if (totalTime > MAX_SECONDS) {
                 throw new Error(
-                    "Recording exceeds 120 seconds. " +
+                    "Recording exceeds 240 seconds. " +
                     "Choose a faster speed or shorten the bulletin."
                 );
             }
