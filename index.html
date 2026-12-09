@@ -266,7 +266,28 @@ FURTHER DETAILS TO FOLLOW.</textarea>
         <button id="download-png">
             EXPORT TRANSMISSION (.PNG)
         </button>
-        <button id="record-video" type="button">
+<!-- IW-053: Soundtrack Controls -->
+<div id="soundtrack-controls" style="margin: 15px 0;">
+
+    <label for="soundtrack-file">SOUNDTRACK (MP3)</label>
+
+    <input type="file" id="soundtrack-file"
+           accept=".mp3,audio/mpeg">
+
+    <p>SOUNDTRACK VOLUME</p>
+
+    <input type="range" id="soundtrack-volume"
+           min="0" max="100" value="30">
+
+    <label>
+        <input type="checkbox"
+               id="soundtrack-loop" checked>
+        LOOP SOUNDTRACK
+    </label>
+
+</div>
+
+<button id="record-video" type="button">
     RECORD & EXPORT VIDEO
 </button>
 

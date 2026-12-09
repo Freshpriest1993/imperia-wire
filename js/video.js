@@ -162,7 +162,39 @@ const visibleLines =
 
         session.audioDestination =
             context.createMediaStreamDestination();
+// IW-053: Load MP3 soundtrack
+const soundtrackFile =
+    document.getElementById("soundtrack-file")?.files[0];
 
+if (soundtrackFile) {
+    const soundtrackData =
+        await soundtrackFile.arrayBuffer();
+
+    const soundtrackBuffer =
+        await context.decodeAudioData(soundtrackData);
+
+    const soundtrackSource =
+        context.createBufferSource();
+
+    const soundtrackGain =
+        context.createGain();
+
+    soundtrackSource.buffer = soundtrackBuffer;
+
+    soundtrackSource.loop =
+        document.getElementById("soundtrack-loop").checked;
+
+    soundtrackGain.gain.value =
+        Number(document.getElementById("soundtrack-volume").value) / 100;
+
+    soundtrackSource.connect(soundtrackGain);
+
+    soundtrackGain.connect(session.audioDestination);
+    soundtrackGain.connect(context.destination);
+
+    session.soundtrackSource = soundtrackSource;
+    session.soundtrackGain = soundtrackGain;
+}
         session.buffers = {};
 
         await Promise.all(
@@ -562,7 +594,12 @@ const visibleLines =
             active = session;
 
             recorder.start(1000);
-
+// IW-053: Start soundtrack
+if (session.soundtrackSource) {
+    session.soundtrackSource.start(
+        session.audioContext.currentTime + 0.05
+    );
+}
             if (withAudio) {
                 scheduleAudio(
                     session, chars, delay, bellTime
@@ -635,6 +672,20 @@ const visibleLines =
                 session.failed = true;
                 finishRecording();
             } else {
+                // IW-053: Stop and release soundtrack
+if (session.soundtrackSource) {
+    try {
+        session.soundtrackSource.stop();
+    } catch (error) {
+        // Source already stopped or not started.
+    }
+
+    session.soundtrackSource.disconnect();
+    session.soundtrackGain?.disconnect();
+
+    session.soundtrackSource = null;
+    session.soundtrackGain = null;
+}
                 cleanup(session);
             }
 
