@@ -1148,6 +1148,289 @@ updateCustomAgency();
 })();
 </script>
 
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-007: Expanded Communications System
+
+(() => {
+    "use strict";
+
+    // Preserve the original newswire formatter.
+    const originalTransmission = createTransmission;
+
+    const agencyLabel = document.querySelector(
+        'label[for="agency"]'
+    );
+
+    // ==========================================
+    // TRANSMISSION FORMAT CONTROLS
+    // ==========================================
+
+    agencyLabel.insertAdjacentHTML("beforebegin", `
+        <label for="transmission-format">
+            TRANSMISSION FORMAT
+        </label>
+
+        <select id="transmission-format">
+            <option value="news">
+                INTERNATIONAL NEWSWIRE
+            </option>
+
+            <option value="diplomatic">
+                DIPLOMATIC CABLE
+            </option>
+
+            <option value="classified">
+                CLASSIFIED TRANSMISSION
+            </option>
+
+            <option value="military">
+                MILITARY COMMUNIQUE
+            </option>
+
+            <option value="emergency">
+                EMERGENCY BULLETIN
+            </option>
+        </select>
+
+        <div id="template-fields" hidden>
+
+            <div id="security-fields">
+
+                <label for="classification">
+                    SECURITY CLASSIFICATION
+                </label>
+
+                <select id="classification">
+                    <option>UNCLASSIFIED</option>
+                    <option>RESTRICTED</option>
+                    <option selected>CONFIDENTIAL</option>
+                    <option>SECRET</option>
+                    <option>TOP SECRET</option>
+                </select>
+
+                <label for="transmission-sender">
+                    SENDER
+                </label>
+
+                <input type="text"
+                       id="transmission-sender"
+                       maxlength="100"
+                       placeholder="ORIGINATING AUTHORITY">
+
+                <label for="transmission-recipient">
+                    RECIPIENT
+                </label>
+
+                <input type="text"
+                       id="transmission-recipient"
+                       maxlength="100"
+                       placeholder="RECEIVING AUTHORITY">
+
+            </div>
+
+            <label for="transmission-reference">
+                TRANSMISSION REFERENCE
+            </label>
+
+            <input type="text"
+                   id="transmission-reference"
+                   maxlength="40"
+                   placeholder="EXAMPLE: NSC-002">
+
+        </div>
+    `);
+
+    const format = document.getElementById(
+        "transmission-format"
+    );
+
+    const templateFields = document.getElementById(
+        "template-fields"
+    );
+
+    const securityFields = document.getElementById(
+        "security-fields"
+    );
+
+    const templateNames = {
+        diplomatic: "DIPLOMATIC CABLE",
+        classified: "CLASSIFIED TRANSMISSION",
+        military: "MILITARY COMMUNIQUE",
+        emergency: "EMERGENCY BULLETIN"
+    };
+
+    // ==========================================
+    // CONDITIONAL TEMPLATE FIELDS
+    // ==========================================
+
+    function updateTemplateFields() {
+        const selected = format.value;
+
+        templateFields.hidden = selected === "news";
+
+        securityFields.hidden =
+            selected === "news" ||
+            selected === "emergency";
+
+        const agencyTitle =
+            selected === "news"
+                ? "NEWS AGENCY"
+                : "ISSUING AUTHORITY";
+
+        agencyLabel.textContent = agencyTitle;
+    }
+
+    // ==========================================
+    // SHARED TRANSMISSION FORMATTER
+    // ==========================================
+
+    createTransmission = function () {
+
+        const selected = format.value;
+
+        // Preserve the original newswire format.
+        if (
+            selected === "news" ||
+            !templateNames[selected]
+        ) {
+            return originalTransmission();
+        }
+
+        const agency =
+            getValue("agency") === "custom"
+                ? getValue("custom-agency")
+                    .slice(0, 80)
+                    || "CUSTOM ISSUING AUTHORITY"
+                : getValue("agency");
+
+        const date =
+            getValue("date") || "UNDATED";
+
+        const origin =
+            getValue("origin");
+
+        const priority =
+            getValue("priority");
+
+        const headline =
+            getValue("headline");
+
+        const message =
+            getValue("message");
+
+        const classification =
+            getValue("classification");
+
+        const sender =
+            getValue("transmission-sender");
+
+        const recipient =
+            getValue("transmission-recipient");
+
+        const reference =
+            getValue("transmission-reference");
+
+        const hasSecurity =
+            selected !== "emergency";
+
+        const lines = [];
+
+        // Transmission heading.
+        lines.push(templateNames[selected]);
+
+        if (hasSecurity) {
+            lines.push(classification);
+        }
+
+        lines.push("");
+        lines.push(agency);
+        lines.push("");
+
+        // Transmission metadata.
+        lines.push("DATE: " + date);
+        lines.push("PRIORITY: " + priority);
+
+        if (origin) {
+            lines.push("ORIGIN: " + origin);
+        }
+
+        if (reference) {
+            lines.push("REF: " + reference);
+        }
+
+        if (hasSecurity) {
+            if (sender) {
+                lines.push("FROM: " + sender);
+            }
+
+            if (recipient) {
+                lines.push("TO: " + recipient);
+            }
+        }
+
+        lines.push("");
+
+        // Main transmission content.
+        if (headline) {
+            lines.push("SUBJECT: " + headline);
+            lines.push("");
+        }
+
+        lines.push(message);
+
+        lines.push("");
+        lines.push("END OF TRANSMISSION");
+        lines.push("");
+        lines.push("NNNN");
+
+        // Repeat classification at the end.
+        if (hasSecurity) {
+            lines.push("");
+            lines.push(classification);
+        }
+
+        return lines.join("\n").toUpperCase();
+    };
+
+    // ==========================================
+    // LIVE PREVIEW INTEGRATION
+    // ==========================================
+
+    format.addEventListener("change", () => {
+        updateTemplateFields();
+        updatePreview();
+    });
+
+    document.getElementById("classification")
+        .addEventListener("change", updatePreview);
+
+    [
+        "transmission-sender",
+        "transmission-recipient",
+        "transmission-reference"
+    ].forEach(id => {
+
+        document.getElementById(id)
+            .addEventListener("input", updatePreview);
+
+    });
+
+    updateTemplateFields();
+    updatePreview();
+
+    // Refresh the existing time estimator.
+    format.dispatchEvent(
+        new Event("change", { bubbles: true })
+    );
+
+    console.log(
+        "IMPERIA WIRE: IW-007 Communications System operational."
+    );
+
+})();
+</script>
+
 <script src="js/video.js"></script>
 
 </body>
