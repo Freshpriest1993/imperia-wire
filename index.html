@@ -227,9 +227,28 @@ FURTHER DETAILS TO FOLLOW.</textarea>
 
 <input type="range" id="audio-volume"
        min="0" max="100" value="65">
-        <button id="transmit">
-            INITIATE TRANSMISSION
-        </button>
+
+<label for="print-speed">
+    TRANSMISSION SPEED
+</label>
+
+<select id="print-speed">
+    <option value="165">HISTORICAL — 45.45 BAUD</option>
+    <option value="100">HISTORICAL — 75 BAUD</option>
+    <option value="25" selected>STANDARD</option>
+    <option value="10">RAPID</option>
+    <option value="0">INSTANT</option>
+</select>
+
+<button id="transmit">
+    INITIATE TRANSMISSION
+</button>
+
+<button id="stop-transmission"
+        style="color: #df8680; border-color: #80504c;">
+    STOP TRANSMISSION
+</button>
+
 
         <button id="download">
             EXPORT TRANSMISSION (.TXT)
@@ -288,6 +307,7 @@ FURTHER DETAILS TO FOLLOW.</textarea>
         const date = getValue("date") || "UNDATED";
         const origin = getValue("origin");
         const priority = getValue("priority");
+
         const headline = getValue("headline");
         const message = getValue("message");
 
@@ -400,8 +420,8 @@ NNNN`.toUpperCase();
             Array.from(createTransmission());
 
         const priority = getValue("priority");
-
-        if (window.matchMedia(
+        const delay = Number(getValue("print-speed"));
+        if (delay === 0 || window.matchMedia(
             "(prefers-reduced-motion: reduce)"
         ).matches) {
             updatePreview();
@@ -439,7 +459,7 @@ NNNN`.toUpperCase();
                     playSound("paper", 1500);
                 }
 
-            }, 25);
+            }, delay);
         }
 
         // Incoming priority transmission bell.
@@ -453,7 +473,11 @@ NNNN`.toUpperCase();
             beginPrinting();
         }
     }
-
+// IW-004: Stop active transmission.
+document.getElementById("stop-transmission")
+    .addEventListener("click", () => {
+        stopPrinting();
+    });
     // Live master volume adjustment.
     document.getElementById("audio-volume")
         .addEventListener("input", updateAudioVolume);
