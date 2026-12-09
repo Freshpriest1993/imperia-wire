@@ -2949,10 +2949,74 @@ customStamp.addEventListener("input", updateStamp);
     );
 
     // Expose shared emblem engine.
-    window.wireEmblem = {
-        active: isActive,
-        draw: drawEmblem
-    };
+    
+function snapshotEmblem() {
+    return originalImage
+        ? originalImage.toDataURL("image/png")
+        : null;
+}
+
+async function restoreEmblem(data) {
+
+    const version = ++uploadVersion;
+
+    if (!data) {
+
+        originalImage = null;
+        monochromeImage = null;
+
+    } else {
+
+        const image = new Image();
+        image.src = data;
+
+        await image.decode();
+
+        if (version !== uploadVersion) {
+            throw new Error("Emblem restoration interrupted.");
+        }
+
+        if (
+            image.naturalWidth > 1024 ||
+            image.naturalHeight > 1024
+        ) {
+            throw new Error("Emblem dimensions too large.");
+        }
+
+        const canvas =
+            document.createElement("canvas");
+
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+
+        canvas.getContext("2d")
+            .drawImage(image, 0, 0);
+
+        const mono = createMonochrome(canvas);
+
+        originalImage = canvas;
+        monochromeImage = mono;
+    }
+
+    byId("emblem-file").value = "";
+
+    byId("emblem-status").textContent =
+        originalImage
+            ? "SAVED TEMPLATE EMBLEM LOADED"
+            : "NO EMBLEM LOADED";
+
+    updatePreview();
+}
+
+window.wireEmblem = {
+    active: isActive,
+    draw: drawEmblem,
+    snapshot: snapshotEmblem,
+    restore: restoreEmblem
+};
+
+
+
 
     updatePreview();
 
@@ -3522,6 +3586,366 @@ exportButton.addEventListener(
             "IMPERIA WIRE: Template exported."
         );
     })
+);
+
+// ==========================================
+
+// ==========================================
+// IW-022B: PORTABLE TEMPLATE IMPORT
+// ==========================================
+
+const importButton =
+    document.createElement("button");
+
+importButton.type = "button";
+importButton.id = "preset-import";
+
+importButton.textContent =
+    "IMPORT SHARED TEMPLATE (.JSON)";
+
+importButton.style.borderColor = "#74a67c";
+
+exportButton.after(importButton);
+
+const importInput =
+    document.createElement("input");
+
+importInput.type = "file";
+importInput.id = "preset-import-file";
+importInput.accept = ".json,application/json";
+importInput.hidden = true;
+
+importButton.after(importInput);
+
+const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
+
+// ==========================================
+// VALIDATE IMPORTED EMBLEMS
+// ==========================================
+
+async function validateImportedEmblem(data) {
+
+    if (data === null || data === undefined) {
+        return null;
+    }
+
+    if (
+        typeof data !== "string" ||
+        data.length > 6000000 ||
+        !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/
+            .test(data)
+    ) {
+        throw new Error("INVALID EMBLEM FORMAT.");
+    }
+
+    // Check PNG header before decoding.
+    const encoded = data.split(",")[1];
+
+    const header = Uint8Array.from(
+        atob(encoded.slice(0, 32)),
+        character => character.charCodeAt(0)
+    );
+
+    const signature = [
+        137, 80, 78, 71, 13, 10, 26, 10
+    ];
+
+    if (
+        header.length < 24 ||
+        !signature.every(
+            (byte, index) => header[index] === byte
+        )
+    ) {
+        throw new Error("INVALID PNG IMAGE.");
+    }
+
+    const view = new DataView(header.buffer);
+
+    if (
+        view.getUint32(8) !== 13 ||
+        view.getUint32(12) !== 0x49484452
+    ) {
+        throw new Error("INVALID PNG HEADER.");
+    }
+
+    const width = view.getUint32(16);
+    const height = view.getUint32(20);
+
+    if (
+        width < 1 ||
+        height < 1 ||
+        width > 1024 ||
+        height > 1024
+    ) {
+        throw new Error("EMBLEM DIMENSIONS TOO LARGE.");
+    }
+
+    const image = new Image();
+    image.src = data;
+
+    await image.decode();
+
+    if (
+        image.naturalWidth !== width ||
+        image.naturalHeight !== height
+    ) {
+        throw new Error("INVALID EMBLEM DIMENSIONS.");
+    }
+
+    // Normalize image through a local canvas.
+    const canvas =
+        document.createElement("canvas");
+
+    canvas.width = width;
+    canvas.height = height;
+
+    canvas.getContext("2d")
+        .drawImage(image, 0, 0);
+
+    return canvas.toDataURL("image/png");
+}
+
+// ==========================================
+// VALIDATE PORTABLE TEMPLATE FORMAT
+// ==========================================
+
+async function validateImportedTemplate(data) {
+
+    if (
+        !data ||
+        data.format !== "IMPERIA-WIRE-TEMPLATE" ||
+        data.version !== 1 ||
+        !data.template ||
+        typeof data.template !== "object"
+    ) {
+        throw new Error("UNSUPPORTED TEMPLATE FORMAT.");
+    }
+
+    const source = data.template;
+
+    if (
+        typeof source.name !== "string" ||
+        !source.name.trim() ||
+        source.name.length > 80
+    ) {
+        throw new Error("INVALID TEMPLATE NAME.");
+    }
+
+    if (
+        !source.settings ||
+        typeof source.settings !== "object" ||
+        Array.isArray(source.settings)
+    ) {
+        throw new Error("INVALID TEMPLATE SETTINGS.");
+    }
+
+    const settings = {};
+
+    // Import recognized settings only.
+    fields.forEach(id => {
+
+        const element = byId(id);
+
+        if (!element) return;
+
+        if (
+            !Object.prototype.hasOwnProperty.call(
+                source.settings, id
+            )
+        ) {
+            throw new Error(
+                "MISSING TEMPLATE SETTING: " + id
+            );
+        }
+
+        const value = source.settings[id];
+
+        if (element.type === "checkbox") {
+
+            if (typeof value !== "boolean") {
+                throw new Error(
+                    "INVALID CHECKBOX VALUE: " + id
+                );
+            }
+
+            settings[id] = value;
+            return;
+        }
+
+        if (typeof value !== "string") {
+            throw new Error(
+                "INVALID SETTING: " + id
+            );
+        }
+
+        if (element.tagName === "SELECT") {
+
+            const valid = Array.from(
+                element.options
+            ).some(option =>
+                option.value === value
+            );
+
+            if (!valid) {
+                throw new Error(
+                    "INVALID SELECTION: " + id
+                );
+            }
+
+        } else if (element.type === "range") {
+
+            const number = Number(value);
+
+            if (
+                !value.trim() ||
+                !Number.isFinite(number) ||
+                number < Number(element.min) ||
+                number > Number(element.max)
+            ) {
+                throw new Error(
+                    "INVALID RANGE: " + id
+                );
+            }
+
+        } else if (
+            element.maxLength > 0 &&
+            value.length > element.maxLength
+        ) {
+            throw new Error(
+                "SETTING TOO LONG: " + id
+            );
+        }
+
+        settings[id] = value;
+    });
+
+    const emblem = await validateImportedEmblem(
+        source.emblem
+    );
+
+    const name = source.name.trim();
+
+    return {
+        id: name.toLowerCase(),
+        name,
+        version: 1,
+        updated: new Date().toISOString(),
+        settings,
+        emblem
+    };
+}
+
+// ==========================================
+// IMPORT FILE SELECTION
+// ==========================================
+
+importButton.addEventListener("click", () => {
+
+    importInput.value = "";
+    importInput.click();
+
+});
+
+importInput.addEventListener(
+    "change",
+    () => {
+
+        const file = importInput.files[0];
+
+        importInput.value = "";
+
+        if (!file) return;
+
+        runOperation(async () => {
+
+            if (file.size > MAX_IMPORT_BYTES) {
+
+                status.textContent =
+                    "TEMPLATE EXCEEDS 8 MB LIMIT.";
+
+                return;
+            }
+
+            status.textContent =
+                "VALIDATING IMPORTED TEMPLATE...";
+
+            let template;
+
+            try {
+
+                const raw = await file.text();
+
+                const parsed = JSON.parse(raw);
+
+                template =
+                    await validateImportedTemplate(parsed);
+
+            } catch (error) {
+
+                status.textContent =
+                    "IMPORT REJECTED — " +
+                    error.message;
+
+                return;
+            }
+
+            // Check current library contents.
+            const currentTemplates =
+                await databaseAction(
+                    "readonly",
+                    store => store.getAll()
+                );
+
+            const existing = currentTemplates.find(
+                item => item.id === template.id
+            );
+
+            if (existing) {
+
+                const overwrite = confirm(
+                    'Template "' + template.name +
+                    '" already exists. Overwrite it?'
+                );
+
+                if (!overwrite) {
+
+                    status.textContent =
+                        "IMPORT CANCELLED.";
+
+                    return;
+                }
+
+            } else if (
+                currentTemplates.length >= MAX_TEMPLATES
+            ) {
+
+                status.textContent =
+                    "TEMPLATE LIMIT REACHED.";
+
+                return;
+            }
+
+            // Store only validated template data.
+            await databaseAction(
+                "readwrite",
+                store => store.put(template)
+            );
+
+            await refreshTemplates(template.id);
+
+            nameInput.value = template.name;
+
+            status.textContent =
+                "TEMPLATE IMPORTED — " +
+                template.name +
+                " — READY TO LOAD.";
+
+            console.log(
+                "IMPERIA WIRE: Template imported."
+            );
+
+        });
+    }
 );
 
 // ==========================================
