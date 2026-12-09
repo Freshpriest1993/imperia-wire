@@ -3407,6 +3407,125 @@ customStamp.addEventListener("input", updateStamp);
         })
     );
 
+// ==========================================
+// IW-022A: PORTABLE TEMPLATE EXPORT
+// ==========================================
+
+const exportButton =
+    document.createElement("button");
+
+exportButton.type = "button";
+exportButton.id = "preset-export";
+
+exportButton.textContent =
+    "EXPORT SELECTED TEMPLATE (.JSON)";
+
+exportButton.style.borderColor = "#74a67c";
+
+byId("preset-save").after(exportButton);
+
+exportButton.addEventListener(
+    "click",
+    () => runOperation(async () => {
+
+        const id = selector.value;
+
+        if (!id) {
+
+            status.textContent =
+                "SELECT A TEMPLATE FIRST.";
+
+            return;
+        }
+
+        // Retrieve the saved template.
+        const template = await databaseAction(
+            "readonly",
+            store => store.get(id)
+        );
+
+        if (!template) {
+
+            status.textContent =
+                "TEMPLATE NOT FOUND.";
+
+            return;
+        }
+
+        // Create versioned portable file format.
+        const portableTemplate = {
+
+            format: "IMPERIA-WIRE-TEMPLATE",
+
+            version: 1,
+
+            exportedAt: new Date().toISOString(),
+
+            template: {
+
+                name: template.name,
+
+                settings: template.settings,
+
+                emblem: template.emblem || null
+
+            }
+        };
+
+        const json = JSON.stringify(
+            portableTemplate,
+            null,
+            2
+        );
+
+        const blob = new Blob(
+            [json],
+            {
+                type: "application/json;charset=utf-8"
+            }
+        );
+
+        // Generate a safe filename.
+        const filename = template.name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 100)
+            || "imperia-wire-template";
+
+        const url = URL.createObjectURL(blob);
+
+        const link =
+            document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            filename + ".iw.json";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(
+            () => URL.revokeObjectURL(url),
+            1000
+        );
+
+        status.textContent =
+            "TEMPLATE EXPORTED — " +
+            template.name;
+
+        console.log(
+            "IMPERIA WIRE: Template exported."
+        );
+    })
+);
+
+// ==========================================
+
     // ==========================================
     // DELETE NAMED TEMPLATE
     // ==========================================
