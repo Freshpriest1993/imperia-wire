@@ -770,6 +770,384 @@ updateCustomAgency();
     updatePreview();
 </script>
 
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-006B: Saved Custom Agencies
+// IW-013: Operation Anti-Tome Character Counter
+// IW-014: Estimated Transmission Duration
+
+(() => {
+    "use strict";
+
+    const STORAGE_KEY = "imperia-wire-agencies-v1";
+    const MAX_AGENCIES = 30;
+
+    const customInput =
+        document.getElementById("custom-agency");
+
+    const customContainer =
+        document.getElementById("custom-agency-container");
+
+    const message =
+        document.getElementById("message");
+
+    const speed =
+        document.getElementById("print-speed");
+
+    // ==========================================
+    // IW-006B: SAVED CUSTOM NEWS AGENCIES
+    // ==========================================
+
+    customContainer.insertAdjacentHTML("beforeend", `
+        <button id="save-agency" type="button">
+            SAVE CUSTOM AGENCY
+        </button>
+
+        <label for="saved-agencies">
+            SAVED NEWS AGENCIES
+        </label>
+
+        <select id="saved-agencies">
+            <option value="">
+                SELECT SAVED AGENCY
+            </option>
+        </select>
+
+        <button id="remove-agency" type="button"
+                style="color:#df8680;">
+            REMOVE SAVED AGENCY
+        </button>
+
+        <p id="agency-status"
+           role="status"
+           style="font-size:11px;color:#91c79a;">
+        </p>
+    `);
+
+    const savedSelect =
+        document.getElementById("saved-agencies");
+
+    const agencyStatus =
+        document.getElementById("agency-status");
+
+    let savedAgencies = [];
+
+    // Load previously saved agencies.
+    try {
+        const stored = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        if (Array.isArray(stored)) {
+            savedAgencies = [...new Set(
+                stored
+                    .filter(name => typeof name === "string")
+                    .map(name =>
+                        name.trim().toUpperCase().slice(0, 80)
+                    )
+                    .filter(Boolean)
+            )].slice(0, MAX_AGENCIES);
+        }
+    } catch (error) {
+        agencyStatus.textContent =
+            "SAVED AGENCIES UNAVAILABLE";
+    }
+
+    function persistAgencies(nextAgencies) {
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(nextAgencies)
+            );
+
+            savedAgencies = nextAgencies;
+            return true;
+
+        } catch (error) {
+            agencyStatus.textContent =
+                "BROWSER STORAGE UNAVAILABLE";
+
+            return false;
+        }
+    }
+
+    function renderSavedAgencies(selected = "") {
+        savedSelect.replaceChildren();
+
+        const placeholder =
+            document.createElement("option");
+
+        placeholder.value = "";
+        placeholder.textContent = "SELECT SAVED AGENCY";
+
+        savedSelect.appendChild(placeholder);
+
+        savedAgencies.forEach(name => {
+            const option =
+                document.createElement("option");
+
+            option.value = name;
+            option.textContent = name;
+
+            savedSelect.appendChild(option);
+        });
+
+        savedSelect.value = selected;
+    }
+
+    document.getElementById("save-agency")
+        .addEventListener("click", () => {
+
+            const name = customInput.value
+                .trim()
+                .toUpperCase()
+                .slice(0, 80);
+
+            if (!name) {
+                agencyStatus.textContent =
+                    "ENTER AN AGENCY NAME FIRST";
+                return;
+            }
+
+            if (savedAgencies.includes(name)) {
+                savedSelect.value = name;
+
+                agencyStatus.textContent =
+                    "AGENCY ALREADY SAVED";
+                return;
+            }
+
+            if (savedAgencies.length >= MAX_AGENCIES) {
+                agencyStatus.textContent =
+                    "MAXIMUM 30 SAVED AGENCIES";
+                return;
+            }
+
+            if (persistAgencies([...savedAgencies, name])) {
+                renderSavedAgencies(name);
+
+                agencyStatus.textContent =
+                    "AGENCY SAVED SUCCESSFULLY";
+            }
+        });
+
+    savedSelect.addEventListener("change", () => {
+        if (!savedSelect.value) return;
+
+        customInput.value = savedSelect.value;
+
+        updatePreview();
+        updateTransmissionStats();
+
+        agencyStatus.textContent =
+            "SAVED AGENCY LOADED";
+    });
+
+    document.getElementById("remove-agency")
+        .addEventListener("click", () => {
+
+            const selected = savedSelect.value;
+
+            if (!selected) {
+                agencyStatus.textContent =
+                    "SELECT AN AGENCY TO REMOVE";
+                return;
+            }
+
+            const nextAgencies =
+                savedAgencies.filter(
+                    name => name !== selected
+                );
+
+            if (persistAgencies(nextAgencies)) {
+                renderSavedAgencies();
+
+                agencyStatus.textContent =
+                    "SAVED AGENCY REMOVED";
+            }
+        });
+
+    renderSavedAgencies();
+
+    // ==========================================
+    // IW-013: OPERATION ANTI-TOME
+    // ==========================================
+
+    message.insertAdjacentHTML("afterend", `
+        <div style="margin-top:8px;font-size:11px;">
+
+            <div style="display:flex;
+                        justify-content:space-between;
+                        gap:10px;">
+
+                <span id="characters-remaining"></span>
+
+                <span id="character-count"></span>
+
+            </div>
+
+            <div style="height:6px;
+                        background:#26382a;
+                        margin-top:8px;
+                        overflow:hidden;">
+
+                <div id="character-progress"
+                     style="height:100%;
+                            width:0%;
+                            background:#74d68c;">
+                </div>
+
+            </div>
+
+            <p id="capacity-status"
+               style="font-size:11px;">
+            </p>
+
+        </div>
+    `);
+
+    // ==========================================
+    // IW-014: TRANSMISSION TIME ESTIMATOR
+    // ==========================================
+
+    speed.insertAdjacentHTML("afterend", `
+        <div style="border:1px solid #35513b;
+                    padding:12px;
+                    margin-top:12px;">
+
+            <span style="font-size:11px;">
+                ESTIMATED TRANSMISSION TIME
+            </span>
+
+            <p id="estimated-time"
+               style="font-size:20px;
+                      margin:8px 0 0;
+                      color:#91c79a;">
+                CALCULATING...
+            </p>
+
+        </div>
+    `);
+
+    function updateTransmissionStats() {
+
+        const limit = message.maxLength > 0
+            ? message.maxLength
+            : 2000;
+
+        const length = message.value.length;
+        const remaining = Math.max(0, limit - length);
+
+        const percentage = Math.min(
+            100,
+            length / limit * 100
+        );
+
+        document.getElementById(
+            "character-count"
+        ).textContent = length + " / " + limit;
+
+        document.getElementById(
+            "characters-remaining"
+        ).textContent =
+            remaining + " CHARACTERS REMAINING";
+
+        const progress =
+            document.getElementById("character-progress");
+
+        progress.style.width = percentage + "%";
+
+        const capacity =
+            document.getElementById("capacity-status");
+
+        if (percentage >= 100) {
+            progress.style.background = "#df8680";
+            capacity.style.color = "#df8680";
+
+            capacity.textContent =
+                "TRANSMISSION CAPACITY REACHED";
+
+        } else if (percentage >= 90) {
+            progress.style.background = "#d3a04b";
+            capacity.style.color = "#d3a04b";
+
+            capacity.textContent =
+                "WARNING: APPROACHING TRANSMISSION LIMIT";
+
+        } else {
+            progress.style.background = "#74d68c";
+            capacity.style.color = "#74d68c";
+
+            capacity.textContent =
+                "TRANSMISSION WITHIN PARAMETERS";
+        }
+
+        // Include the complete formatted transmission.
+        const characters =
+            Array.from(createTransmission()).length;
+
+        const delay = Number(speed.value);
+
+        const estimatedTime =
+            document.getElementById("estimated-time");
+
+        if (
+            delay === 0 ||
+            window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches
+        ) {
+            estimatedTime.textContent = "INSTANT";
+            return;
+        }
+
+        let seconds = characters * delay / 1000;
+
+        // Account for the priority transmission bell.
+        const priority = getValue("priority");
+
+        if (
+            audioEnabled() &&
+            (priority === "FLASH" ||
+             priority === "URGENT")
+        ) {
+            seconds += 0.7;
+        }
+
+        const totalSeconds = Math.ceil(seconds);
+
+        const minutes = Math.floor(totalSeconds / 60);
+        const remainder = totalSeconds % 60;
+
+        estimatedTime.textContent =
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(remainder).padStart(2, "0");
+    }
+
+    // Refresh statistics when controls change.
+    document.querySelector("main")
+        .addEventListener(
+            "input",
+            updateTransmissionStats
+        );
+
+    document.querySelector("main")
+        .addEventListener(
+            "change",
+            updateTransmissionStats
+        );
+
+    updateTransmissionStats();
+
+    console.log(
+        "IMPERIA WIRE: Usability systems operational."
+    );
+
+})();
+</script>
+
 <script src="js/video.js"></script>
 
 </body>
