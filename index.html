@@ -677,7 +677,13 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.moveTo(margin, 160);
         ctx.lineTo(canvas.width - margin, 160);
         ctx.stroke();
-
+// IW-005C: Historical classification stamp
+window.wireStamp?.draw(
+    ctx,
+    canvas.width - 280,
+    110,
+    300
+);
         // Transmission body
         ctx.textAlign = "left";
         ctx.fillStyle = appearance.ink;
@@ -1699,6 +1705,203 @@ updateCustomAgency();
 
     console.log(
         "IMPERIA WIRE: Appearance system operational."
+    );
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-005C: Historical Classification Stamps
+
+(() => {
+    "use strict";
+
+    const STAMP_COLOR = "#a2352c";
+
+    const perforatedControl =
+        document.getElementById("paper-perforated");
+
+    // Add stamp toggle to appearance controls.
+    perforatedControl.closest("label")
+        .insertAdjacentHTML("afterend", `
+            <label for="stamp-enabled">
+                <input type="checkbox"
+                       id="stamp-enabled"
+                       style="width:auto;"
+                       checked>
+
+                ENABLE HISTORICAL RED STAMPS
+            </label>
+        `);
+
+    const stampToggle =
+        document.getElementById("stamp-enabled");
+
+    // Create live preview stamp.
+    const stampContainer =
+        document.createElement("div");
+
+    stampContainer.style.cssText = `
+        text-align:right;
+        padding:16px 5px;
+    `;
+
+    const stamp =
+        document.createElement("span");
+
+    stamp.style.cssText = `
+        display:inline-block;
+        color:${STAMP_COLOR};
+        border:3px solid ${STAMP_COLOR};
+        outline:1px solid ${STAMP_COLOR};
+        outline-offset:-7px;
+        padding:10px 15px;
+        font-family:Courier New,monospace;
+        font-size:clamp(15px,2vw,24px);
+        font-weight:bold;
+        letter-spacing:1px;
+        transform:rotate(-4deg);
+        max-width:100%;
+        overflow-wrap:anywhere;
+        box-sizing:border-box;
+    `;
+
+    stampContainer.appendChild(stamp);
+
+    document.querySelector(".paper-header")
+        .insertAdjacentElement(
+            "afterend",
+            stampContainer
+        );
+
+    // Determine the appropriate stamp.
+    function getStamp() {
+
+        if (!stampToggle.checked) {
+            return "";
+        }
+
+        const format = getValue(
+            "transmission-format"
+        );
+
+        const classification = getValue(
+            "classification"
+        );
+
+        const priority = getValue("priority");
+
+        const securityMarkings = [
+            "TOP SECRET",
+            "SECRET",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+        ];
+
+        if (
+            format !== "news" &&
+            format !== "emergency" &&
+            securityMarkings.includes(classification)
+        ) {
+            return classification;
+        }
+
+        if (
+            priority === "FLASH" ||
+            priority === "URGENT"
+        ) {
+            return priority;
+        }
+
+        return "";
+    }
+
+    // Update live preview.
+    function updateStamp() {
+
+        const marking = getStamp();
+
+        stampContainer.hidden = !marking;
+        stamp.textContent = marking;
+    }
+
+    // Shared canvas stamp renderer.
+    function drawStamp(ctx, x, y, width = 300) {
+
+        const marking = getStamp();
+
+        if (!marking) return;
+
+        const height = 54;
+
+        ctx.save();
+
+        ctx.translate(x, y);
+        ctx.rotate(-4 * Math.PI / 180);
+
+        ctx.strokeStyle = STAMP_COLOR;
+        ctx.fillStyle = STAMP_COLOR;
+        ctx.lineWidth = 3;
+
+        // Outer rubber stamp border.
+        ctx.strokeRect(
+            -width / 2,
+            -height / 2,
+            width,
+            height
+        );
+
+        // Inner border.
+        ctx.lineWidth = 1;
+
+        ctx.strokeRect(
+            -width / 2 + 6,
+            -height / 2 + 6,
+            width - 12,
+            height - 12
+        );
+
+        // Stamp lettering.
+        ctx.font = "bold 28px Courier New, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+            marking,
+            0,
+            1,
+            width - 24
+        );
+
+        ctx.restore();
+    }
+
+    // Expose stamp system to export engines.
+    window.wireStamp = {
+        get: getStamp,
+        draw: drawStamp
+    };
+
+    [
+        "stamp-enabled",
+        "transmission-format",
+        "classification",
+        "priority"
+    ].forEach(id => {
+
+        document.getElementById(id)
+            .addEventListener(
+                "change",
+                updateStamp
+            );
+
+    });
+
+    updateStamp();
+
+    console.log(
+        "IMPERIA WIRE: Classification stamps operational."
     );
 
 })();

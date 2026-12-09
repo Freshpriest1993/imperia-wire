@@ -60,7 +60,13 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.moveTo(200, 150);
         ctx.lineTo(1720, 150);
         ctx.stroke();
-
+// IW-005C: Historical classification stamp
+window.wireStamp?.draw(
+    ctx,
+    1510,
+    105,
+    300
+);
         // Rolling teleprinter output.
         ctx.textAlign = "left";
         ctx.font = "30px Courier New, monospace";
@@ -82,7 +88,7 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.stroke();
 
         ctx.textAlign = "center";
-        ctx.fillStyle = "#655e4c";
+        ctx.fillStyle = appearance.ink;
         ctx.font = "22px Courier New, monospace";
 
         ctx.fillText(
