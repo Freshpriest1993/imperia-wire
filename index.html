@@ -190,8 +190,18 @@
             <option>KYODO NEWS</option>
             <option>WHITE HOUSE SITUATION ROOM</option>
             <option>DEPARTMENT OF STATE</option>
+            <option value="custom">CUSTOM NEWS AGENCY</option>
         </select>
+<div id="custom-agency-container" hidden>
+    <label for="custom-agency">
+        CUSTOM NEWS AGENCY NAME
+    </label>
 
+    <input type="text"
+           id="custom-agency"
+           maxlength="80"
+           placeholder="ENTER NEWS AGENCY NAME">
+</div>
         <label for="date">TRANSMISSION DATE</label>
         <input type="date" id="date" value="1970-01-01">
 
@@ -311,7 +321,10 @@ FURTHER DETAILS TO FOLLOW.</textarea>
     }
 
     function createTransmission() {
-        const agency = getValue("agency");
+ const agency = getValue("agency") === "custom"
+    ? getValue("custom-agency").slice(0, 80)
+        || "CUSTOM NEWS AGENCY"
+    : getValue("agency");
         const date = getValue("date") || "UNDATED";
         const origin = getValue("origin");
         const priority = getValue("priority");
@@ -717,6 +730,28 @@ document.getElementById("stop-transmission")
             );
         }, "image/png");
     }
+
+// IW-006A: Custom News Agency Creator
+
+function updateCustomAgency() {
+    const isCustom = getValue("agency") === "custom";
+
+    document.getElementById(
+        "custom-agency-container"
+    ).hidden = !isCustom;
+}
+
+document.getElementById("agency")
+    .addEventListener("change", () => {
+        updateCustomAgency();
+        updatePreview();
+    });
+
+document.getElementById("custom-agency")
+    .addEventListener("input", updatePreview);
+
+updateCustomAgency();
+
 
     fields.forEach(id => {
         document.getElementById(id)
