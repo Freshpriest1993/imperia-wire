@@ -1,0 +1,365 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMPERIA WIRE | ROTWORKS Software</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b100d;
+            color: #91c79a;
+            font-family: "Courier New", monospace;
+        }
+
+        header {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid #35513b;
+            background: #111a14;
+        }
+
+        h1 {
+            margin: 0;
+            letter-spacing: 7px;
+            font-size: clamp(24px, 5vw, 38px);
+        }
+
+        h2 {
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #668b6c;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .status {
+            color: #74d68c;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 25px;
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: #101913;
+            border: 1px solid #35513b;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #080e0a;
+            color: #a2d5aa;
+            border: 1px solid #35513b;
+            font-family: inherit;
+            font-size: 14px;
+            color-scheme: dark;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid #74d68c;
+        }
+
+        textarea {
+            min-height: 180px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 14px;
+            background: #192c1e;
+            color: #a2d5aa;
+            border: 1px solid #54855c;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #284331;
+        }
+
+        .paper {
+            background: #e4d9bb;
+            color: #302c22;
+            padding: 30px;
+            min-height: 500px;
+            border: 1px solid #b3a68a;
+            box-shadow: 3px 5px 15px #0006;
+        }
+
+        .paper-header {
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #9a907a;
+            padding-bottom: 15px;
+        }
+
+        #output {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+            font-family: inherit;
+            font-size: 15px;
+        }
+
+        .disclaimer {
+            border-top: 1px solid #9a907a;
+            padding-top: 15px;
+            font-size: 10px;
+            text-align: center;
+            color: #655e4c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #668b6c;
+            font-size: 11px;
+            border-top: 1px solid #35513b;
+        }
+
+        @media (max-width: 800px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            .panel, .paper {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>IMPERIA WIRE</h1>
+    <p class="subtitle">
+        INTERNATIONAL TELEPRINTER NETWORK
+    </p>
+    <div class="status">
+        &#9679; TERMINAL READY // LOCAL SIMULATION
+    </div>
+</header>
+
+<main>
+
+    <section class="panel">
+        <h2>TRANSMISSION CONTROL</h2>
+
+        <label for="agency">NEWS AGENCY</label>
+        <select id="agency">
+            <option>UNITED PRESS INTERNATIONAL</option>
+            <option>ASSOCIATED PRESS</option>
+            <option>REUTERS</option>
+            <option>TASS</option>
+            <option>XINHUA</option>
+            <option>AGENCE FRANCE-PRESSE</option>
+            <option>CENTRAL NEWS AGENCY</option>
+            <option>KYODO NEWS</option>
+            <option>WHITE HOUSE SITUATION ROOM</option>
+            <option>DEPARTMENT OF STATE</option>
+        </select>
+
+        <label for="date">TRANSMISSION DATE</label>
+        <input type="date" id="date" value="1970-01-01">
+
+        <label for="origin">DATELINE</label>
+        <input type="text" id="origin" value="WASHINGTON"
+               maxlength="80">
+
+        <label for="priority">TRANSMISSION PRIORITY</label>
+        <select id="priority">
+            <option>ROUTINE</option>
+            <option>URGENT</option>
+            <option selected>FLASH</option>
+        </select>
+
+        <label for="headline">HEADLINE</label>
+        <input type="text" id="headline"
+               value="WHITE HOUSE CONVENES NATIONAL SECURITY COUNCIL"
+               maxlength="180">
+
+        <label for="message">TRANSMISSION CONTENT</label>
+        <textarea id="message" maxlength="10000">PRESIDENT RICHARD NIXON MET WITH NATIONAL SECURITY ADVISER HENRY A. KISSINGER TODAY TO REVIEW UNITED STATES FOREIGN POLICY TOWARD THE PEOPLE'S REPUBLIC OF CHINA.
+
+FURTHER DETAILS TO FOLLOW.</textarea>
+
+        <button id="transmit">
+            INITIATE TRANSMISSION
+        </button>
+
+        <button id="download">
+            EXPORT TRANSMISSION (.TXT)
+        </button>
+
+    </section>
+
+    <section class="panel">
+        <h2>TELEPRINTER OUTPUT</h2>
+
+        <div class="paper">
+            <div class="paper-header">
+                INTERNATIONAL WIRE SERVICE
+            </div>
+
+            <pre id="output"></pre>
+
+            <div class="disclaimer">
+                IMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    ROTWORKS SOFTWARE // PROJECT RW-IW-001
+    <br><br>
+    IMPERIA WIRE VERSION 0.1.0 ALPHA
+    <br><br>
+    FREE AND OPEN-SOURCE HISTORICAL ROLEPLAY UTILITY
+</footer>
+
+<script>
+    const output = document.getElementById("output");
+
+    const fields = [
+        "agency",
+        "date",
+        "origin",
+        "priority",
+        "headline",
+        "message"
+    ];
+
+    let printing = null;
+
+    function getValue(id) {
+        return document.getElementById(id).value.trim();
+    }
+
+    function createTransmission() {
+        const agency = getValue("agency");
+        const date = getValue("date") || "UNDATED";
+        const origin = getValue("origin");
+        const priority = getValue("priority");
+        const headline = getValue("headline");
+        const message = getValue("message");
+
+        return `${agency}
+
+${priority} --- ${origin}
+${date}
+
+${headline}
+
+${message}
+
+END OF TRANSMISSION
+
+NNNN`.toUpperCase();
+    }
+
+    function stopPrinting() {
+        clearInterval(printing);
+        printing = null;
+    }
+
+    function updatePreview() {
+        stopPrinting();
+        output.textContent = createTransmission();
+    }
+
+    function transmit() {
+        stopPrinting();
+
+        const transmission = Array.from(createTransmission());
+
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+            updatePreview();
+            return;
+        }
+
+        let position = 0;
+        output.textContent = "";
+
+        printing = setInterval(() => {
+            output.textContent += transmission[position];
+            position++;
+
+            if (position >= transmission.length) {
+                stopPrinting();
+            }
+        }, 25);
+    }
+
+    function downloadTransmission() {
+        const content = createTransmission() +
+            "\n\nIMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION";
+
+        const file = new Blob(
+            [content],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "imperia-wire-transmission.txt";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    fields.forEach(id => {
+        document.getElementById(id)
+            .addEventListener("input", updatePreview);
+    });
+
+    document.getElementById("transmit")
+        .addEventListener("click", transmit);
+
+    document.getElementById("download")
+        .addEventListener("click", downloadTransmission);
+
+    updatePreview();
+</script>
+
+</body>
+</html>
