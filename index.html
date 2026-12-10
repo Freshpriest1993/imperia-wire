@@ -212,6 +212,7 @@
         <label for="priority">TRANSMISSION PRIORITY</label>
         <select id="priority">
             <option>ROUTINE</option>
+            <option>PRIORITY</option>
             <option>URGENT</option>
             <option selected>FLASH</option>
         </select>
@@ -505,15 +506,17 @@ NNNN`.toUpperCase();
         }
 
         // Incoming priority transmission bell.
-        if (
-            audioEnabled() &&
-            (priority === "FLASH" || priority === "URGENT")
-        ) {
-            playSound("bell", 700);
-            startTimer = setTimeout(beginPrinting, 700);
-        } else {
-            beginPrinting();
-        }
+if (
+    audioEnabled() &&
+    (priority === "FLASH" ||
+     priority === "URGENT" ||
+     priority === "PRIORITY")
+) {
+    playSound("bell", 700);
+    startTimer = setTimeout(beginPrinting, 700);
+} else {
+    beginPrinting();
+}
     }
 // IW-004: Stop active transmission.
 document.getElementById("stop-transmission")
@@ -1144,13 +1147,14 @@ updateCustomAgency();
         // Account for the priority transmission bell.
         const priority = getValue("priority");
 
-        if (
-            audioEnabled() &&
-            (priority === "FLASH" ||
-             priority === "URGENT")
-        ) {
-            seconds += 0.7;
-        }
+if (
+    audioEnabled() &&
+    (priority === "FLASH" ||
+     priority === "URGENT" ||
+     priority === "PRIORITY")
+) {
+    seconds += 0.7;
+}
 
         const totalSeconds = Math.ceil(seconds);
 
@@ -1837,12 +1841,13 @@ updateCustomAgency();
             return classification;
         }
 
-        if (
-            priority === "FLASH" ||
-            priority === "URGENT"
-        ) {
-            return priority;
-        }
+ if (
+    priority === "FLASH" ||
+    priority === "URGENT" ||
+    priority === "PRIORITY"
+) {
+    return priority;
+}
 
         return "";
     }

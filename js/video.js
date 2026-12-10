@@ -271,7 +271,7 @@ if (soundtrackFile) {
             scheduleSound(
                 session, "bell",
                 start, bellTime,
-                volume * 0.50
+                volume * 1.00
             );
         }
 
@@ -503,11 +503,13 @@ if (soundtrackFile) {
 
             const priority = getValue("priority");
 
-            const bellTime =
-                withAudio &&
-                (priority === "FLASH" || priority === "URGENT")
-                    ? 0.7
-                    : 0;
+const bellTime =
+    withAudio &&
+    (priority === "FLASH" ||
+     priority === "URGENT" ||
+     priority === "PRIORITY")
+        ? 3.0
+        : 0;
 
             const printingTime = chars.length * delay / 1000;
 
