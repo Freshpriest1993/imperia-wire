@@ -13,6 +13,9 @@
     const HEIGHT = 1080;
     const FPS = 30;
     const MAX_SECONDS = 240;
+    // IW-054: export integrity
+    const FINAL_HOLD_SECONDS = 5;
+    const MAX_FRAME_GAP_MS = 2000;
 
     const audioFiles = {
         printing: "assets/audio/Teletype Loop.mp3",
@@ -255,11 +258,8 @@ if (soundtrackFile) {
         );
     }
 
-    function scheduleAudio(session, chars, delay, bellTime) {
+    function scheduleAudio(session, chars, delay, bellTime, start) {
         if (!session.audioContext) return;
-
-        const start =
-            session.audioContext.currentTime + 0.05;
 
         const printingTime = chars.length * delay / 1000;
 
@@ -325,6 +325,14 @@ if (soundtrackFile) {
 
     function cleanup(session) {
         cancelAnimationFrame(session.frame);
+        if (session.visibilityHandler) {
+            document.removeEventListener("visibilitychange", session.visibilityHandler);
+        }
+        if (session.soundtrackSource) {
+            try { session.soundtrackSource.stop(); } catch (_) {}
+            session.soundtrackSource.disconnect();
+            session.soundtrackGain?.disconnect();
+        }
 
         silenceAudio(session);
 
@@ -359,11 +367,18 @@ if (soundtrackFile) {
         updatePreview();
     }
 
+    function abortRecording(reason) {
+        if (!active || active.finishing) return;
+        active.failed = true;
+        active.failureReason = reason;
+        finishRecording();
+    }
+
     function finishRecording() {
         if (!active || active.finishing) return;
 
         active.finishing = true;
-
+        active.durationMs = Math.max(1, performance.now() - active.startedAt);
         cancelAnimationFrame(active.frame);
 
         silenceAudio(active);
@@ -377,21 +392,97 @@ if (soundtrackFile) {
         }
     }
 
-    function saveVideo(session) {
+    // Repair the streaming WebM Info header. This supports ordinary MediaRecorder
+    // streams (unknown-size Segment, no indexed SeekHead before the first Cluster).
+    // Never guess offsets for a different container layout.
+    async function addWebMDuration(blob, durationMs) {
+        const head = new Uint8Array(await blob.slice(0, 1024 * 1024).arrayBuffer());
+        function vint(pos, id = false) {
+            if (pos >= head.length || !head[pos]) throw new Error("Invalid WebM header.");
+            let width = 1, mask = 128;
+            while (!(head[pos] & mask)) { width++; mask >>= 1; }
+            if (width > 8 || pos + width > head.length) throw new Error("Invalid WebM header.");
+            let value = BigInt(id ? head[pos] : (head[pos] & (mask - 1)));
+            for (let i = 1; i < width; i++) value = (value << 8n) | BigInt(head[pos+i]);
+            const unknown = !id && value === (1n << BigInt(7*width)) - 1n;
+            return { width, value, unknown };
+        }
+        function element(pos) {
+            const id = vint(pos, true), size = vint(pos + id.width);
+            const data = pos + id.width + size.width;
+            return { id: Number(id.value), pos, idWidth: id.width, size, data,
+                end: size.unknown ? Infinity : data + Number(size.value) };
+        }
+        function sizeBytes(n, minimum = 1) {
+            let width = minimum;
+            while (BigInt(n) >= (1n << BigInt(7*width)) - 1n) width++;
+            if (width > 8) throw new Error("WebM size exceeds EBML capacity.");
+            let v = BigInt(n) | (1n << BigInt(7*width));
+            const out = new Uint8Array(width);
+            for (let i = width-1; i >= 0; i--) { out[i] = Number(v & 255n); v >>= 8n; }
+            return out;
+        }
+        const header = element(0);
+        if (header.id !== 0x1a45dfa3 || !Number.isFinite(header.end)) throw new Error("Invalid WebM file.");
+        const segment = element(header.end);
+        if (segment.id !== 0x18538067) throw new Error("WebM Segment not found.");
+        let info, seekHead = false;
+        for (let pos = segment.data; pos < head.length;) {
+            const item = element(pos);
+            if (item.id === 0x1f43b675) break;
+            if (item.id === 0x114d9b74) seekHead = true;
+            if (item.id === 0x1549a966) info = item;
+            if (!Number.isFinite(item.end) || item.end <= pos) break;
+            pos = item.end;
+        }
+        if (!info || info.end > head.length) throw new Error("WebM Info not found.");
+        let scale = 1000000, existing;
+        for (let pos = info.data; pos < info.end;) {
+            const item = element(pos);
+            if (item.end > info.end || item.end <= pos) throw new Error("Invalid WebM Info.");
+            if (item.id === 0x2ad7b1) {
+                scale = 0;
+                for (let i = item.data; i < item.end; i++) scale = scale * 256 + head[i];
+            }
+            if (item.id === 0x4489) existing = item;
+            pos = item.end;
+        }
+        if (!Number.isFinite(scale) || scale <= 0) throw new Error("Invalid WebM timescale.");
+        const value = durationMs * 1000000 / scale;
+        if (existing) {
+            const width = existing.end - existing.data;
+            const out = new Uint8Array(width), view = new DataView(out.buffer);
+            if (width === 8) view.setFloat64(0, value);
+            else if (width === 4) view.setFloat32(0, value);
+            else throw new Error("Unsupported WebM Duration size.");
+            return new Blob([blob.slice(0, existing.data), out, blob.slice(existing.end)], {type: blob.type});
+        }
+        if (seekHead || !segment.size.unknown) {
+            throw new Error("Browser produced an indexed WebM without duration; cannot safely finalize it. Try another browser.");
+        }
+        const duration = new Uint8Array(11);
+        duration.set([0x44, 0x89, 0x88]);
+        new DataView(duration.buffer).setFloat64(3, value);
+        const infoSize = sizeBytes(info.end - info.data + duration.length, info.size.width);
+        return new Blob([blob.slice(0, info.pos + info.idWidth), infoSize,
+            blob.slice(info.data, info.end), duration, blob.slice(info.end)], {type: blob.type});
+    }
+
+    async function saveVideo(session) {
         const type =
             session.recorder.mimeType ||
             session.format;
 
-        const blob = new Blob(session.chunks, {
-            type: type
-        });
+        let blob = new Blob(session.chunks, { type: type });
 
         if (!blob.size) {
             throw new Error("Recording contains no video data.");
         }
 
-        const extension =
-            type.includes("mp4") ? "mp4" : "webm";
+        if (type.includes("webm")) {
+            blob = await addWebMDuration(blob, session.durationMs);
+        }
+        const extension = type.includes("mp4") ? "mp4" : "webm";
 
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -513,8 +604,7 @@ const bellTime =
 
             const printingTime = chars.length * delay / 1000;
 
-            const totalTime =
-                bellTime + printingTime + 1.5;
+            const totalTime = bellTime + printingTime + FINAL_HOLD_SECONDS;
 
             if (totalTime > MAX_SECONDS) {
                 throw new Error(
@@ -548,9 +638,17 @@ const bellTime =
                 await prepareAudio(session);
             }
 
+            if (document.hidden) throw new Error("Keep IMPERIA WIRE visible while exporting video.");
             drawFrame(ctx, "", false);
 
-            const videoStream = canvas.captureStream(FPS);
+            let videoStream = canvas.captureStream(0);
+            let videoTrack = videoStream.getVideoTracks()[0];
+            if (typeof videoTrack.requestFrame !== "function") {
+                videoTrack.stop();
+                videoStream = canvas.captureStream(FPS);
+                videoTrack = videoStream.getVideoTracks()[0];
+            }
+            const captureFrame = () => videoTrack.requestFrame?.();
 
             session.stream = videoStream;
 
@@ -573,18 +671,16 @@ const bellTime =
                 }
             };
 
-            recorder.onerror = () => {
-                session.failed = true;
-                finishRecording();
-            };
+            recorder.onerror = () => abortRecording("Video encoder failed. No incomplete file saved.");
+            videoTrack.addEventListener("ended", () => abortRecording("Video capture stopped unexpectedly."));
 
-            recorder.onstop = () => {
+            recorder.onstop = async () => {
                 try {
-                    if (session.failed) {
-                        throw new Error("Video recording failed.");
+                    if (session.failed || !session.completed) {
+                        throw new Error(session.failureReason || "Recording interrupted. No incomplete video saved.");
                     }
 
-                    saveVideo(session);
+                    await saveVideo(session);
 
                 } catch (error) {
                     status.textContent = error.message;
@@ -595,32 +691,58 @@ const bellTime =
 
             active = session;
 
+            session.startedAt = performance.now();
+            session.visibilityHandler = () => {
+                if (document.hidden) abortRecording("Recording cancelled: keep this tab visible until export completes.");
+            };
+            document.addEventListener("visibilitychange", session.visibilityHandler);
             recorder.start(1000);
+            captureFrame();
+            const startTime = performance.now() + 50;
+            const audioStartTime = session.audioContext
+                ? session.audioContext.currentTime + 0.05 : null;
 // IW-053: Start soundtrack
 if (session.soundtrackSource) {
     session.soundtrackSource.start(
-        session.audioContext.currentTime + 0.05
+        audioStartTime
     );
 }
             if (withAudio) {
                 scheduleAudio(
-                    session, chars, delay, bellTime
+                    session, chars, delay, bellTime, audioStartTime
                 );
             }
-
-            const startTime = performance.now() + 50;
 
             let previousCount = -1;
             let previousSecond = -1;
 
             button.disabled = false;
-            button.textContent = "STOP & SAVE VIDEO";
+            button.textContent = "CANCEL RECORDING";
+            let lastFrame = performance.now();
+            let lastCapture = -Infinity;
+            let completeSince = null;
 
             function animate(now) {
                 if (session.finishing) return;
+                if (document.hidden || now - lastFrame > MAX_FRAME_GAP_MS) {
+                    abortRecording("Video rendering was interrupted. Keep this tab visible and retry.");
+                    return;
+                }
+                if (session.audioContext && session.audioContext.state !== "running") {
+                    abortRecording("Audio clock was interrupted. Retry the export.");
+                    return;
+                }
+                lastFrame = now;
+                if (now - lastCapture < 1000 / FPS - 1) {
+                    session.frame = requestAnimationFrame(animate);
+                    return;
+                }
+                lastCapture = now;
 
                 const elapsed =
-                    Math.max(0, (now - startTime) / 1000);
+                    Math.max(0, session.audioContext
+                        ? session.audioContext.currentTime - audioStartTime
+                        : (now - startTime) / 1000);
 
                 const printElapsed =
                     Math.max(0, elapsed - bellTime);
@@ -638,6 +760,8 @@ if (session.soundtrackSource) {
                 const complete = count >= chars.length;
 
                 drawFrame(ctx, visible, complete);
+                captureFrame();
+                if (complete && completeSince === null) completeSince = elapsed;
 
                 if (count !== previousCount) {
                     preview.textContent = visible;
@@ -654,7 +778,8 @@ if (session.soundtrackSource) {
                     previousSecond = seconds;
                 }
 
-                if (elapsed >= totalTime) {
+                if (completeSince !== null && elapsed - completeSince >= FINAL_HOLD_SECONDS) {
+                    session.completed = true;
                     finishRecording();
                     return;
                 }
@@ -699,7 +824,7 @@ if (session.soundtrackSource) {
 
     button.addEventListener("click", () => {
         if (active) {
-            finishRecording();
+            abortRecording("Recording cancelled. No incomplete video saved.");
         } else {
             startRecording();
         }
