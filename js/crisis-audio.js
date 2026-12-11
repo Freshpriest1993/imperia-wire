@@ -59,7 +59,8 @@
     if(!session.crisisAudioBus)return false;
     gain.connect(session.crisisAudioBus.input);return true;
   }
-  function schedule(session,start,duration,master){
+  // IW-023B.5: synchronized crisis timeline
+  function schedule(session,start,duration,master,sequence){
     const c=session.crisisAudio,bus=session.crisisAudioBus,ac=session.audioContext;
     if(!bus || duration<=0 || !Number.isFinite(duration))return;
     master=clamp(master);
@@ -70,11 +71,24 @@
       const span=Math.min(3.5,duration-8);
       if(span>.03){const curve=new Float32Array(128);for(let i=0;i<curve.length;i++){const t=8+span*i/(curve.length-1);curve[i]=.8*(1-depth*smooth((t-8)/1.2)*smooth((11.5-t)/1.2));}bus.reception.gain.setValueCurveAtTime(curve,start+8,span);}
     }
+    // Gate only the procedural ambience; an explicitly selected soundtrack remains independent.
+    let destination=bus.reception;
+    if(sequence?.silentGaps && sequence.gap>0){
+      const gate=ac.createGain();gate.gain.setValueAtTime(1,start);gate.connect(bus.reception);destination=gate;
+      for(let i=0;i<sequence.pages.length-1;i++){
+        const end=sequence.pages[i].end, next=sequence.pages[i+1].start;
+        if(next<=end)continue;
+        gate.gain.setValueAtTime(1,start+end-.10);
+        gate.gain.linearRampToValueAtTime(0,start+end);
+        gate.gain.setValueAtTime(0,start+next);
+        gate.gain.linearRampToValueAtTime(1,start+next+.10);
+      }
+    }
     function ambient(source,level){
       const g=ac.createGain(), end=start+duration, fade=Math.min(.18,duration/2);
       g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(level*master,start+fade);
       g.gain.setValueAtTime(level*master,end-fade);g.gain.linearRampToValueAtTime(0,end);
-      source.connect(g);g.connect(bus.reception);session.sources.push(source);source.start(start);source.stop(end);
+      source.connect(g);g.connect(destination);session.sources.push(source);source.start(start);source.stop(end);
     }
     if(c.radio>0 && master>0){
       const len=ac.sampleRate*3, buffer=ac.createBuffer(1,len,ac.sampleRate), samples=buffer.getChannelData(0);

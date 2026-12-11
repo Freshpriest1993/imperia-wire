@@ -784,7 +784,7 @@ const bellTime =
             }
 
             if (document.hidden) throw new Error("Keep IMPERIA WIRE visible while exporting video.");
-            if (introTime > 0) {
+            if (sequence || introTime > 0) {
                 drawCinematicCard(ctx, false);
             } else {
                 drawFrame(ctx, "", false);
@@ -971,7 +971,7 @@ if (session.soundtrackSource) {
                     });
                     // One ambient bed and one signal-fade envelope for the whole sequence.
                     window.wireCrisisAudio?.schedule(session, audioStartTime, sequence.end,
-                        Number(document.getElementById("audio-volume").value) / 100);
+                        Number(document.getElementById("audio-volume").value) / 100, sequence);
                 } else {
                     scheduleAudio(session, chars, delay, bellTime, audioStartTime + introTime);
                     window.wireCrisisAudio?.schedule(session, audioStartTime + introTime,
@@ -1011,6 +1011,8 @@ if (session.soundtrackSource) {
                         ? session.audioContext.currentTime - audioStartTime
                         : (now - startTime) / 1000);
 
+                // IW-023B.5: synchronized crisis timeline
+                if (crisis.enabled) crisis.elapsed = elapsed;
                 if (sequence) {
                     const page = window.wireCrisisSequence.frame(sequence, elapsed);
                     if (page.black) drawCinematicCard(ctx, true);

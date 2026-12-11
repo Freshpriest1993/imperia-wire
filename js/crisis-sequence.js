@@ -60,7 +60,7 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
   if(!mode || !anchor || $('iw-sequence-enabled')) return;
   const panel=document.createElement('div');
   panel.id='iw-sequence-panel';panel.style.cssText='border:1px solid #35513b;padding:12px;margin:12px 0';
-  panel.innerHTML=`<p style="font-weight:bold;margin-top:0">SEQUENTIAL DISPATCHES // IW-023B.4</p>
+  panel.innerHTML=`<p style="font-weight:bold;margin-top:0">SEQUENTIAL DISPATCHES // IW-023B.5</p>
     <label><input type="checkbox" id="iw-sequence-enabled" style="width:auto"> ENABLE MULTI-DISPATCH VIDEO</label>
     <div id="iw-sequence-options" hidden>
     <label for="iw-sequence-text">CHRONOLOGICAL DISPATCHES (UTC)</label>
@@ -71,22 +71,24 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
     <select id="iw-sequence-gap"><option value="0">NONE</option><option value="1" selected>1 SECOND</option><option value="2">2 SECONDS</option><option value="3">3 SECONDS</option></select>
     <button id="iw-sequence-example" type="button">LOAD FICTIONAL IRAN CRISIS EXAMPLE</button>
     <button id="iw-sequence-check" type="button">CHECK DISPATCHES</button>
+    <label><input type="checkbox" id="iw-sequence-silent-gaps" checked style="width:auto"> MUTE RADIO STATIC AND HUM BETWEEN DISPATCHES</label>
+    <button id="iw-sequence-preview" type="button">PREVIEW SEQUENCE (SILENT)</button>
+    <button id="iw-sequence-export-text" type="button">EXPORT DISPATCHES (.TXT)</button>
+    <div id="iw-sequence-preview-box" hidden>
+      <canvas id="iw-sequence-preview-canvas" width="1440" height="1080" style="width:100%;height:auto;background:#000;display:block" aria-label="Silent sequence preview"></canvas>
+      <p id="iw-sequence-preview-status" role="status"></p>
+      <button id="iw-sequence-stop" type="button">CLOSE PREVIEW</button>
+    </div>
     <p id="iw-sequence-status" role="status" style="font-size:12px;overflow-wrap:anywhere"></p>
-    <p style="font-size:11px">VIDEO EXPORT ONLY. Each block begins YYYY-MM-DD HH:MM (UTC); separate blocks with a line containing --- . Write all desired headings and classifications in the blocks. Your ordinary message, live preview and TXT/PNG exports are unchanged. Existing audio profile and soundtrack settings apply; ambience may continue during black intervals.</p>
+    <p style="font-size:11px">Each block begins YYYY-MM-DD HH:MM (UTC); separate blocks with --- . Write desired headings and classifications in the blocks. Dedicated sequence preview and TXT export are available; ordinary playback and PNG export are unchanged. Soundtracks are independent of gap muting.</p>
     </div>`;
   anchor.after(panel);
   const enabled=$('iw-sequence-enabled'), options=$('iw-sequence-options'), raw=$('iw-sequence-text'), status=$('iw-sequence-status');
   function sync(){panel.hidden=mode.value!=='crisis';options.hidden=!enabled.checked;}
   function check(){
     try {
-      const ctx=document.createElement('canvas').getContext('2d');
-      window.wireCrisis.font(ctx);
-      const dispatches=parse(raw.value);
-      let delay=Number($('print-speed')?.value ?? 25);if(!Number.isFinite(delay)||delay<0)delay=25;
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) delay=0;
-      // Use the same existing wrapping routine used by video.js.
-      const p=plan(dispatches,t=>wrapCanvasLines(ctx,t,1240),delay,Number($('iw-sequence-hold').value),Number($('iw-sequence-gap').value),0);
-      status.textContent=`${p.pages.length} dispatches valid. Estimated duration ${Math.ceil(p.end+1)} seconds (up to 3 seconds extra for initial bell).`;
+      const p=makePlan();if(!p)throw new Error('Enable Crisis Mode and multi-dispatch video first.');
+      status.textContent=`${p.pages.length} dispatches valid. Estimated duration ${Math.ceil(p.end+1)} seconds (including final black screen and any initial bell).`;
       if(p.end+1>240)status.textContent+=' Exceeds the 240-second export limit.';
     } catch(e){status.textContent=e.message;}
   }
@@ -94,6 +96,64 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
   $('iw-sequence-example').addEventListener('click',()=>{if(raw.value.trim()){status.textContent='Clear the editor before loading the example; your text has not been overwritten.';return;}raw.value=sample;check();});
   $('iw-sequence-check').addEventListener('click',check);
   raw.addEventListener('input',()=>{status.textContent='';});
-  api.build=(wrap,delay,bell)=> enabled.checked && mode.value==='crisis' ? plan(parse(raw.value),wrap,delay,Number($('iw-sequence-hold').value),Number($('iw-sequence-gap').value),bell) : null;
+  api.build=(wrap,delay,bell)=> enabled.checked && mode.value==='crisis' ? Object.assign(plan(parse(raw.value),wrap,delay,Number($('iw-sequence-hold').value),Number($('iw-sequence-gap').value),bell),{silentGaps:$('iw-sequence-silent-gaps').checked}) : null;
+  // IW-023B.5: synchronized crisis timeline
+  let previewFrame=null, previewStarted=0;
+  const previewBox=$('iw-sequence-preview-box'), previewCanvas=$('iw-sequence-preview-canvas');
+  const previewStatus=$('iw-sequence-preview-status');
+  function stopSequencePreview(hide=true){
+    if(previewFrame!==null)cancelAnimationFrame(previewFrame);
+    previewFrame=null;
+    if(hide)previewBox.hidden=true;
+  }
+  function makePlan(){
+    const ctx=document.createElement('canvas').getContext('2d');
+    window.wireCrisis.font(ctx);
+    let delay=Number($('print-speed')?.value ?? 25);
+    if(!Number.isFinite(delay)||delay<0)delay=25;
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches)delay=0;
+    const priority=$('priority')?.value;
+    const profile=$('iw-crisis-audio-profile')?.value;
+    // Match video.js when the existing audioEnabled helper is available.
+    const mechanical=typeof audioEnabled==='function' && audioEnabled() && delay>0 && profile!=='silent';
+    const bell=mechanical && ['FLASH','URGENT','PRIORITY'].includes(priority)?3:0;
+    return api.build(t=>wrapCanvasLines(ctx,t,1240),delay,bell);
+  }
+  $('iw-sequence-preview').addEventListener('click',()=>{
+    stopSequencePreview();
+    try{
+      const p=makePlan();if(!p)throw new Error('Enable Crisis Mode and multi-dispatch video first.');
+      const total=p.end+1;if(total>240)throw new Error('Sequence exceeds 240 seconds. Shorten it or choose a faster speed.');
+      const ctx=previewCanvas.getContext('2d');
+      const config=window.wireCrisis.settings();
+      previewBox.hidden=false;previewStarted=performance.now();
+      function tick(now){
+        previewFrame=null;
+        const elapsed=Math.max(0,(now-previewStarted)/1000);config.elapsed=elapsed;
+        const f=api.frame(p,elapsed);
+        if(f.black){ctx.fillStyle='#000';ctx.fillRect(0,0,1440,1080);}
+        else window.wireCrisis.draw(ctx,f.text,1440,1080,config);
+        previewStatus.textContent=elapsed>=total?'PREVIEW COMPLETE (SILENT)':`SILENT PREVIEW — DISPATCH ${Math.min(f.index+1,p.pages.length)} / ${p.pages.length} — ${Math.floor(elapsed)} / ${Math.ceil(total)} SEC`;
+        if(elapsed<total)previewFrame=requestAnimationFrame(tick);
+      }
+      tick(previewStarted);
+    }catch(e){status.textContent=e.message;}
+  });
+  $('iw-sequence-stop').addEventListener('click',()=>stopSequencePreview());
+  $('iw-sequence-export-text').addEventListener('click',()=>{
+    try{
+      const entries=parse(raw.value);
+      const body=entries.map(d=>d.text).join('\n\n---\n\n')+'\n\nIMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION\n';
+      const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
+      const link=document.createElement('a');link.href=url;link.download='imperia-wire-crisis-sequence.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+    }catch(e){status.textContent=e.message;}
+  });
+  ['iw-crisis-mode','iw-sequence-enabled','iw-sequence-text','iw-sequence-hold','iw-sequence-gap','print-speed','priority','iw-crisis-intensity','iw-crisis-audio-profile','audio-enabled','iw-crisis-scan','iw-crisis-noise','iw-crisis-tracking','iw-crisis-glow','iw-crisis-vignette','iw-crisis-drop'].forEach(id=>{
+    const el=$(id);el?.addEventListener('change',()=>stopSequencePreview());el?.addEventListener('input',()=>stopSequencePreview());
+  });
+  $('record-video')?.addEventListener('click',()=>stopSequencePreview(),true);
+  $('transmit')?.addEventListener('click',()=>stopSequencePreview(),true);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)stopSequencePreview();});
+
   sync();
 })();

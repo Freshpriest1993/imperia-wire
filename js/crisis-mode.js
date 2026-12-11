@@ -110,7 +110,8 @@
   const clocks=new WeakMap(), patterns=new WeakMap();
   function draw(ctx,text,width,height,c){
     const now=performance.now();if(!clocks.has(c))clocks.set(c,now);
-    const f=signal(c,(now-clocks.get(c))/1000);
+    // IW-023B.5: synchronized crisis timeline
+    const f=signal(c,Number.isFinite(c.elapsed)?Math.max(0,c.elapsed):(now-clocks.get(c))/1000);
     ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);font(ctx);
     ctx.fillStyle='#e9e7df';const left=100,top=106,step=42;
     const count=Math.max(1,Math.floor((height-90-top)/step)+1);
