@@ -518,3 +518,198 @@ Original text badges are fictional and do not imply endorsement. Historical artw
 - File: `international-institutions/inst-comecon.png`
 - Review: Original fictional text badge; not an official emblem or historical facsimile.
 
+
+<!-- IW-018D appended artwork -->
+## IW-018D European artwork additions
+
+Commons raster previews; review historical accuracy, official insignia restrictions and applicable attribution/share-alike terms before distributing. Artwork is not covered by the application license.
+
+### Norway — 1970 heraldic identity; later rendering, period details unverified
+- Artist: OrangePoint
+- License: CC BY 3.0
+- License URL: https://creativecommons.org/licenses/by/3.0
+- Source: https://commons.wikimedia.org/wiki/File:Norway-Coat_of_arms.svg
+- Local file: `europe/norway.png`
+- Source restrictions: Not listed in API metadata; check source page
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Denmark — 1948–1972 royal arms
+- Artist: Sodacan
+- License: CC BY-SA 3.0
+- License URL: https://creativecommons.org/licenses/by-sa/3.0
+- Source: https://commons.wikimedia.org/wiki/File:Royal_coat_of_arms_of_Denmark_%281948%E2%80%931972%29.svg
+- Local file: `europe/denmark.png`
+- Source restrictions: insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Netherlands — 1907 state arms design
+- Artist: Sodacan
+- License: CC BY-SA 3.0
+- License URL: https://creativecommons.org/licenses/by-sa/3.0
+- Source: https://commons.wikimedia.org/wiki/File:State_coat_of_arms_of_the_Netherlands.svg
+- Local file: `europe/netherlands.png`
+- Source restrictions: insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Belgium — 1970; lesser state arms
+- Artist: Sodacan
+- License: CC BY-SA 3.0
+- License URL: https://creativecommons.org/licenses/by-sa/3.0
+- Source: https://commons.wikimedia.org/wiki/File:State_Coat_of_Arms_of_Belgium.svg
+- Local file: `europe/belgium.png`
+- Source restrictions: insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Luxembourg — 1970 heraldic identity; rendering date unverified
+- Artist: Coat_of_arms_of_Luxembourg.svg : en:User:Ssolbergj and authors of source files derivative work: Fry1989 ( talk ) 03:06, 16 August 2010 (UTC) derivative work: Xavigivax ( talk ) 12:29, 26 January 2011 (UTC)
+- License: CC BY-SA 3.0
+- License URL: https://creativecommons.org/licenses/by-sa/3.0
+- Source: https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Luxembourg_%28Lesser%29.svg
+- Local file: `europe/luxembourg.png`
+- Source restrictions: insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Switzerland — 1970 heraldic identity; rendering date unverified
+- Artist: Redo by User:-xfi- Credits: E Pluribus Anthony Reisio Wiki-vr Zscout370
+- License: Public domain
+- License URL: 
+- Source: https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Switzerland.svg
+- Local file: `europe/switzerland.png`
+- Source restrictions: insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Iceland — 1944 republic arms design
+- Artist: Rkt2312
+- License: Public domain
+- License URL: 
+- Source: https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Iceland.svg
+- Local file: `europe/iceland.png`
+- Source restrictions: insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Romania — 1965–1989 socialist arms
+- Artist: Various, see File History below for details.
+- License: Public domain
+- License URL: 
+- Source: https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Romania_%281965%E2%80%931989%29.svg
+- Local file: `europe/romania.png`
+- Source restrictions: insignia|communist
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Hungary — 1957–1990 Kádár arms
+- Artist: Own work ( 23 May 1957 ). "1957. évi II. törvény a Magyar Népköztársaság Alkotmányának módosításáról.". Magyar Közlöny 13 (57): 329. ( Wikisource )
+- License: Public domain
+- License URL: 
+- Source: https://commons.wikimedia.org/wiki/File:Coat_of_arms_of_Hungary_%281957-1990%29.svg
+- Local file: `europe/hungary.png`
+- Source restrictions: communist|insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Albania — 1946–1991 socialist emblem candidate
+- Artist: Original design Sadik Kaceli Vectorized by Kj1595
+- License: Public domain
+- License URL: 
+- Source: https://commons.wikimedia.org/wiki/File:State_Emblem_of_the_People%27s_Republic_of_Albania.svg
+- Local file: `europe/albania.png`
+- Source restrictions: communist|insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+### Italy — 1948 republican emblem design
+- Artist: F l a n k e r from the original paint of Paolo Paschetto
+- License: Public domain
+- License URL: 
+- Source: https://commons.wikimedia.org/wiki/File:Emblem_of_Italy.svg
+- Local file: `europe/italy.png`
+- Source restrictions: insignia
+- Review: Period accuracy, artwork rights and insignia-use rules require human review before redistribution; rasterized preview of linked source.
+
+
+## IW-018I–M — Specialized communications packs
+
+Original fictional text badges. No official seals or logos reproduced. Institutional names identify roleplay subjects only. No endorsement implied.
+
+- Central Intelligence Agency — `specialized/intelligence/spec-cia.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Committee for State Security (KGB) — `specialized/intelligence/spec-kgb.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Secret Intelligence Service (MI6) — `specialized/intelligence/spec-mi6.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Mossad — `specialized/intelligence/spec-mossad.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Ministry for State Security (Stasi) — `specialized/intelligence/spec-stasi.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Service de documentation extérieure et de contre-espionnage — `specialized/intelligence/spec-sdece.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- White House — `specialized/government/spec-white-house.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Pentagon / Department of Defense — `specialized/government/spec-pentagon.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- United States Department of State — `specialized/government/spec-state.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- United States National Security Council — `specialized/government/spec-nsc.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Politburo of the Communist Party of the Soviet Union — `specialized/government/spec-politburo.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Foreign and Commonwealth Office — `specialized/government/spec-fco.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Telegraph Agency of the Soviet Union (TASS) — `specialized/news/spec-tass.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Reuters — `specialized/news/spec-reuters.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Associated Press — `specialized/news/spec-ap.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- United Press International — `specialized/news/spec-upi.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Xinhua News Agency — `specialized/news/spec-xinhua.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Agence France-Presse — `specialized/news/spec-afp.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- United States Army — `specialized/military/spec-us-army.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- United States Navy — `specialized/military/spec-us-navy.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- United States Air Force — `specialized/military/spec-us-air.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Soviet Ground Forces — `specialized/military/spec-ussr-army.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Soviet Navy — `specialized/military/spec-ussr-navy.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Soviet Air Forces — `specialized/military/spec-ussr-air.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- British Army — `specialized/military/spec-uk-army.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Royal Navy — `specialized/military/spec-uk-navy.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Royal Air Force — `specialized/military/spec-uk-air.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- French Army — `specialized/military/spec-fr-army.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- French Navy — `specialized/military/spec-fr-navy.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- French Air Force — `specialized/military/spec-fr-air.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- People’s Liberation Army (ground arm) — `specialized/military/spec-prc-army.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- People’s Liberation Army Navy — `specialized/military/spec-prc-navy.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- People’s Liberation Army Air Force — `specialized/military/spec-prc-air.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Republic of China Army — `specialized/military/spec-roc-army.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Republic of China Navy — `specialized/military/spec-roc-navy.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Republic of China Air Force — `specialized/military/spec-roc-air.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- West German Army (Heer) — `specialized/military/spec-frg-army.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- West German Navy (Bundesmarine) — `specialized/military/spec-frg-navy.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- West German Air Force (Luftwaffe) — `specialized/military/spec-frg-air.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- East German Land Forces — `specialized/military/spec-gdr-army.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- East German People’s Navy (Volksmarine) — `specialized/military/spec-gdr-navy.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- East German Air Forces / Air Defense — `specialized/military/spec-gdr-air.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
+
+- Non-Aligned Movement — `specialized/nonaligned/spec-nam.png` — Imperia Wire (original roleplay graphic); Fictional text badge, not an official emblem or historical facsimile.
