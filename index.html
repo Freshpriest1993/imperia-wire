@@ -626,13 +626,18 @@ document.getElementById("stop-transmission")
 
         // Paper dimensions and typography
         const paperWidth = 1600;
-        const margin = 100;
+        const pageLayout =
+            window.wireAppearance.getPageLayout("png");
+
+        const margin = pageLayout.margin;
         const contentWidth = paperWidth - margin * 2;
         const lineHeight =
             window.wireAppearance.getBodyLineHeight(58);
-        const startY = window.wireEmblem?.active()
-    ? 410
-    : 230;
+        const startY = (
+            window.wireEmblem?.active()
+                ? 410
+                : 230
+        ) + pageLayout.topOffset;
 
         canvas.width = paperWidth;
         window.wireAppearance.applyBodyTypography(ctx, 38);
@@ -647,7 +652,9 @@ document.getElementById("stop-transmission")
         const lastLineY =
             startY + (lines.length - 1) * lineHeight;
 
-        const dividerY = lastLineY + 85;
+        const dividerY =
+            lastLineY + 85 +
+            pageLayout.bottomOffset;
         const footerY = dividerY + 45;
 
         const paperHeight = Math.max(
@@ -1707,6 +1714,64 @@ if (
                        border-top:1px solid #35513b;
                        margin:18px 0;">
 
+
+            <p style="font-weight:bold;font-size:13px;">
+                ADVANCED DOCUMENT LAYOUT
+            </p>
+
+            <label for="wire-paper-margin">
+                HORIZONTAL PAPER MARGINS
+            </label>
+
+            <select id="wire-paper-margin">
+
+                <option value="compact">
+                    COMPACT MARGINS
+                </option>
+
+                <option value="standard" selected>
+                    STANDARD MARGINS
+                </option>
+
+                <option value="wide">
+                    WIDE MARGINS
+                </option>
+
+                <option value="extra">
+                    EXTRA WIDE MARGINS
+                </option>
+
+            </select>
+
+            <label for="wire-document-spacing">
+                VERTICAL DOCUMENT SPACING
+            </label>
+
+            <select id="wire-document-spacing">
+
+                <option value="compact">
+                    COMPACT DOCUMENT
+                </option>
+
+                <option value="standard" selected>
+                    STANDARD DOCUMENT
+                </option>
+
+                <option value="spacious">
+                    SPACIOUS DOCUMENT
+                </option>
+
+            </select>
+
+            <p style="font-size:11px;color:#668b6c;">
+                MARGINS APPLY TO PREVIEW,
+                IMAGE AND VIDEO EXPORTS.
+            </p>
+
+            <hr style="border:0;
+                       border-top:1px solid #35513b;
+                       margin:18px 0;">
+
             <label for="paper-style">
                 PAPER STYLE
             </label>
@@ -2143,6 +2208,150 @@ if (
             typography.family;
     }
 
+
+    // IW-025: Advanced Paper Layout
+
+    const marginProfiles = {
+
+        compact: {
+            png: 80,
+            video: 76,
+            preview: "28px"
+        },
+
+        standard: {
+            png: 100,
+            video: 80,
+            preview: ""
+        },
+
+        wide: {
+            png: 160,
+            video: 168,
+            preview: "clamp(40px, 9%, 96px)"
+        },
+
+        extra: {
+            png: 224,
+            video: 235,
+            preview: "clamp(48px, 13%, 130px)"
+        }
+    };
+
+    const documentSpacingProfiles = {
+
+        compact: {
+            pngTop: -16,
+            pngBottom: -15,
+            videoTop: -12,
+            videoBottom: 0,
+            preview: "0.65em"
+        },
+
+        standard: {
+            pngTop: 0,
+            pngBottom: 0,
+            videoTop: 0,
+            videoBottom: 0,
+            preview: ""
+        },
+
+        spacious: {
+            pngTop: 40,
+            pngBottom: 40,
+            videoTop: 32,
+            videoBottom: 32,
+            preview: "2.5em"
+        }
+    };
+
+    function getPageLayout(target) {
+
+        const marginName =
+            document.getElementById(
+                "wire-paper-margin"
+            ).value;
+
+        const spacingName =
+            document.getElementById(
+                "wire-document-spacing"
+            ).value;
+
+        const margin =
+            marginProfiles[marginName] ||
+            marginProfiles.standard;
+
+        const spacing =
+            documentSpacingProfiles[spacingName] ||
+            documentSpacingProfiles.standard;
+
+        if (target === "video") {
+
+            return {
+
+                left: 120 + margin.video,
+
+                right: 1800 - margin.video,
+
+                width: 1680 - margin.video * 2,
+
+                topOffset: spacing.videoTop,
+
+                bottomOffset: spacing.videoBottom
+            };
+        }
+
+        return {
+
+            margin: margin.png,
+
+            width: 1600 - margin.png * 2,
+
+            topOffset: spacing.pngTop,
+
+            bottomOffset: spacing.pngBottom
+        };
+    }
+
+    function updateDocumentLayout() {
+
+        const marginName =
+            document.getElementById(
+                "wire-paper-margin"
+            ).value;
+
+        const spacingName =
+            document.getElementById(
+                "wire-document-spacing"
+            ).value;
+
+        const margin =
+            marginProfiles[marginName] ||
+            marginProfiles.standard;
+
+        const spacing =
+            documentSpacingProfiles[spacingName] ||
+            documentSpacingProfiles.standard;
+
+        const paper =
+            document.querySelector(".paper");
+
+        const output =
+            paper.querySelector("#output");
+
+        paper.style.paddingLeft =
+            margin.preview;
+
+        paper.style.paddingRight =
+            margin.preview;
+
+        output.style.marginBlockStart =
+            spacing.preview;
+
+        output.style.marginBlockEnd =
+            spacing.preview;
+    }
+
     function getAppearance() {
         return {
             paper: papers[
@@ -2385,6 +2594,8 @@ if (
 
         updateTypography();
 
+        updateDocumentLayout();
+
         updateLetterhead();
 
         updatePaperAging(
@@ -2504,7 +2715,8 @@ if (
         getTypography: getTypography,
         applyBodyTypography: applyBodyTypography,
         getBodyLineHeight: getBodyLineHeight,
-        resetCharacterSpacing: resetCharacterSpacing
+        resetCharacterSpacing: resetCharacterSpacing,
+        getPageLayout: getPageLayout
     };
 
     [
@@ -2516,7 +2728,9 @@ if (
         "wire-font-size",
         "wire-character-spacing",
         "wire-line-spacing",
-        "wire-font-bold"
+        "wire-font-bold",
+        "wire-paper-margin",
+        "wire-document-spacing"
     ].forEach(id => {
         document.getElementById(id)
             .addEventListener(
@@ -3876,7 +4090,9 @@ window.wireEmblem = {
         "wire-font-size": "100",
         "wire-character-spacing": "0",
         "wire-line-spacing": "100",
-        "wire-font-bold": false
+        "wire-font-bold": false,
+        "wire-paper-margin": "standard",
+        "wire-document-spacing": "standard"
     };
 
     // Settings included in reusable layouts.
@@ -3909,7 +4125,9 @@ window.wireEmblem = {
         "wire-font-size",
         "wire-character-spacing",
         "wire-line-spacing",
-        "wire-font-bold"
+        "wire-font-bold",
+        "wire-paper-margin",
+        "wire-document-spacing"
     ];
 
     // ==========================================

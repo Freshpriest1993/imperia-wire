@@ -121,6 +121,9 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.lineWidth = 3;
         ctx.strokeRect(140, 60, 1640, 960);
 
+        const pageLayout =
+            window.wireAppearance.getPageLayout("video");
+
         // Newswire header.
         ctx.fillStyle = appearance.ink;
         ctx.textAlign = "center";
@@ -140,8 +143,8 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.lineWidth = 2;
 
         ctx.beginPath();
-        ctx.moveTo(200, 150);
-        ctx.lineTo(1720, 150);
+        ctx.moveTo(pageLayout.left, 150);
+        ctx.lineTo(pageLayout.right, 150);
         ctx.stroke();
 // IW-005C: Historical classification stamp
 window.wireStamp?.draw(
@@ -161,8 +164,9 @@ window.wireEmblem?.draw(
 const emblemActive =
     Boolean(window.wireEmblem?.active());
 
-const textStartY =
-    emblemActive ? 385 : 205;
+const textStartY = (
+    emblemActive ? 385 : 205
+) + pageLayout.topOffset;
 
 const lineHeight =
     window.wireAppearance.getBodyLineHeight(44);
@@ -170,7 +174,11 @@ const lineHeight =
 const visibleLines = Math.max(
     1,
     Math.floor(
-        (900 - textStartY) / lineHeight
+        (
+        900 -
+        pageLayout.bottomOffset -
+        textStartY
+    ) / lineHeight
     ) + 1
 );
         // Rolling teleprinter output.
@@ -184,7 +192,7 @@ const visibleLines = Math.max(
         lines.forEach((line, index) => {
             ctx.fillText(
                 line,
-                200,
+                pageLayout.left,
                 textStartY + index * lineHeight
             );
         });
@@ -193,8 +201,8 @@ const visibleLines = Math.max(
 
         // Footer divider.
         ctx.beginPath();
-        ctx.moveTo(200, 925);
-        ctx.lineTo(1720, 925);
+        ctx.moveTo(pageLayout.left, 925);
+        ctx.lineTo(pageLayout.right, 925);
         ctx.stroke();
 
         ctx.textAlign = "center";
@@ -692,7 +700,8 @@ const withAudio =
             const lines = wrapCanvasLines(
                 ctx,
                 createTransmission(),
-                1520
+                window.wireAppearance
+                    .getPageLayout("video").width
             );
 
             const chars = Array.from(lines.join("\n"));
