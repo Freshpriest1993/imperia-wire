@@ -166,8 +166,7 @@ const visibleLines =
         session.audioDestination =
             context.createMediaStreamDestination();
 // IW-053: Load MP3 soundtrack
-const soundtrackFile =
-    document.getElementById("soundtrack-file")?.files[0];
+const soundtrackFile = session.soundtrackFile;
 
 if (soundtrackFile) {
     const soundtrackData =
@@ -199,7 +198,10 @@ if (soundtrackFile) {
     session.soundtrackGain = soundtrackGain;
 }
         session.buffers = {};
-
+// IW-053C: Skip mechanical effects when disabled.
+if (!session.mechanicalAudio) {
+    return;
+}
         await Promise.all(
             Object.entries(audioFiles).map(
                 async ([name, path]) => {
@@ -551,7 +553,21 @@ if (soundtrackFile) {
                 delay = 0;
             }
 
-            const withAudio = audioEnabled() && delay > 0;
+            
+// IW-053C: Independent audio sources
+
+session.mechanicalAudio =
+    audioEnabled() && delay > 0;
+
+session.soundtrackFile =
+    document.getElementById(
+        "soundtrack-file"
+    )?.files[0] || null;
+
+const withAudio =
+    session.mechanicalAudio ||
+    Boolean(session.soundtrackFile);
+
 
             if (withAudio && location.protocol === "file:") {
                 throw new Error(
@@ -707,7 +723,7 @@ if (session.soundtrackSource) {
         audioStartTime
     );
 }
-            if (withAudio) {
+            if (session.mechanicalAudio) {
                 scheduleAudio(
                     session, chars, delay, bellTime, audioStartTime
                 );
