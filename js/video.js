@@ -717,12 +717,108 @@ const bellTime =
             const startTime = performance.now() + 50;
             const audioStartTime = session.audioContext
                 ? session.audioContext.currentTime + 0.05 : null;
-// IW-053: Start soundtrack
+
+// IW-053D: Cinematic soundtrack envelope
+
 if (session.soundtrackSource) {
-    session.soundtrackSource.start(
-        audioStartTime
+
+    const source = session.soundtrackSource;
+    const gain = session.soundtrackGain.gain;
+
+    const targetVolume = Math.max(
+        0,
+        Math.min(
+            1,
+            Number(document.getElementById(
+                "soundtrack-volume"
+            ).value) / 100
+        )
     );
+
+    let fadeIn = Number(
+        document.getElementById(
+            "soundtrack-fade-in"
+        )?.value ?? 3
+    );
+
+    let fadeOut = Number(
+        document.getElementById(
+            "soundtrack-fade-out"
+        )?.value ?? 5
+    );
+
+    fadeIn = Math.max(0, Math.min(15, fadeIn));
+    fadeOut = Math.max(0, Math.min(15, fadeOut));
+
+    // Account for non-looping soundtracks.
+    const musicDuration = source.loop
+        ? totalTime
+        : Math.min(
+            totalTime,
+            source.buffer.duration
+        );
+
+    // Prevent overlapping fades in short videos.
+    const combinedFade = fadeIn + fadeOut;
+
+    if (
+        combinedFade > musicDuration &&
+        combinedFade > 0
+    ) {
+
+        const scale =
+            musicDuration / combinedFade;
+
+        fadeIn *= scale;
+        fadeOut *= scale;
+    }
+
+    const start = audioStartTime;
+    const end = start + musicDuration;
+
+    const fadeInEnd = start + fadeIn;
+
+    const fadeOutStart = Math.max(
+        fadeInEnd,
+        end - fadeOut
+    );
+
+    gain.cancelScheduledValues(start);
+
+    // Fade in.
+    gain.setValueAtTime(
+        fadeIn > 0 ? 0 : targetVolume,
+        start
+    );
+
+    if (fadeIn > 0) {
+
+        gain.linearRampToValueAtTime(
+            targetVolume,
+            fadeInEnd
+        );
+    }
+
+    // Maintain selected soundtrack volume.
+    if (fadeOut > 0) {
+
+        gain.setValueAtTime(
+            targetVolume,
+            fadeOutStart
+        );
+
+        // Fade out smoothly.
+        gain.linearRampToValueAtTime(
+            0,
+            end
+        );
+    }
+
+    source.start(start);
+    source.stop(end);
 }
+
+
             if (session.mechanicalAudio) {
                 scheduleAudio(
                     session, chars, delay, bellTime, audioStartTime

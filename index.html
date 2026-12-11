@@ -4445,6 +4445,106 @@ importInput.addEventListener(
 })();
 </script>
 
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-053D: Cinematic Audio Controls
+
+(() => {
+    "use strict";
+
+    const status = document.getElementById(
+        "soundtrack-status"
+    );
+
+    if (!status) {
+        console.warn(
+            "IW-053D: Soundtrack Studio missing."
+        );
+        return;
+    }
+
+    status.insertAdjacentHTML("beforebegin", `
+
+        <div style="
+            border-top:1px solid #35513b;
+            margin-top:18px;
+            padding-top:8px;
+        ">
+
+            <p style="font-weight:bold;font-size:13px;">
+                CINEMATIC AUDIO SETTINGS
+            </p>
+
+            <label for="soundtrack-fade-in">
+                FADE IN —
+                <span id="fade-in-display">3 SEC</span>
+            </label>
+
+            <input type="range"
+                   id="soundtrack-fade-in"
+                   min="0"
+                   max="15"
+                   step="1"
+                   value="3">
+
+            <label for="soundtrack-fade-out">
+                FADE OUT —
+                <span id="fade-out-display">5 SEC</span>
+            </label>
+
+            <input type="range"
+                   id="soundtrack-fade-out"
+                   min="0"
+                   max="15"
+                   step="1"
+                   value="5">
+
+            <p style="font-size:11px;color:#668b6c;">
+                FADES APPLY TO EXPORTED VIDEOS.
+                SET TO ZERO TO DISABLE.
+            </p>
+
+        </div>
+
+    `);
+
+    function connectSlider(inputId, displayId) {
+
+        const input =
+            document.getElementById(inputId);
+
+        const display =
+            document.getElementById(displayId);
+
+        function update() {
+
+            display.textContent =
+                Number(input.value) === 0
+                    ? "OFF"
+                    : input.value + " SEC";
+        }
+
+        input.addEventListener("input", update);
+        update();
+    }
+
+    connectSlider(
+        "soundtrack-fade-in",
+        "fade-in-display"
+    );
+
+    connectSlider(
+        "soundtrack-fade-out",
+        "fade-out-display"
+    );
+
+    console.log(
+        "IMPERIA WIRE: IW-053D Cinematic Controls operational."
+    );
+
+})();
+</script>
+
 <script src="js/video.js"></script>
 
 </body>
