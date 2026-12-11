@@ -1,4 +1,4 @@
-// ROTWORKS Software — IMPERIA WIRE / IW-023B.1
+// ROTWORKS Software — IMPERIA WIRE / IW-023B.2
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -7,10 +7,18 @@
   if (!paper || !output || !anchor || $('iw-crisis-mode')) return;
   const panel = document.createElement('div');
   panel.style.cssText = 'border:1px solid #35513b;padding:12px;margin:12px 0';
-  panel.innerHTML = `<p style="font-weight:bold;margin-top:0">TRANSMISSION FORMAT // IW-023B.1</p>
+  panel.innerHTML = `<p style="font-weight:bold;margin-top:0">TRANSMISSION FORMAT // IW-023B.2</p>
     <label for="iw-crisis-mode">BROADCAST FORMAT</label>
     <select id="iw-crisis-mode"><option value="paper">TRADITIONAL PAPER TELEPRINTER</option><option value="crisis">COLD WAR CRISIS MODE (4:3)</option></select>
     <label><input id="iw-crisis-scan" type="checkbox" checked style="width:auto"> SUBTLE ANALOGUE SCANLINES</label>
+    <label for="iw-crisis-intensity">ANALOGUE INTERFERENCE INTENSITY</label>
+    <select id="iw-crisis-intensity"><option value="off">OFF — CLEAN SIGNAL</option><option value="subtle" selected>SUBTLE — STABLE SIGNAL</option><option value="moderate">MODERATE — DEGRADED SIGNAL</option><option value="severe">SEVERE — POOR RECEPTION</option></select>
+    <label><input id="iw-crisis-noise" type="checkbox" checked style="width:auto"> ANALOGUE STATIC</label>
+    <label><input id="iw-crisis-tracking" type="checkbox" checked style="width:auto"> HORIZONTAL TRACKING DRIFT</label>
+    <label><input id="iw-crisis-glow" type="checkbox" checked style="width:auto"> CRT PHOSPHOR GLOW</label>
+    <label><input id="iw-crisis-vignette" type="checkbox" checked style="width:auto"> CRT EDGE VIGNETTE</label>
+    <label><input id="iw-crisis-drop" type="checkbox" style="width:auto"> SIMULATED BRIEF SIGNAL DROP</label>
+    <p style="font-size:11px">CRISIS MODE ONLY. SIGNAL DROP IS A GENTLE FADE AFTER EIGHT SECONDS, NOT A FLASHING EFFECT.</p>
     <label><input id="iw-crisis-music" type="checkbox" style="width:auto"> INCLUDE SELECTED SOUNDTRACK</label>
     <p style="font-size:11px" id="iw-crisis-status" role="status"></p>`;
   anchor.before(panel);
@@ -18,31 +26,112 @@
   style.textContent = `
     .paper.iw-crisis-screen {position:relative!important;box-sizing:border-box!important;background:#000!important;background-image:none!important;color:#e9e7df!important;border:1px solid #3b403c!important;box-shadow:none!important;min-height:0!important;aspect-ratio:4/3;overflow:hidden;padding:5.8%!important;display:flex!important;flex-direction:column;justify-content:flex-start;}
     .paper.iw-crisis-screen::before,.paper.iw-crisis-screen::after {display:none!important;}
-    .paper.iw-crisis-screen > :not(#output):not(.disclaimer) {display:none!important;}
+    .paper.iw-crisis-screen > :not(#output):not(.disclaimer):not(.iw-crisis-fx) {display:none!important;}
     .paper.iw-crisis-screen #output {color:#e9e7df!important;font-family:'Courier New',monospace!important;font-size:clamp(10px,1.35vw,18px)!important;line-height:1.32!important;letter-spacing:0!important;font-weight:normal!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;overflow:hidden!important;min-height:0;flex:1;margin:0!important;padding:0!important;}
     .paper.iw-crisis-screen .disclaimer {color:#b0b0aa!important;background:transparent!important;border:0!important;font:10px 'Courier New',monospace!important;padding:8px 0 0!important;margin:0!important;text-align:center;}
-    .paper.iw-crisis-screen.iw-crisis-scan::after {display:block!important;content:'';position:absolute!important;inset:0!important;width:auto!important;height:auto!important;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(0,0,0,.12) 4px)!important;}
+    .paper.iw-crisis-screen.iw-crisis-scan::after {display:block!important;content:'';position:absolute!important;inset:0!important;width:auto!important;height:auto!important;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(0,0,0,var(--iw-scan,.12)) 4px)!important;z-index:2;}
+    .paper:not(.iw-crisis-screen) > .iw-crisis-fx {display:none!important;}
+    .paper.iw-crisis-screen > .iw-crisis-fx {display:block!important;position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden;}
+    .iw-crisis-fx > div {position:absolute;inset:0;pointer-events:none;}
+    .paper.iw-crisis-screen #output {text-shadow:0 0 var(--iw-glow,0px) rgba(225,225,210,.65)!important;transform:translateX(var(--iw-drift,0px));opacity:var(--iw-reception,1);}
+    .paper.iw-crisis-screen .disclaimer {position:relative;z-index:3;}
   `;
   document.head.append(style);
   const mode = $('iw-crisis-mode'), scan = $('iw-crisis-scan'), music = $('iw-crisis-music');
-  function settings() {return {enabled:mode.value==='crisis',scanlines:scan.checked,music:music.checked};}
-  function sync(){
-    const c=settings();paper.classList.toggle('iw-crisis-screen',c.enabled);paper.classList.toggle('iw-crisis-scan',c.enabled&&c.scanlines);
-    $('iw-crisis-status').textContent=c.enabled?'4:3 monochrome video; no emblem or paper decorations; 5-second final hold and cut to black. PNG stays in paper format.':'Traditional paper and existing export settings retained.';
-    if(c.enabled)output.scrollTop=output.scrollHeight;
+  const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const levels = Object.freeze({
+    off:      {scan:0, noise:0,    drift:0,  glow:0, vignette:0,   fade:0},
+    subtle:   {scan:.12,noise:.022,drift:3,  glow:2, vignette:.16, fade:.24},
+    moderate: {scan:.19,noise:.05, drift:8,  glow:4, vignette:.29, fade:.38},
+    severe:   {scan:.27,noise:.09, drift:16, glow:6, vignette:.43, fade:.52}
+  });
+  function settings() {
+    const intensity = $('iw-crisis-intensity').value;
+    return {enabled:mode.value==='crisis',scanlines:scan.checked,music:music.checked,
+      intensity, noise:$('iw-crisis-noise').checked, tracking:$('iw-crisis-tracking').checked,
+      glow:$('iw-crisis-glow').checked, vignette:$('iw-crisis-vignette').checked,
+      drop:$('iw-crisis-drop').checked, reduced:motion.matches};
   }
-  mode.addEventListener('change',sync);scan.addEventListener('change',sync);
+  const overlay = document.createElement('div');
+  overlay.className='iw-crisis-fx';overlay.setAttribute('aria-hidden','true');overlay.hidden=true;
+  const grain=document.createElement('div'), edges=document.createElement('div');
+  overlay.append(grain,edges);paper.append(overlay);
+  // One reusable, deterministic noise tile. No external assets or audio changes.
+  const tile=document.createElement('canvas');tile.width=128;tile.height=128;
+  const tc=tile.getContext('2d');const pixels=tc.createImageData(128,128);
+  let seed=0x19700314;
+  for(let i=0;i<pixels.data.length;i+=4){
+    seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+    const v=(seed>>>31)?255:0;
+    pixels.data[i]=v;pixels.data[i+1]=v;pixels.data[i+2]=v;pixels.data[i+3]=255;
+  }
+  tc.putImageData(pixels,0,0);grain.style.backgroundImage=`url(${tile.toDataURL()})`;
+  const smooth=x=>{const a=Math.max(0,Math.min(1,x));return a*a*(3-2*a);};
+  // Slow drift, never alternating bright frames. One optional 3.5s fade per transmission.
+  function signal(c,seconds){
+    const p=levels[c.intensity]||levels.subtle;
+    const moving=!c.reduced;
+    const drop=(c.drop&&moving)?smooth((seconds-8)/1.2)*smooth((11.5-seconds)/1.2):0;
+    return {scan:c.scanlines?p.scan:0,noise:c.noise?p.noise:0,glow:c.glow?p.glow:0,
+      vignette:c.vignette?p.vignette:0,
+      drift:c.tracking&&moving?p.drift*Math.sin(seconds*1.3)*(.6+.4*Math.sin(seconds*.41)):0,
+      reception:1-p.fade*drop, offset:moving?Math.floor(seconds*1.5)*13%128:0};
+  }
+  let previewStart=null, frame=null;
+  function previewTick(now){
+    frame=null;
+    const c=settings();if(!c.enabled)return;
+    const f=signal(c,previewStart===null?0:Math.max(0,(now-previewStart)/1000));
+    paper.style.setProperty('--iw-scan',f.scan);
+    paper.style.setProperty('--iw-glow',`${f.glow*.45}px`);
+    paper.style.setProperty('--iw-drift',`${f.drift*paper.clientWidth/1440}px`);
+    paper.style.setProperty('--iw-reception',f.reception);
+    grain.style.opacity=f.noise;grain.style.backgroundPosition=`${f.offset}px ${f.offset*3%128}px`;
+    edges.style.background=`radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,${f.vignette}) 100%)`;
+    if(!c.reduced && c.intensity!=='off')frame=requestAnimationFrame(previewTick);
+  }
+  function sync(){
+    const c=settings();const on=c.enabled;
+    paper.classList.toggle('iw-crisis-screen',on);
+    paper.classList.toggle('iw-crisis-scan',on&&c.scanlines&&c.intensity!=='off');
+    overlay.hidden=!on; // Author CSS explicitly hides the overlay in paper mode below.
+    overlay.style.display=on?'block':'none';
+    $('iw-crisis-status').textContent=on?'4:3 monochrome video; analogue effects applied to preview and video. Five-second hold and cut to black. PNG stays in paper format.':'Traditional paper and existing export settings retained.';
+    if(frame!==null){cancelAnimationFrame(frame);frame=null;}
+    if(on){output.scrollTop=output.scrollHeight;previewTick(performance.now());}
+    else {previewStart=null;for(const name of ['--iw-scan','--iw-glow','--iw-drift','--iw-reception'])paper.style.removeProperty(name);}
+  }
+  ['iw-crisis-mode','iw-crisis-scan','iw-crisis-intensity','iw-crisis-noise','iw-crisis-tracking','iw-crisis-glow','iw-crisis-vignette','iw-crisis-drop'].forEach(id=>$(id).addEventListener('change',sync));
+  motion.addEventListener?.('change',sync);
+  $('transmit')?.addEventListener('click',()=>{if(settings().enabled)previewStart=performance.now();},true);
+  $('record-video')?.addEventListener('click',()=>{if(settings().enabled)previewStart=performance.now();},true);
   new MutationObserver(()=>{if(settings().enabled)output.scrollTop=output.scrollHeight;}).observe(output,{childList:true,characterData:true,subtree:true});
   function font(ctx){ctx.font='32px "Courier New", monospace';ctx.textAlign='left';ctx.textBaseline='alphabetic';if('letterSpacing' in ctx)ctx.letterSpacing='0px';}
+  const clocks=new WeakMap(), patterns=new WeakMap();
   function draw(ctx,text,width,height,c){
+    const now=performance.now();if(!clocks.has(c))clocks.set(c,now);
+    const f=signal(c,(now-clocks.get(c))/1000);
     ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);font(ctx);
     ctx.fillStyle='#e9e7df';const left=100,top=106,step=42;
     const count=Math.max(1,Math.floor((height-90-top)/step)+1);
     const rows=String(text).split('\n').slice(-count);
-    rows.forEach((line,i)=>ctx.fillText(line,left,top+i*step));
+    ctx.save();ctx.globalAlpha=f.reception;ctx.shadowBlur=f.glow;ctx.shadowColor='rgba(225,225,210,.65)';
+    rows.forEach((line,i)=>ctx.fillText(line,left+f.drift,top+i*step));
+    ctx.restore();
+    if(f.noise){
+      if(!patterns.has(ctx))patterns.set(ctx,ctx.createPattern(tile,'repeat'));
+      ctx.save();ctx.globalAlpha=f.noise;ctx.fillStyle=patterns.get(ctx);ctx.translate(f.offset,f.offset*3%128);
+      ctx.fillRect(-128,-128,width+128,height+128);ctx.restore();
+    }
+    if(f.scan){ctx.fillStyle=`rgba(0,0,0,${f.scan})`;for(let y=0;y<height;y+=4)ctx.fillRect(0,y,width,1);}
+    if(f.vignette){
+      ctx.save();ctx.translate(width/2,height/2);ctx.scale(width/2,height/2);
+      const g=ctx.createRadialGradient(0,0,.5,0,0,1.42);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${f.vignette})`);
+      ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+    }
+    // Keep the fictional roleplay identifier legible regardless of signal quality.
     ctx.font='18px "Courier New", monospace';ctx.textAlign='center';ctx.fillStyle='#b0b0aa';
     ctx.fillText('IMPERIA WIRE / FICTIONAL ROLEPLAY TRANSMISSION',width/2,height-35);
-    if(c.scanlines){ctx.fillStyle='rgba(0,0,0,0.12)';for(let y=0;y<height;y+=4)ctx.fillRect(0,y,width,1);}
     ctx.restore();
   }
   window.wireCrisis={settings,font,draw};sync();
