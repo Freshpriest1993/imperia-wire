@@ -1566,6 +1566,26 @@ if (
                 </option>
             </select>
 
+
+            <label for="paper-aging">
+                HISTORICAL PAPER AGING
+            </label>
+
+            <select id="paper-aging">
+                <option value="none">
+                    PRISTINE - NO AGING
+                </option>
+                <option value="light">
+                    LIGHTLY AGED
+                </option>
+                <option value="archival">
+                    ARCHIVAL DOCUMENT
+                </option>
+                <option value="weathered">
+                    HEAVILY WEATHERED
+                </option>
+            </select>
+
             <label for="ink-style">
                 INK COLOR
             </label>
@@ -1600,6 +1620,11 @@ if (
                 document.getElementById("paper-style").value
             ] || papers.cream,
 
+            aging:
+                document.getElementById(
+                    "paper-aging"
+                )?.value || "none",
+
             ink: inks[
                 document.getElementById("ink-style").value
             ] || inks.black,
@@ -1610,6 +1635,216 @@ if (
         };
     }
 
+
+    // IW-005B: Historical Paper Aging
+
+    const agingProfiles = {
+        light: {
+            grain: 17,
+            mottling: 10,
+            edge: 0.10
+        },
+        archival: {
+            grain: 32,
+            mottling: 17,
+            edge: 0.20
+        },
+        weathered: {
+            grain: 55,
+            mottling: 24,
+            edge: 0.32
+        }
+    };
+
+    const paperTextureCache = new Map();
+
+    function getPaperTexture(aging) {
+
+        const profile = agingProfiles[aging];
+
+        if (!profile) return null;
+
+        if (paperTextureCache.has(aging)) {
+            return paperTextureCache.get(aging);
+        }
+
+        const tile = document.createElement("canvas");
+
+        tile.width = 256;
+        tile.height = 256;
+
+        const ctx = tile.getContext("2d");
+        const image = ctx.createImageData(256, 256);
+
+        let seed = 19700101;
+
+        function random() {
+
+            seed = (
+                Math.imul(seed, 1664525) +
+                1013904223
+            ) >>> 0;
+
+            return seed / 4294967296;
+        }
+
+        for (let y = 0; y < 256; y++) {
+
+            for (let x = 0; x < 256; x++) {
+
+                const index =
+                    (y * 256 + x) * 4;
+
+                const mottling = (
+                    Math.sin(x / 256 * Math.PI * 4) *
+                    Math.cos(y / 256 * Math.PI * 4)
+                );
+
+                const dark = random() > 0.35;
+
+                image.data[index] =
+                    dark ? 115 : 255;
+
+                image.data[index + 1] =
+                    dark ? 82 : 248;
+
+                image.data[index + 2] =
+                    dark ? 44 : 225;
+
+                image.data[index + 3] =
+                    Math.round(
+                        Math.max(
+                            0,
+                            random() * profile.grain +
+                            mottling * profile.mottling
+                        )
+                    );
+            }
+        }
+
+        ctx.putImageData(image, 0, 0);
+
+        const texture = {
+            canvas: tile,
+            url: tile.toDataURL("image/png"),
+            edge: profile.edge
+        };
+
+        paperTextureCache.set(aging, texture);
+
+        return texture;
+    }
+
+    // Live browser preview.
+
+    function updatePaperAging(paper, aging) {
+
+        const texture = getPaperTexture(aging);
+
+        if (!texture) {
+
+            paper.style.backgroundImage = "none";
+            paper.style.backgroundSize = "";
+
+            return;
+        }
+
+        const dark =
+            "rgba(105,70,34," + texture.edge + ")";
+
+        const clear = "rgba(105,70,34,0)";
+
+        const gradients = [
+            "to right",
+            "to left",
+            "to bottom",
+            "to top"
+        ].map(direction =>
+            "linear-gradient(" +
+            direction + "," +
+            dark + " 0%," +
+            clear + " 12%)"
+        );
+
+        paper.style.backgroundImage = [
+            'url("' + texture.url + '")',
+            ...gradients
+        ].join(", ");
+
+        paper.style.backgroundSize =
+            "112px 112px, " +
+            "100% 100%, 100% 100%, " +
+            "100% 100%, 100% 100%";
+    }
+
+    // Shared PNG and video aging renderer.
+
+    function drawPaperAging(
+        ctx, x, y, width, height, aging
+    ) {
+
+        const texture = getPaperTexture(aging);
+
+        if (!texture) return;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        const pattern = ctx.createPattern(
+            texture.canvas,
+            "repeat"
+        );
+
+        if (pattern) {
+
+            ctx.fillStyle = pattern;
+
+            ctx.fillRect(
+                0, 0, width, height
+            );
+        }
+
+        const dark =
+            "rgba(105,70,34," + texture.edge + ")";
+
+        const clear = "rgba(105,70,34,0)";
+
+        function shade(x1, y1, x2, y2) {
+
+            const gradient =
+                ctx.createLinearGradient(
+                    x1, y1, x2, y2
+                );
+
+            gradient.addColorStop(0, dark);
+            gradient.addColorStop(1, clear);
+
+            ctx.fillStyle = gradient;
+
+            ctx.fillRect(
+                0, 0, width, height
+            );
+        }
+
+        shade(
+            0, 0, width * 0.12, 0
+        );
+
+        shade(
+            width, 0, width * 0.88, 0
+        );
+
+        shade(
+            0, 0, 0, height * 0.12
+        );
+
+        shade(
+            0, height, 0, height * 0.88
+        );
+
+        ctx.restore();
+    }
+
     // Apply appearance to the live preview.
     function updateAppearance() {
         const appearance = getAppearance();
@@ -1618,6 +1853,11 @@ if (
 
         paper.style.backgroundColor = appearance.paper;
         paper.style.color = appearance.ink;
+
+        updatePaperAging(
+            paper,
+            appearance.aging
+        );
 
         paper.classList.toggle(
             "wire-perforated",
@@ -1642,6 +1882,11 @@ if (
 
         ctx.fillRect(
             x, y, width, height
+        );
+
+        drawPaperAging(
+            ctx, x, y, width, height,
+            appearance.aging
         );
 
         if (appearance.perforated) {
@@ -1725,6 +1970,7 @@ if (
 
     [
         "paper-style",
+        "paper-aging",
         "ink-style",
         "paper-perforated"
     ].forEach(id => {
@@ -3094,6 +3340,7 @@ window.wireEmblem = {
         "audio-volume",
         "print-speed",
         "paper-style",
+        "paper-aging",
         "ink-style",
         "paper-perforated",
         "stamp-enabled",
@@ -3256,6 +3503,11 @@ window.wireEmblem = {
     }
 
     function applySettings(settings) {
+
+        settings = {
+            "paper-aging": "none",
+            ...settings
+        };
 
         // Assign every value before triggering events.
         fields.forEach(id => {
@@ -3779,6 +4031,11 @@ async function validateImportedTemplate(data) {
                 source.settings, id
             )
         ) {
+            if (id === "paper-aging") {
+                settings[id] = "none";
+                return;
+            }
+
             throw new Error(
                 "MISSING TEMPLATE SETTING: " + id
             );
