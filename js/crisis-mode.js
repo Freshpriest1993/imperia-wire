@@ -7,7 +7,7 @@
   if (!paper || !output || !anchor || $('iw-crisis-mode')) return;
   const panel = document.createElement('div');
   panel.style.cssText = 'border:1px solid #35513b;padding:12px;margin:12px 0';
-  panel.innerHTML = `<p style="font-weight:bold;margin-top:0">TRANSMISSION FORMAT // IW-023B.2</p>
+  panel.innerHTML = `<p style="font-weight:bold;margin-top:0">TRANSMISSION FORMAT // IW-024B</p>
     <label for="iw-crisis-mode">BROADCAST FORMAT</label>
     <select id="iw-crisis-mode"><option value="paper">TRADITIONAL PAPER TELEPRINTER</option><option value="crisis">COLD WAR CRISIS MODE (4:3)</option></select>
     <label><input id="iw-crisis-scan" type="checkbox" checked style="width:auto"> SUBTLE ANALOGUE SCANLINES</label>
@@ -26,7 +26,7 @@
   style.textContent = `
     .paper.iw-crisis-screen {position:relative!important;box-sizing:border-box!important;background:#000!important;background-image:none!important;color:#e9e7df!important;border:1px solid #3b403c!important;box-shadow:none!important;min-height:0!important;aspect-ratio:4/3;overflow:hidden;padding:5.8%!important;display:flex!important;flex-direction:column;justify-content:flex-start;}
     .paper.iw-crisis-screen::before,.paper.iw-crisis-screen::after {display:none!important;}
-    .paper.iw-crisis-screen > :not(#output):not(.disclaimer):not(.iw-crisis-fx) {display:none!important;}
+    .paper.iw-crisis-screen > :not(#output):not(.disclaimer):not(.iw-crisis-fx):not(.iw-crisis-security-header) {display:none!important;}
     .paper.iw-crisis-screen #output {color:#e9e7df!important;font-family:'Courier New',monospace!important;font-size:clamp(10px,1.35vw,18px)!important;line-height:1.32!important;letter-spacing:0!important;font-weight:normal!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;overflow:hidden!important;min-height:0;flex:1;margin:0!important;padding:0!important;}
     .paper.iw-crisis-screen .disclaimer {color:#b0b0aa!important;background:transparent!important;border:0!important;font:10px 'Courier New',monospace!important;padding:8px 0 0!important;margin:0!important;text-align:center;}
     .paper.iw-crisis-screen.iw-crisis-scan::after {display:block!important;content:'';position:absolute!important;inset:0!important;width:auto!important;height:auto!important;pointer-events:none;background:repeating-linear-gradient(to bottom,transparent 0px,transparent 3px,rgba(0,0,0,var(--iw-scan,.12)) 4px)!important;z-index:2;}
@@ -45,9 +45,46 @@
     moderate: {scan:.19,noise:.05, drift:8,  glow:4, vignette:.29, fade:.38},
     severe:   {scan:.27,noise:.09, drift:16, glow:6, vignette:.43, fade:.52}
   });
+  // IW-024B: crisis security overlay. No changes to paper stamps or message text.
+  const priorityMarks = new Set(['FLASH','URGENT','IMMEDIATE','PRIORITY','ROUTINE']);
+  function securityMarks(){
+    const result=[];
+    const add=value=>{
+      for(const part of String(value||'').toUpperCase().split(/\s*\/\/\s*/)){
+        const mark=part.replace(/\s+/g,' ').trim();
+        if(mark && !['NONE','AUTOMATIC','FICTIONAL ROLEPLAY'].includes(mark) && !priorityMarks.has(mark) && !result.includes(mark))result.push(mark);
+      }
+    };
+    // IW-020 applied text and current selections (visible in Crisis Mode without rewriting message).
+    const body=$('message')?.value||'';
+    const applied=body.match(/^=== ([^\n]+?) \/\/ FICTIONAL ROLEPLAY ===\r?\n/);
+    if(applied)add(applied[1]);
+    add($('iw020-level')?.value);add($('iw020-caveat')?.value);
+    // Older classified transmission template and paper document stamp system.
+    if($('transmission-format')?.value==='classified')add($('classification')?.value);
+    for(const mark of window.wireStamp?.getAll?.() || [])add(mark);
+    return result;
+  }
+  const securityHeader=document.createElement('div');
+  securityHeader.className='iw-crisis-security-header';
+  securityHeader.style.cssText='position:absolute;top:2%;left:6%;right:6%;text-align:center;color:#e9e7df;font:bold clamp(8px,1.1vw,13px) Courier New,monospace;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:3;pointer-events:none;';
+  securityHeader.setAttribute('aria-label','Crisis security markings');
+  paper.append(securityHeader);
+  function syncSecurity(){
+    const marks=securityMarks();
+    securityHeader.textContent=marks.join(' / ');
+    securityHeader.hidden=mode.value!=='crisis'||!marks.length;
+  }
+  // Legacy controls may update their stamp state in their own event listeners first.
+  document.addEventListener('change',syncSecurity);
+  document.addEventListener('input',syncSecurity);
+  document.addEventListener('click',()=>queueMicrotask(syncSecurity));
+  const securityStyle=document.createElement('style');
+  securityStyle.textContent='.paper.iw-crisis-screen > .iw-crisis-security-header:not([hidden]){display:block!important}.paper:not(.iw-crisis-screen) > .iw-crisis-security-header,.iw-crisis-security-header[hidden]{display:none!important}';
+  document.head.append(securityStyle);
   function settings() {
     const intensity = $('iw-crisis-intensity').value;
-    return {enabled:mode.value==='crisis',scanlines:scan.checked,music:music.checked,
+    return {enabled:mode.value==='crisis',scanlines:scan.checked,music:music.checked,markings:securityMarks(),
       intensity, noise:$('iw-crisis-noise').checked, tracking:$('iw-crisis-tracking').checked,
       glow:$('iw-crisis-glow').checked, vignette:$('iw-crisis-vignette').checked,
       drop:$('iw-crisis-drop').checked, reduced:motion.matches};
@@ -91,7 +128,7 @@
     if(!c.reduced && c.intensity!=='off')frame=requestAnimationFrame(previewTick);
   }
   function sync(){
-    const c=settings();const on=c.enabled;
+    const c=settings();const on=c.enabled;syncSecurity();
     paper.classList.toggle('iw-crisis-screen',on);
     paper.classList.toggle('iw-crisis-scan',on&&c.scanlines&&c.intensity!=='off');
     overlay.hidden=!on; // Author CSS explicitly hides the overlay in paper mode below.
@@ -129,6 +166,13 @@
       ctx.save();ctx.translate(width/2,height/2);ctx.scale(width/2,height/2);
       const g=ctx.createRadialGradient(0,0,.5,0,0,1.42);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,`rgba(0,0,0,${f.vignette})`);
       ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();
+    }
+    // Keep markings visible even as rolling body text scrolls off screen.
+    const markingText=(c.markings||[]).join(' / ');
+    if(markingText){
+      ctx.save();ctx.fillStyle='#e9e7df';ctx.textAlign='center';ctx.textBaseline='middle';
+      ctx.font='bold 26px "Courier New", monospace';
+      ctx.fillText(markingText,width/2,48,width-200);ctx.restore();
     }
     // Keep the fictional roleplay identifier legible regardless of signal quality.
     ctx.font='18px "Courier New", monospace';ctx.textAlign='center';ctx.fillStyle='#b0b0aa';

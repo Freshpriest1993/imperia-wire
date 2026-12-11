@@ -29,11 +29,49 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
       return {stamp, text: stamp + ' UTC\n\n' + content.toUpperCase()};
     });
   }
+  // IW-024C: explicit sequence composition
+  // Only remove exact matching IW-020 wrapper pairs already represented by
+  // the persistent B security header. Never edit the user's source text.
+  function cleanForScreen(text, marks) {
+    const original=String(text);
+    const rows=original.split(/\r?\n/);
+    const known=new Set(['UNCLASSIFIED','CONFIDENTIAL','SECRET','TOP SECRET','TOP SECRET / SENSITIVE','NODIS','EXDIS','EYES ONLY']);
+    const visible=new Set((marks||[]).map(m=>String(m).trim().toUpperCase()));
+    const remove=new Set();
+    for(let i=0;i<rows.length;i++){
+      const m=rows[i].match(/^=== (.+) \/\/ FICTIONAL ROLEPLAY ===$/);
+      if(!m || m[1].startsWith('END '))continue;
+      const parts=m[1].split(' // ');
+      if(!parts.length || !parts.every(x=>known.has(x)&&visible.has(x)))continue;
+      const ending=`=== END ${m[1]} // FICTIONAL ROLEPLAY ===`;
+      const j=rows.indexOf(ending,i+1);
+      if(j<0)continue;
+      remove.add(i);remove.add(j);
+      if(rows[i+1]==='')remove.add(i+1);
+      if(rows[j-1]==='')remove.add(j-1);
+      i=j;
+    }
+    return remove.size ? rows.filter((_,i)=>!remove.has(i)).join('\n') : original;
+  }
+  function screenText(text, config=window.wireCrisis?.settings()) {
+    return config?.enabled ? cleanForScreen(text,config.markings) : text;
+  }
+  function compose(kind, primary, rawText, wrap, marks) {
+    if(kind!=='dispatches' && kind!=='combined')throw new Error('Invalid sequence composition.');
+    const entries=parse(rawText).map(d=>({...d,text:cleanForScreen(d.text,marks)}));
+    if(kind==='dispatches')return entries;
+    if(!String(primary).trim())throw new Error('Primary transmission is empty.');
+    // Primary content can span several screens. Pre-wrap once and preserve every row.
+    const rows=wrap(cleanForScreen(primary,marks));
+    const pages=[];
+    for(let i=0;i<rows.length;i+=22)pages.push({rows:rows.slice(i,i+22),primary:true});
+    return pages.concat(entries);
+  }
   function plan(dispatches, wrap, delay, hold, gap, bell) {
     if (![delay,hold,gap,bell].every(Number.isFinite) || delay<0 || hold<3 || hold>8 || gap<0 || gap>3 || bell<0) throw new Error('Invalid sequence timing.');
     let t = bell;
     const pages = dispatches.map((d,i) => {
-      const rows = wrap(d.text);
+      const rows = d.rows || wrap(d.text);
       // Match B.2's 1440 × 1080 renderer: top 106, bottom reserve 90, line step 42.
       if (rows.length > 22) throw new Error(`Dispatch ${i+1}: too long for one screen (22 wrapped lines max). Split or shorten it.`);
       const chars = Array.from(rows.join('\n'));
@@ -54,14 +92,20 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
     }
     return {black:true,index:sequence.pages.length,text:'',complete:true};
   }
-  const api={parse,plan,frame,build:()=>null};
+  const api={parse,plan,frame,compose,cleanForScreen,screenText,build:()=>null};
   window.wireCrisisSequence=api;
   const mode=$('iw-crisis-mode'), anchor=$('iw-crisis-audio-note') || $('iw-crisis-status');
   if(!mode || !anchor || $('iw-sequence-enabled')) return;
   const panel=document.createElement('div');
   panel.id='iw-sequence-panel';panel.style.cssText='border:1px solid #35513b;padding:12px;margin:12px 0';
-  panel.innerHTML=`<p style="font-weight:bold;margin-top:0">SEQUENTIAL DISPATCHES // IW-023B.5</p>
-    <label><input type="checkbox" id="iw-sequence-enabled" style="width:auto"> ENABLE MULTI-DISPATCH VIDEO</label>
+  panel.innerHTML=`<p style="font-weight:bold;margin-top:0">SEQUENCE COMPOSITION // IW-024C</p>
+    <label for="iw-sequence-composition">VIDEO COMPOSITION</label>
+    <select id="iw-sequence-composition">
+      <option value="primary" selected>PRIMARY TRANSMISSION ONLY</option>
+      <option value="dispatches">SEQUENTIAL DISPATCHES ONLY</option>
+      <option value="combined">COMBINED — PRIMARY THEN DISPATCHES</option>
+    </select>
+    <p id="iw-composition-note" role="status" style="font-size:12px;overflow-wrap:anywhere"></p>
     <div id="iw-sequence-options" hidden>
     <label for="iw-sequence-text">CHRONOLOGICAL DISPATCHES (UTC)</label>
     <textarea id="iw-sequence-text" maxlength="12000" rows="9" placeholder="1970-01-01 08:00&#10;FIRST DISPATCH&#10;---&#10;1970-01-01 09:00&#10;SECOND DISPATCH"></textarea>
@@ -72,31 +116,45 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
     <button id="iw-sequence-example" type="button">LOAD FICTIONAL IRAN CRISIS EXAMPLE</button>
     <button id="iw-sequence-check" type="button">CHECK DISPATCHES</button>
     <label><input type="checkbox" id="iw-sequence-silent-gaps" checked style="width:auto"> MUTE RADIO STATIC AND HUM BETWEEN DISPATCHES</label>
-    <button id="iw-sequence-preview" type="button">PREVIEW SEQUENCE (SILENT)</button>
-    <button id="iw-sequence-export-text" type="button">EXPORT DISPATCHES (.TXT)</button>
+    <button id="iw-sequence-preview" type="button">PREVIEW SELECTED COMPOSITION (SILENT)</button>
+    <button id="iw-sequence-export-text" type="button">EXPORT SELECTED COMPOSITION (.TXT)</button>
     <div id="iw-sequence-preview-box" hidden>
       <canvas id="iw-sequence-preview-canvas" width="1440" height="1080" style="width:100%;height:auto;background:#000;display:block" aria-label="Silent sequence preview"></canvas>
       <p id="iw-sequence-preview-status" role="status"></p>
       <button id="iw-sequence-stop" type="button">CLOSE PREVIEW</button>
     </div>
     <p id="iw-sequence-status" role="status" style="font-size:12px;overflow-wrap:anywhere"></p>
-    <p style="font-size:11px">Each block begins YYYY-MM-DD HH:MM (UTC); separate blocks with --- . Write desired headings and classifications in the blocks. Dedicated sequence preview and TXT export are available; ordinary playback and PNG export are unchanged. Soundtracks are independent of gap muting.</p>
+    <p style="font-size:11px">Each block begins YYYY-MM-DD HH:MM (UTC); separate blocks with --- . Write desired headings and classifications in the blocks. The selected composition controls video, dedicated sequence preview and sequence TXT export. Ordinary playback, regular TXT and PNG export still use the primary transmission. The video and sequence preview omit duplicate applied security wrappers when the same marks appear in the persistent header. Soundtracks are independent of gap muting.</p>
     </div>`;
   anchor.after(panel);
-  const enabled=$('iw-sequence-enabled'), options=$('iw-sequence-options'), raw=$('iw-sequence-text'), status=$('iw-sequence-status');
-  function sync(){panel.hidden=mode.value!=='crisis';options.hidden=!enabled.checked;}
+  const composition=$('iw-sequence-composition'), options=$('iw-sequence-options'), raw=$('iw-sequence-text'), status=$('iw-sequence-status');
+  function sync(){
+    panel.hidden=mode.value!=='crisis';options.hidden=composition.value==='primary';
+    const note=$('iw-composition-note');
+    note.textContent=composition.value==='primary'
+      ? 'RECORDING: primary transmission only. The ordinary preview shows this source; any dispatches remain saved in the editor for this session.'
+      : composition.value==='combined'
+      ? 'RECORDING: primary transmission FIRST, then UTC dispatches. Long primary text is split into readable screens. Use Preview Sequence for the full video composition.'
+      : 'RECORDING: timestamped dispatches ONLY. The ordinary preview still shows the primary source; use Preview Sequence for the actual video composition.';
+  }
   function check(){
     try {
-      const p=makePlan();if(!p)throw new Error('Enable Crisis Mode and multi-dispatch video first.');
-      status.textContent=`${p.pages.length} dispatches valid. Estimated duration ${Math.ceil(p.end+1)} seconds (including final black screen and any initial bell).`;
+      const p=makePlan();if(!p)throw new Error('Select a sequential or combined composition in Crisis Mode first.');
+      status.textContent=`${p.pages.length} screens valid (${p.composition==='combined'?'primary + dispatches':'dispatches only'}). Estimated duration ${Math.ceil(p.end+1)} seconds (including final black screen and any initial bell).`;
       if(p.end+1>240)status.textContent+=' Exceeds the 240-second export limit.';
     } catch(e){status.textContent=e.message;}
   }
-  mode.addEventListener('change',sync);enabled.addEventListener('change',sync);
+  mode.addEventListener('change',sync);composition.addEventListener('change',()=>{sync();if(composition.value!=='primary')check();});
   $('iw-sequence-example').addEventListener('click',()=>{if(raw.value.trim()){status.textContent='Clear the editor before loading the example; your text has not been overwritten.';return;}raw.value=sample;check();});
   $('iw-sequence-check').addEventListener('click',check);
   raw.addEventListener('input',()=>{status.textContent='';});
-  api.build=(wrap,delay,bell)=> enabled.checked && mode.value==='crisis' ? Object.assign(plan(parse(raw.value),wrap,delay,Number($('iw-sequence-hold').value),Number($('iw-sequence-gap').value),bell),{silentGaps:$('iw-sequence-silent-gaps').checked}) : null;
+  api.build=(wrap,delay,bell)=>{
+    if(mode.value!=='crisis'||composition.value==='primary')return null;
+    const kind=composition.value;
+    const primary=kind==='combined' ? createTransmission() : '';
+    const entries=compose(kind,primary,raw.value,wrap,window.wireCrisis.settings().markings);
+    return Object.assign(plan(entries,wrap,delay,Number($('iw-sequence-hold').value),Number($('iw-sequence-gap').value),bell),{silentGaps:$('iw-sequence-silent-gaps').checked,composition:kind});
+  };
   // IW-023B.5: synchronized crisis timeline
   let previewFrame=null, previewStarted=0;
   const previewBox=$('iw-sequence-preview-box'), previewCanvas=$('iw-sequence-preview-canvas');
@@ -122,7 +180,7 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
   $('iw-sequence-preview').addEventListener('click',()=>{
     stopSequencePreview();
     try{
-      const p=makePlan();if(!p)throw new Error('Enable Crisis Mode and multi-dispatch video first.');
+      const p=makePlan();if(!p)throw new Error('Select a sequential or combined composition in Crisis Mode first.');
       const total=p.end+1;if(total>240)throw new Error('Sequence exceeds 240 seconds. Shorten it or choose a faster speed.');
       const ctx=previewCanvas.getContext('2d');
       const config=window.wireCrisis.settings();
@@ -133,7 +191,7 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
         const f=api.frame(p,elapsed);
         if(f.black){ctx.fillStyle='#000';ctx.fillRect(0,0,1440,1080);}
         else window.wireCrisis.draw(ctx,f.text,1440,1080,config);
-        previewStatus.textContent=elapsed>=total?'PREVIEW COMPLETE (SILENT)':`SILENT PREVIEW — DISPATCH ${Math.min(f.index+1,p.pages.length)} / ${p.pages.length} — ${Math.floor(elapsed)} / ${Math.ceil(total)} SEC`;
+        previewStatus.textContent=elapsed>=total?'PREVIEW COMPLETE (SILENT)':`SILENT PREVIEW — SCREEN ${Math.min(f.index+1,p.pages.length)} / ${p.pages.length} — ${Math.floor(elapsed)} / ${Math.ceil(total)} SEC`;
         if(elapsed<total)previewFrame=requestAnimationFrame(tick);
       }
       tick(previewStarted);
@@ -143,12 +201,16 @@ DIPLOMATIC CONTACT HAS NOT BEEN RESTORED. FURTHER INFORMATION IS UNAVAILABLE.`;
   $('iw-sequence-export-text').addEventListener('click',()=>{
     try{
       const entries=parse(raw.value);
-      const body=entries.map(d=>d.text).join('\n\n---\n\n')+'\n\nIMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION\n';
+      const config=window.wireCrisis.settings();
+      const texts=entries.map(d=>cleanForScreen(d.text,config.markings));
+      if(composition.value==='combined')texts.unshift(cleanForScreen(createTransmission(),config.markings));
+      const header=config.markings?.length ? config.markings.join(' / ')+'\n\n' : '';
+      const body=header+texts.join('\n\n---\n\n')+'\n\nIMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION\n';
       const url=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));
       const link=document.createElement('a');link.href=url;link.download='imperia-wire-crisis-sequence.txt';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
     }catch(e){status.textContent=e.message;}
   });
-  ['iw-crisis-mode','iw-sequence-enabled','iw-sequence-text','iw-sequence-hold','iw-sequence-gap','print-speed','priority','iw-crisis-intensity','iw-crisis-audio-profile','audio-enabled','iw-crisis-scan','iw-crisis-noise','iw-crisis-tracking','iw-crisis-glow','iw-crisis-vignette','iw-crisis-drop'].forEach(id=>{
+  ['iw-crisis-mode','iw-sequence-composition','iw-sequence-text','iw-sequence-hold','iw-sequence-gap','print-speed','priority','iw-crisis-intensity','iw-crisis-audio-profile','audio-enabled','iw-crisis-scan','iw-crisis-noise','iw-crisis-tracking','iw-crisis-glow','iw-crisis-vignette','iw-crisis-drop','agency','custom-agency','date','origin','headline','message','transmission-format','classification','iw020-level','iw020-caveat','transmission-sender','transmission-recipient','transmission-reference','stamp-enabled','stamp-selection','secondary-stamp','tertiary-stamp','custom-stamp','secondary-stamp-custom','tertiary-stamp-custom'].forEach(id=>{
     const el=$(id);el?.addEventListener('change',()=>stopSequencePreview());el?.addEventListener('input',()=>stopSequencePreview());
   });
   $('record-video')?.addEventListener('click',()=>stopSequencePreview(),true);

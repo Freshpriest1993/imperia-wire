@@ -627,6 +627,7 @@ if (!session.mechanicalAudio) {
         if (active || preparing) return;
         crisis = window.wireCrisis?.settings() || {enabled:false};
         WIDTH = crisis.enabled ? 1440 : 1920;
+        // IW-024: advanced video export integration
 
         preparing = true;
         button.disabled = true;
@@ -691,6 +692,7 @@ const withAudio =
                 );
             }
 
+            const exportConfig = window.wireVideoExport.settings(crisis.enabled);
             const format = chooseFormat(withAudio);
 
             if (!format) {
@@ -715,7 +717,9 @@ const withAudio =
 
             if (crisis.enabled) window.wireCrisis.font(ctx);
             else window.wireAppearance.applyBodyTypography(ctx, 30);
-            const lines = wrapCanvasLines(ctx, createTransmission(),
+            // IW-024C: explicit sequence composition
+            const primaryText = window.wireCrisisSequence.screenText(createTransmission(),crisis);
+            const lines = wrapCanvasLines(ctx, primaryText,
                 crisis.enabled ? WIDTH - 200 : window.wireAppearance.getPageLayout("video").width);
 
             const chars = Array.from(lines.join("\n"));
@@ -758,6 +762,9 @@ const bellTime =
                 );
             }
 
+            const exportRates = window.wireVideoExport.report(exportConfig,totalTime,withAudio);
+            const exportSurface = window.wireVideoExport.surface(canvas,exportConfig);
+
             // Stop normal transmission playback.
             stopPrinting();
 
@@ -790,14 +797,11 @@ const bellTime =
                 drawFrame(ctx, "", false);
             }
 
-            let videoStream = canvas.captureStream(0);
-            let videoTrack = videoStream.getVideoTracks()[0];
-            if (typeof videoTrack.requestFrame !== "function") {
-                videoTrack.stop();
-                videoStream = canvas.captureStream(FPS);
-                videoTrack = videoStream.getVideoTracks()[0];
-            }
-            const captureFrame = () => videoTrack.requestFrame?.();
+            exportSurface.copy();
+            // IW-024B: single-write capture. Use one capture path, never mix auto capture and manual requests.
+            const videoStream = exportSurface.canvas.captureStream(exportConfig.fps);
+            const videoTrack = videoStream.getVideoTracks()[0];
+            const captureFrame = () => exportSurface.copy();
 
             session.stream = videoStream;
 
@@ -809,7 +813,8 @@ const bellTime =
 
             const recorder = new MediaRecorder(videoStream, {
                 mimeType: format,
-                videoBitsPerSecond: 1800000
+                videoBitsPerSecond: exportRates.videoRate,
+                ...(withAudio ? {audioBitsPerSecond:exportRates.audioRate} : {})
             });
 
             session.recorder = recorder;
@@ -986,7 +991,7 @@ if (session.soundtrackSource) {
             button.disabled = false;
             button.textContent = "CANCEL RECORDING";
             let lastFrame = performance.now();
-            let lastCapture = -Infinity;
+            const frameClock = window.wireVideoExport.frameClock(exportConfig.fps);
             let completeSince = null;
 
             function animate(now) {
@@ -1000,11 +1005,10 @@ if (session.soundtrackSource) {
                     return;
                 }
                 lastFrame = now;
-                if (now - lastCapture < 1000 / FPS - 1) {
+                if (!frameClock.ready(now)) {
                     session.frame = requestAnimationFrame(animate);
                     return;
                 }
-                lastCapture = now;
 
                 const elapsed =
                     Math.max(0, session.audioContext
@@ -1021,7 +1025,7 @@ if (session.soundtrackSource) {
                     if (preview.textContent !== page.text) preview.textContent = page.text;
                     const seconds = Math.floor(elapsed);
                     if (seconds !== previousSecond) {
-                        status.textContent = "REC — DISPATCH " + Math.min(page.index + 1, sequence.pages.length) +
+                        status.textContent = "REC — SCREEN " + Math.min(page.index + 1, sequence.pages.length) +
                             " / " + sequence.pages.length + " — " + seconds + " / " + Math.ceil(totalTime) + " SEC";
                         previousSecond = seconds;
                     }
@@ -1128,6 +1132,35 @@ if (session.soundtrackSource) {
             console.error("IMPERIA WIRE video:", error);
         }
     }
+
+    // IW-024: preflight without starting audio or recording.
+    document.getElementById("iw-export-estimate")?.addEventListener("click", () => {
+        if (active || preparing) return;
+        try {
+            const c = window.wireCrisis?.settings() || {enabled:false};
+            const config = window.wireVideoExport.settings(c.enabled);
+            const speed = document.getElementById("print-speed");
+            let delay = speed ? Number(speed.value) : 25;
+            if (!Number.isFinite(delay) || delay < 0) delay = 25;
+            if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) delay = 0;
+            const ca = window.wireCrisisAudio?.settings(c) || {profile:'standard'};
+            const mechanical = audioEnabled() && delay > 0 && ca.profile !== 'silent';
+            const music = !(c.enabled && !c.music) && Boolean(document.getElementById("soundtrack-file")?.files[0]);
+            const ctx = document.createElement("canvas").getContext("2d");
+            if (c.enabled) window.wireCrisis.font(ctx);
+            else window.wireAppearance.applyBodyTypography(ctx,30);
+            const width = c.enabled ? 1240 : window.wireAppearance.getPageLayout("video").width;
+            const primaryText = window.wireCrisisSequence.screenText(createTransmission(),c);
+            const chars = Array.from(wrapCanvasLines(ctx,primaryText,width).join("\n"));
+            const bell = mechanical && ["FLASH","URGENT","PRIORITY"].includes(getValue("priority")) ? 3 : 0;
+            const sequence = c.enabled ? window.wireCrisisSequence.build(t=>wrapCanvasLines(ctx,t,width),delay,bell) : null;
+            const intro = c.enabled ? 0 : Number(document.getElementById("cinematic-intro")?.value ?? 0);
+            const outro = c.enabled ? 1 : Number(document.getElementById("cinematic-outro")?.value ?? 0);
+            const total = sequence ? sequence.end+outro : intro+bell+chars.length*delay/1000+FINAL_HOLD_SECONDS+outro;
+            if (!Number.isFinite(total) || total>MAX_SECONDS) throw new Error("Recording exceeds 240 seconds. Choose a faster speed or shorten the bulletin.");
+            window.wireVideoExport.report(config,total,mechanical||music);
+        } catch(e) {document.getElementById("iw-export-status").textContent=e.message;}
+    });
 
     button.addEventListener("click", () => {
         if (active) {
