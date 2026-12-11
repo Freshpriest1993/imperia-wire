@@ -9,7 +9,9 @@
     const status = document.getElementById("video-status");
     const preview = document.getElementById("output");
 
-    const WIDTH = 1920;
+    // IW-023B.1: crisis rendering integration
+    let WIDTH = 1920;
+    let crisis = {enabled:false};
     const HEIGHT = 1080;
     const FPS = 30;
     const MAX_SECONDS = 240;
@@ -31,6 +33,11 @@
     // IW-053G: Cinematic title cards
 
     function drawCinematicCard(ctx, outro) {
+        if (crisis.enabled) {
+            ctx.save(); ctx.fillStyle = "#000";
+            ctx.fillRect(0, 0, WIDTH, HEIGHT); ctx.restore();
+            return;
+        }
 
         ctx.save();
 
@@ -102,6 +109,10 @@
     }
 
     function drawFrame(ctx, text, complete) {
+        if (crisis.enabled) {
+            window.wireCrisis.draw(ctx, text, WIDTH, HEIGHT, crisis);
+            return;
+        }
 
         window.wireAppearance.resetCharacterSpacing(ctx);
         // Dark terminal background.
@@ -611,6 +622,8 @@ if (!session.mechanicalAudio) {
 
     async function startRecording() {
         if (active || preparing) return;
+        crisis = window.wireCrisis?.settings() || {enabled:false};
+        WIDTH = crisis.enabled ? 1440 : 1920;
 
         preparing = true;
         button.disabled = true;
@@ -658,10 +671,9 @@ if (!session.mechanicalAudio) {
 session.mechanicalAudio =
     audioEnabled() && delay > 0;
 
-session.soundtrackFile =
-    document.getElementById(
-        "soundtrack-file"
-    )?.files[0] || null;
+session.soundtrackFile = (crisis.enabled && !crisis.music) ? null : (
+    document.getElementById("soundtrack-file")?.files[0] || null
+);
 
 const withAudio =
     session.mechanicalAudio ||
@@ -697,14 +709,10 @@ const withAudio =
                 throw new Error("Canvas rendering unavailable.");
             }
 
-            window.wireAppearance.applyBodyTypography(ctx, 30);
-
-            const lines = wrapCanvasLines(
-                ctx,
-                createTransmission(),
-                window.wireAppearance
-                    .getPageLayout("video").width
-            );
+            if (crisis.enabled) window.wireCrisis.font(ctx);
+            else window.wireAppearance.applyBodyTypography(ctx, 30);
+            const lines = wrapCanvasLines(ctx, createTransmission(),
+                crisis.enabled ? WIDTH - 200 : window.wireAppearance.getPageLayout("video").width);
 
             const chars = Array.from(lines.join("\n"));
 
@@ -720,11 +728,11 @@ const bellTime =
 
             const printingTime = chars.length * delay / 1000;
 
-            const introTime = Number(
+            const introTime = crisis.enabled ? 0 : Number(
                 document.getElementById("cinematic-intro")?.value ?? 0
             );
 
-            const outroTime = Number(
+            const outroTime = crisis.enabled ? 1 : Number(
                 document.getElementById("cinematic-outro")?.value ?? 0
             );
 
@@ -880,12 +888,10 @@ if (session.soundtrackSource) {
         )
     );
 
-    const musicDuration = source.loop
-        ? totalTime
-        : Math.min(
-            totalTime,
-            source.buffer.duration - soundtrackOffset
-        );
+    const musicLimit = crisis.enabled ? totalTime - outroTime : totalTime;
+    const musicDuration = source.loop ? musicLimit : Math.min(
+        musicLimit, source.buffer.duration - soundtrackOffset
+    );
 
     // Prevent overlapping fades in short videos.
     const combinedFade = fadeIn + fadeOut;
