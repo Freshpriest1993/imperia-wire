@@ -3974,6 +3974,9 @@ importInput.addEventListener(
     }
 );
 
+
+// ==========================================
+
 // ==========================================
 
     // ==========================================
@@ -4181,6 +4184,102 @@ importInput.addEventListener(
 
     const durationDisplay =
         byId("soundtrack-duration");
+
+// IW-053F: Soundtrack Timeline Control
+
+durationDisplay.insertAdjacentHTML("afterend", `
+
+    <div style="
+        border-top:1px solid #35513b;
+        padding-top:10px;
+        margin-top:12px;
+    ">
+
+        <label for="soundtrack-start">
+            SOUNDTRACK START POSITION —
+            <span id="soundtrack-start-display">
+                00:00
+            </span>
+        </label>
+
+        <input type="range"
+               id="soundtrack-start"
+               min="0"
+               max="0"
+               step="1"
+               value="0"
+               disabled>
+
+        <button type="button"
+                id="soundtrack-start-reset"
+                disabled>
+            RESET START POSITION
+        </button>
+
+        <p style="font-size:11px;color:#668b6c;">
+            SELECT WHERE THE SOUNDTRACK BEGINS
+            DURING PREVIEW AND VIDEO EXPORT.
+        </p>
+
+    </div>
+
+`);
+
+const startPosition =
+    byId("soundtrack-start");
+
+const startDisplay =
+    byId("soundtrack-start-display");
+
+const startReset =
+    byId("soundtrack-start-reset");
+
+function configureStartPosition(duration) {
+
+    const valid =
+        Number.isFinite(duration) &&
+        duration > 0;
+
+    startPosition.max = valid
+        ? Math.max(0, Math.floor(duration - 0.001))
+        : 0;
+
+    startPosition.value = "0";
+
+    startPosition.disabled = !valid;
+    startReset.disabled = !valid;
+
+    startDisplay.textContent = "00:00";
+}
+
+function updateStartPosition() {
+
+    const seconds =
+        Number(startPosition.value);
+
+    startDisplay.textContent =
+        formatTime(seconds);
+
+    if (player && player.readyState > 0) {
+
+        player.currentTime = seconds;
+    }
+}
+
+startPosition.addEventListener(
+    "input",
+    updateStartPosition
+);
+
+startReset.addEventListener(
+    "click",
+    () => {
+
+        startPosition.value = "0";
+
+        updateStartPosition();
+    }
+);
 
     const volumeLabel =
         volume.previousElementSibling;
