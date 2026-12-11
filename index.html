@@ -690,10 +690,14 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.textAlign = "center";
         ctx.font = "28px Courier New, monospace";
 
-        ctx.fillText(
-            "INTERNATIONAL WIRE SERVICE",
+        window.wireAppearance.drawLetterhead(
+            ctx,
             canvas.width / 2,
-            120
+            120,
+            window.wireStamp?.get()
+                ? 660
+                : canvas.width - 240,
+            appearance.ink
         );
 
         // Header divider
@@ -1547,6 +1551,75 @@ if (
                 TELEPRINTER APPEARANCE
             </p>
 
+
+            <p style="font-weight:bold;font-size:13px;">
+                INSTITUTIONAL LETTERHEAD
+            </p>
+
+            <label for="letterhead-preset">
+                LETTERHEAD PRESET
+            </label>
+
+            <select id="letterhead-preset">
+                <option value="default">
+                    INTERNATIONAL WIRE SERVICE
+                </option>
+                <option value="whitehouse">
+                    THE WHITE HOUSE
+                </option>
+                <option value="nsc">
+                    NATIONAL SECURITY COUNCIL
+                </option>
+                <option value="pentagon">
+                    DEPARTMENT OF DEFENSE
+                </option>
+                <option value="state">
+                    DEPARTMENT OF STATE
+                </option>
+                <option value="cia">
+                    CENTRAL INTELLIGENCE AGENCY
+                </option>
+                <option value="kremlin">
+                    THE KREMLIN
+                </option>
+                <option value="foreignoffice">
+                    BRITISH FOREIGN OFFICE
+                </option>
+                <option value="un">
+                    UNITED NATIONS
+                </option>
+                <option value="custom">
+                    CUSTOM INSTITUTION
+                </option>
+            </select>
+
+            <label for="letterhead-title">
+                INSTITUTIONAL TITLE
+            </label>
+
+            <input type="text"
+                   id="letterhead-title"
+                   maxlength="80"
+                   value="INTERNATIONAL WIRE SERVICE">
+
+            <label for="letterhead-subtitle">
+                INSTITUTIONAL SUBTITLE (OPTIONAL)
+            </label>
+
+            <input type="text"
+                   id="letterhead-subtitle"
+                   maxlength="100"
+                   placeholder="DEPARTMENT OR OFFICE">
+
+            <p style="font-size:11px;color:#668b6c;">
+                CUSTOM LETTERHEADS APPLY TO PREVIEW,
+                IMAGE AND VIDEO EXPORTS.
+            </p>
+
+            <hr style="border:0;
+                       border-top:1px solid #35513b;
+                       margin:18px 0;">
+
             <label for="paper-style">
                 PAPER STYLE
             </label>
@@ -1613,6 +1686,203 @@ if (
 
         </div>
     `);
+
+
+    // IW-023: Institutional Letterheads
+
+    const letterheadPresets = {
+
+        default: [
+            "INTERNATIONAL WIRE SERVICE", ""
+        ],
+
+        whitehouse: [
+            "THE WHITE HOUSE",
+            "WASHINGTON, D.C."
+        ],
+
+        nsc: [
+            "THE WHITE HOUSE",
+            "NATIONAL SECURITY COUNCIL"
+        ],
+
+        pentagon: [
+            "DEPARTMENT OF DEFENSE",
+            "WASHINGTON, D.C."
+        ],
+
+        state: [
+            "DEPARTMENT OF STATE",
+            "DIPLOMATIC COMMUNICATIONS"
+        ],
+
+        cia: [
+            "CENTRAL INTELLIGENCE AGENCY",
+            "DIRECTORATE OF INTELLIGENCE"
+        ],
+
+        kremlin: [
+            "THE KREMLIN",
+            "COUNCIL OF MINISTERS"
+        ],
+
+        foreignoffice: [
+            "FOREIGN OFFICE",
+            "UNITED KINGDOM"
+        ],
+
+        un: [
+            "UNITED NATIONS",
+            "SECRETARIAT"
+        ]
+    };
+
+    const titleInput =
+        document.getElementById("letterhead-title");
+
+    const subtitleInput =
+        document.getElementById("letterhead-subtitle");
+
+    const presetInput =
+        document.getElementById("letterhead-preset");
+
+    function getLetterhead() {
+
+        return {
+
+            title:
+                titleInput.value.trim()
+                    .toUpperCase()
+                    .slice(0, 80)
+                || "INTERNATIONAL WIRE SERVICE",
+
+            subtitle:
+                subtitleInput.value.trim()
+                    .toUpperCase()
+                    .slice(0, 100)
+        };
+    }
+
+    function updateLetterhead() {
+
+        const header =
+            document.querySelector(".paper-header");
+
+        const letterhead = getLetterhead();
+
+        const title =
+            document.createElement("div");
+
+        title.textContent = letterhead.title;
+
+        title.style.overflowWrap = "anywhere";
+
+        title.style.fontWeight =
+            letterhead.subtitle
+                ? "bold"
+                : "normal";
+
+        header.replaceChildren(title);
+
+        if (letterhead.subtitle) {
+
+            const subtitle =
+                document.createElement("div");
+
+            subtitle.textContent =
+                letterhead.subtitle;
+
+            subtitle.style.cssText =
+                "font-size:10px;" +
+                "margin-top:7px;" +
+                "letter-spacing:1px;" +
+                "overflow-wrap:anywhere;";
+
+            header.appendChild(subtitle);
+        }
+
+        const matchingPreset =
+            Object.entries(letterheadPresets)
+                .find(([key, values]) =>
+                    values[0] === letterhead.title &&
+                    values[1] === letterhead.subtitle
+                );
+
+        presetInput.value =
+            matchingPreset
+                ? matchingPreset[0]
+                : "custom";
+    }
+
+    presetInput.addEventListener("change", () => {
+
+        const preset =
+            letterheadPresets[presetInput.value];
+
+        if (!preset) {
+
+            titleInput.focus();
+            return;
+        }
+
+        titleInput.value = preset[0];
+        subtitleInput.value = preset[1];
+
+        updateLetterhead();
+    });
+
+    [titleInput, subtitleInput].forEach(input => {
+
+        input.addEventListener(
+            "input", updateLetterhead
+        );
+
+        input.addEventListener(
+            "change", updateLetterhead
+        );
+    });
+
+    // Shared PNG and video letterhead renderer.
+
+    function drawLetterhead(
+        ctx, centerX, baseline, maxWidth, ink
+    ) {
+
+        const letterhead = getLetterhead();
+
+        ctx.save();
+
+        ctx.fillStyle = ink;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+
+        ctx.font = letterhead.subtitle
+            ? "bold 28px Courier New, monospace"
+            : "28px Courier New, monospace";
+
+        ctx.fillText(
+            letterhead.title,
+            centerX,
+            letterhead.subtitle
+                ? baseline - 10
+                : baseline,
+            maxWidth
+        );
+
+        if (letterhead.subtitle) {
+
+            ctx.font = "20px Courier New, monospace";
+
+            ctx.fillText(
+                letterhead.subtitle,
+                centerX,
+                baseline + 15,
+                maxWidth
+            );
+        }
+
+        ctx.restore();
+    }
 
     function getAppearance() {
         return {
@@ -1854,6 +2124,8 @@ if (
         paper.style.backgroundColor = appearance.paper;
         paper.style.color = appearance.ink;
 
+        updateLetterhead();
+
         updatePaperAging(
             paper,
             appearance.aging
@@ -1965,7 +2237,9 @@ if (
     // the PNG and video export engines.
     window.wireAppearance = {
         get: getAppearance,
-        drawPaper: drawPaper
+        drawPaper: drawPaper,
+        getLetterhead: getLetterhead,
+        drawLetterhead: drawLetterhead
     };
 
     [
@@ -3349,7 +3623,9 @@ window.wireEmblem = {
         "emblem-enabled",
         "emblem-size",
         "emblem-position",
-        "emblem-style"
+        "emblem-style",
+        "letterhead-title",
+        "letterhead-subtitle"
     ];
 
     // ==========================================
@@ -3506,6 +3782,9 @@ window.wireEmblem = {
 
         settings = {
             "paper-aging": "none",
+            "letterhead-title":
+                "INTERNATIONAL WIRE SERVICE",
+            "letterhead-subtitle": "",
             ...settings
         };
 
@@ -4031,6 +4310,20 @@ async function validateImportedTemplate(data) {
                 source.settings, id
             )
         ) {
+            if (id === "letterhead-title") {
+
+                settings[id] =
+                    "INTERNATIONAL WIRE SERVICE";
+
+                return;
+            }
+
+            if (id === "letterhead-subtitle") {
+
+                settings[id] = "";
+                return;
+            }
+
             if (id === "paper-aging") {
                 settings[id] = "none";
                 return;

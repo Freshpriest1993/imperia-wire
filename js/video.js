@@ -124,10 +124,14 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.textAlign = "center";
         ctx.font = "28px Courier New, monospace";
 
-        ctx.fillText(
-            "INTERNATIONAL WIRE SERVICE",
+        window.wireAppearance.drawLetterhead(
+            ctx,
             WIDTH / 2,
-            115
+            115,
+            window.wireStamp?.get()
+                ? 720
+                : 1440,
+            appearance.ink
         );
 
         ctx.strokeStyle = "#9a907a";
