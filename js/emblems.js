@@ -28,7 +28,21 @@
     const choice = byId("emblem-library-choice"), apply = byId("emblem-library-apply");
     const credit = byId("emblem-library-credit"), source = byId("emblem-library-source");
     const status = byId("emblem-library-status");
-    let entries = [], request = 0, loading = false;
+    // IW-026 community integration
+    let entries = [], officialEntries = [], communityEntries = [], request = 0, loading = false;
+    function rebuild() {
+        const prior = region.value;
+        entries = [...officialEntries, ...communityEntries];
+        entries.sort((a,b) => a.nation.localeCompare(b.nation));
+        region.replaceChildren(new Option("ALL REGIONS", ""));
+        [...new Set(entries.map(e => e.region))].sort().forEach(r => region.add(new Option(r, r)));
+        if ([...region.options].some(o=>o.value===prior)) region.value=prior;
+        filter();
+    }
+    window.wireEmblemLibrary = {setCommunityEntries(list) {
+        cancel(); communityEntries = list.filter(e => e.community && e.id.startsWith('community-'));
+        rebuild(); status.textContent = `${officialEntries.length} historical / ${communityEntries.length} community emblems.`;
+    }};
     const selected = () => entries.find(e => e.id === choice.value);
     const safeFile = file => typeof file === "string" && /^(?:[a-z0-9-]+\/)*[a-z0-9-]+\.png$/.test(file);
     function cancel() { request++; loading = false; }
@@ -36,7 +50,7 @@
         const e = selected();
         credit.textContent = e ? `${e.years} | ${e.author} | ${e.license}` : "";
         source.hidden = true;
-        if (e) {
+        if (e && !e.community) {
             try {
                 const url = new URL(e.source);
                 if (url.protocol === "https:" && url.hostname === "commons.wikimedia.org") {
@@ -66,15 +80,13 @@
             const catalog = await response.json();
             if (catalog.version !== 1 || !Array.isArray(catalog.entries)) throw new Error("Invalid catalog");
             const seen = new Set();
-            entries = catalog.entries.filter(e => e && typeof e.id === "string" && typeof e.region === "string" &&
+            officialEntries = catalog.entries.filter(e => e && typeof e.id === "string" && !e.id.startsWith("community-") && typeof e.region === "string" &&
                 typeof e.nation === "string" && typeof e.name === "string" && safeFile(e.file) && !seen.has(e.id) && seen.add(e.id));
-            entries.sort((a,b) => a.nation.localeCompare(b.nation));
-            [...new Set(entries.map(e => e.region))].sort().forEach(r => region.add(new Option(r, r)));
-            filter();
-            status.textContent = `${entries.length} catalog entries. Images must be installed locally.`;
+            rebuild();
+            status.textContent = `${officialEntries.length} historical / ${communityEntries.length} community emblems.`;
         } catch (error) {
             status.textContent = `CATALOG UNAVAILABLE: ${error.message}. Use the localhost server or custom upload.`;
-            choice.replaceChildren(new Option("CATALOG UNAVAILABLE", ""));
+            rebuild(); // Community packs remain available without the official catalog.
         }
     }
     region.addEventListener("change", () => { cancel(); status.textContent = ""; filter(); });
@@ -92,9 +104,15 @@
         loading = true; update();
         status.textContent = "LOADING LOCAL EMBLEM...";
         try {
-            const response = await fetch(new URL(e.file, base));
-            if (!response.ok) throw new Error("Local image not installed");
-            const blob = await response.blob();
+            let blob;
+            if (e.community) {
+                const data = atob(e.data.slice("data:image/png;base64,".length));
+                blob = new Blob([Uint8Array.from(data,c=>c.charCodeAt(0))],{type:"image/png"});
+            } else {
+                const response = await fetch(new URL(e.file, base));
+                if (!response.ok) throw new Error("Local image not installed");
+                blob = await response.blob();
+            }
             if (blob.type !== "image/png" || blob.size > 5 * 1024 * 1024) throw new Error("Invalid PNG asset");
             if (request !== token) return;
             // Route through the original validated upload pipeline; no changes to exports or template format.
