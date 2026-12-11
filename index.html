@@ -628,14 +628,14 @@ document.getElementById("stop-transmission")
         const paperWidth = 1600;
         const margin = 100;
         const contentWidth = paperWidth - margin * 2;
-        const bodyFont = "38px Courier New, monospace";
-        const lineHeight = 58;
+        const lineHeight =
+            window.wireAppearance.getBodyLineHeight(58);
         const startY = window.wireEmblem?.active()
     ? 410
     : 230;
 
         canvas.width = paperWidth;
-        ctx.font = bodyFont;
+        window.wireAppearance.applyBodyTypography(ctx, 38);
 
         // Calculate the required paper length.
         const lines = wrapCanvasLines(
@@ -724,7 +724,7 @@ window.wireEmblem?.draw(
         // Transmission body
         ctx.textAlign = "left";
         ctx.fillStyle = appearance.ink;
-        ctx.font = bodyFont;
+        window.wireAppearance.applyBodyTypography(ctx, 38);
 
         lines.forEach((line, index) => {
             ctx.fillText(
@@ -733,6 +733,8 @@ window.wireEmblem?.draw(
                 startY + index * lineHeight
             );
         });
+
+        window.wireAppearance.resetCharacterSpacing(ctx);
 
         // Footer divider
         ctx.beginPath();
@@ -1620,6 +1622,91 @@ if (
                        border-top:1px solid #35513b;
                        margin:18px 0;">
 
+
+            <p style="font-weight:bold;font-size:13px;">
+                HISTORICAL TYPOGRAPHY
+            </p>
+
+            <label for="wire-font-family">
+                DOCUMENT FONT
+            </label>
+
+            <select id="wire-font-family">
+
+                <option value="classic">
+                    CLASSIC TELEPRINTER
+                </option>
+
+                <option value="military">
+                    MILITARY TERMINAL
+                </option>
+
+                <option value="electronic">
+                    ELECTRONIC TELETYPE
+                </option>
+
+                <option value="formal">
+                    FORMAL CORRESPONDENCE
+                </option>
+
+            </select>
+
+            <label for="wire-font-size">
+                DOCUMENT TEXT SIZE
+            </label>
+
+            <select id="wire-font-size">
+                <option value="85">SMALL - 85%</option>
+                <option value="100" selected>
+                    STANDARD - 100%
+                </option>
+                <option value="115">LARGE - 115%</option>
+                <option value="130">
+                    EXTRA LARGE - 130%
+                </option>
+            </select>
+
+            <label for="wire-character-spacing">
+                CHARACTER SPACING
+            </label>
+
+            <select id="wire-character-spacing">
+                <option value="0">STANDARD</option>
+                <option value="0.025">RELAXED</option>
+                <option value="0.05">WIDE</option>
+            </select>
+
+            <label for="wire-line-spacing">
+                LINE SPACING
+            </label>
+
+            <select id="wire-line-spacing">
+                <option value="85">COMPACT</option>
+                <option value="100" selected>
+                    STANDARD
+                </option>
+                <option value="125">SPACIOUS</option>
+            </select>
+
+            <label for="wire-font-bold">
+
+                <input type="checkbox"
+                       id="wire-font-bold"
+                       style="width:auto;">
+
+                ENABLE BOLD LETTERING
+
+            </label>
+
+            <p style="font-size:11px;color:#668b6c;">
+                TYPOGRAPHY APPLIES TO PREVIEW,
+                IMAGE AND VIDEO EXPORTS.
+            </p>
+
+            <hr style="border:0;
+                       border-top:1px solid #35513b;
+                       margin:18px 0;">
+
             <label for="paper-style">
                 PAPER STYLE
             </label>
@@ -1856,9 +1943,13 @@ if (
         ctx.textAlign = "center";
         ctx.textBaseline = "alphabetic";
 
-        ctx.font = letterhead.subtitle
-            ? "bold 28px Courier New, monospace"
-            : "28px Courier New, monospace";
+        const typography = getTypography();
+
+        resetCharacterSpacing(ctx);
+
+        ctx.font =
+            (letterhead.subtitle ? "bold " : "") +
+            "28px " + typography.family;
 
         ctx.fillText(
             letterhead.title,
@@ -1871,7 +1962,7 @@ if (
 
         if (letterhead.subtitle) {
 
-            ctx.font = "20px Courier New, monospace";
+            ctx.font = "20px " + typography.family;
 
             ctx.fillText(
                 letterhead.subtitle,
@@ -1882,6 +1973,174 @@ if (
         }
 
         ctx.restore();
+    }
+
+
+    // IW-024: Historical Typography
+
+    const typographyFamilies = {
+
+        classic:
+            '"Courier New", Courier, monospace',
+
+        military:
+            '"Lucida Console", monospace',
+
+        electronic:
+            'Consolas, monospace',
+
+        formal:
+            '"Times New Roman", Times, serif'
+    };
+
+    const typographyCanvas =
+        document.createElement("canvas");
+
+    const typographyContext =
+        typographyCanvas.getContext("2d");
+
+    const supportsTracking =
+        Boolean(
+            typographyContext &&
+            "letterSpacing" in typographyContext
+        );
+
+    if (!supportsTracking) {
+
+        const spacingControl =
+            document.getElementById(
+                "wire-character-spacing"
+            );
+
+        spacingControl.disabled = true;
+
+        spacingControl.title =
+            "Canvas character spacing is unsupported.";
+    }
+
+    function getTypography() {
+
+        const family =
+            document.getElementById(
+                "wire-font-family"
+            ).value;
+
+        const size = Number(
+            document.getElementById(
+                "wire-font-size"
+            ).value
+        );
+
+        const leading = Number(
+            document.getElementById(
+                "wire-line-spacing"
+            ).value
+        );
+
+        const tracking = Number(
+            document.getElementById(
+                "wire-character-spacing"
+            ).value
+        );
+
+        return {
+
+            family:
+                typographyFamilies[family] ||
+                typographyFamilies.classic,
+
+            scale:
+                [85, 100, 115, 130].includes(size)
+                    ? size / 100
+                    : 1,
+
+            leading:
+                [85, 100, 125].includes(leading)
+                    ? leading / 100
+                    : 1,
+
+            tracking:
+                supportsTracking &&
+                [0, 0.025, 0.05].includes(tracking)
+                    ? tracking
+                    : 0,
+
+            bold:
+                document.getElementById(
+                    "wire-font-bold"
+                ).checked
+        };
+    }
+
+    function applyBodyTypography(ctx, baseSize) {
+
+        const typography = getTypography();
+
+        const size = Math.round(
+            baseSize * typography.scale
+        );
+
+        ctx.font =
+            (typography.bold ? "bold " : "") +
+            size + "px " +
+            typography.family;
+
+        if ("letterSpacing" in ctx) {
+
+            ctx.letterSpacing =
+                size * typography.tracking + "px";
+        }
+    }
+
+    function getBodyLineHeight(baseHeight) {
+
+        const typography = getTypography();
+
+        return Math.round(
+            baseHeight *
+            typography.scale *
+            typography.leading
+        );
+    }
+
+    function resetCharacterSpacing(ctx) {
+
+        if ("letterSpacing" in ctx) {
+
+            ctx.letterSpacing = "0px";
+        }
+    }
+
+    function updateTypography() {
+
+        const typography = getTypography();
+
+        const paper =
+            document.querySelector(".paper");
+
+        const output =
+            paper.querySelector("#output");
+
+        const header =
+            paper.querySelector(".paper-header");
+
+        output.style.fontFamily =
+            typography.family;
+
+        output.style.fontSize =
+            15 * typography.scale + "px";
+
+        output.style.fontWeight =
+            typography.bold ? "bold" : "normal";
+
+        output.style.letterSpacing =
+            typography.tracking + "em";
+
+        output.style.lineHeight =
+            String(1.7 * typography.leading);
+
+        header.style.fontFamily =
+            typography.family;
     }
 
     function getAppearance() {
@@ -2124,6 +2383,8 @@ if (
         paper.style.backgroundColor = appearance.paper;
         paper.style.color = appearance.ink;
 
+        updateTypography();
+
         updateLetterhead();
 
         updatePaperAging(
@@ -2239,14 +2500,23 @@ if (
         get: getAppearance,
         drawPaper: drawPaper,
         getLetterhead: getLetterhead,
-        drawLetterhead: drawLetterhead
+        drawLetterhead: drawLetterhead,
+        getTypography: getTypography,
+        applyBodyTypography: applyBodyTypography,
+        getBodyLineHeight: getBodyLineHeight,
+        resetCharacterSpacing: resetCharacterSpacing
     };
 
     [
         "paper-style",
         "paper-aging",
         "ink-style",
-        "paper-perforated"
+        "paper-perforated",
+        "wire-font-family",
+        "wire-font-size",
+        "wire-character-spacing",
+        "wire-line-spacing",
+        "wire-font-bold"
     ].forEach(id => {
         document.getElementById(id)
             .addEventListener(
@@ -3600,6 +3870,15 @@ window.wireEmblem = {
     const DATABASE = "imperia-wire-templates";
     const STORE = "templates";
 
+
+    const typographyDefaults = {
+        "wire-font-family": "classic",
+        "wire-font-size": "100",
+        "wire-character-spacing": "0",
+        "wire-line-spacing": "100",
+        "wire-font-bold": false
+    };
+
     // Settings included in reusable layouts.
     const fields = [
         "transmission-format",
@@ -3625,7 +3904,12 @@ window.wireEmblem = {
         "emblem-position",
         "emblem-style",
         "letterhead-title",
-        "letterhead-subtitle"
+        "letterhead-subtitle",
+        "wire-font-family",
+        "wire-font-size",
+        "wire-character-spacing",
+        "wire-line-spacing",
+        "wire-font-bold"
     ];
 
     // ==========================================
@@ -3785,6 +4069,7 @@ window.wireEmblem = {
             "letterhead-title":
                 "INTERNATIONAL WIRE SERVICE",
             "letterhead-subtitle": "",
+            ...typographyDefaults,
             ...settings
         };
 
@@ -4310,6 +4595,16 @@ async function validateImportedTemplate(data) {
                 source.settings, id
             )
         ) {
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    typographyDefaults, id
+                )
+            ) {
+
+                settings[id] = typographyDefaults[id];
+                return;
+            }
+
             if (id === "letterhead-title") {
 
                 settings[id] =

@@ -102,6 +102,8 @@
     }
 
     function drawFrame(ctx, text, complete) {
+
+        window.wireAppearance.resetCharacterSpacing(ctx);
         // Dark terminal background.
         ctx.fillStyle = "#0b100d";
         ctx.fillRect(0, 0, WIDTH, HEIGHT);
@@ -162,11 +164,18 @@ const emblemActive =
 const textStartY =
     emblemActive ? 385 : 205;
 
-const visibleLines =
-    emblemActive ? 12 : 16;
+const lineHeight =
+    window.wireAppearance.getBodyLineHeight(44);
+
+const visibleLines = Math.max(
+    1,
+    Math.floor(
+        (900 - textStartY) / lineHeight
+    ) + 1
+);
         // Rolling teleprinter output.
         ctx.textAlign = "left";
-        ctx.font = "30px Courier New, monospace";
+        window.wireAppearance.applyBodyTypography(ctx, 30);
 
         const lines = text
     .split("\n")
@@ -176,9 +185,11 @@ const visibleLines =
             ctx.fillText(
                 line,
                 200,
-                textStartY + index * 44
+                textStartY + index * lineHeight
             );
         });
+
+        window.wireAppearance.resetCharacterSpacing(ctx);
 
         // Footer divider.
         ctx.beginPath();
@@ -676,7 +687,7 @@ const withAudio =
                 throw new Error("Canvas rendering unavailable.");
             }
 
-            ctx.font = "30px Courier New, monospace";
+            window.wireAppearance.applyBodyTypography(ctx, 30);
 
             const lines = wrapCanvasLines(
                 ctx,
