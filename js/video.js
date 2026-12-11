@@ -308,6 +308,7 @@ if (soundtrackFile) {
     session.soundtrackGain = soundtrackGain;
 }
         session.buffers = {};
+        if (session.mechanicalAudio) window.wireCrisisAudio?.makeBus(session);
 // IW-053C: Skip mechanical effects when disabled.
 if (!session.mechanicalAudio) {
     return;
@@ -354,8 +355,10 @@ if (!session.mechanicalAudio) {
         source.connect(gain);
 
         // Send audio to both speakers and video recording.
-        gain.connect(context.destination);
-        gain.connect(session.audioDestination);
+        if (!window.wireCrisisAudio?.route(session, gain)) {
+            gain.connect(context.destination);
+            gain.connect(session.audioDestination);
+        }
 
         session.sources.push(source);
 
@@ -668,8 +671,9 @@ if (!session.mechanicalAudio) {
             
 // IW-053C: Independent audio sources
 
-session.mechanicalAudio =
-    audioEnabled() && delay > 0;
+// IW-023B.3: crisis audio profiles
+    session.crisisAudio = window.wireCrisisAudio?.settings(crisis) || {enabled:false,profile:'standard'};
+    session.mechanicalAudio = audioEnabled() && delay > 0 && session.crisisAudio.profile !== 'silent';
 
 session.soundtrackFile = (crisis.enabled && !crisis.music) ? null : (
     document.getElementById("soundtrack-file")?.files[0] || null
@@ -955,9 +959,10 @@ if (session.soundtrackSource) {
 
 
             if (session.mechanicalAudio) {
-                scheduleAudio(
-                    session, chars, delay, bellTime, audioStartTime + introTime
-                );
+                scheduleAudio(session, chars, delay, bellTime, audioStartTime + introTime);
+                window.wireCrisisAudio?.schedule(session, audioStartTime + introTime,
+                    bellTime + printingTime + FINAL_HOLD_SECONDS,
+                    Number(document.getElementById("audio-volume").value) / 100);
             }
 
             let previousCount = -1;
