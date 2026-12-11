@@ -1,0 +1,3 @@
+# IW-027 desktop build artifacts
+/node_modules/
+/dist-desktop/

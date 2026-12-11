@@ -1,0 +1,60 @@
+{
+  "name": "imperia-wire",
+  "version": "0.27.0",
+  "private": true,
+  "description": "Historical teletype and newswire generator for geopolitical roleplay",
+  "author": "ROTWORKS Software",
+  "main": "desktop/main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test desktop/routes.test.cjs",
+    "build:win": "electron-builder --win nsis --x64 --publish never",
+    "build:portable": "electron-builder --win portable --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "com.rotworks.imperiawire",
+    "productName": "IMPERIA WIRE",
+    "directories": {
+      "output": "dist-desktop"
+    },
+    "files": [
+      "index.html",
+      "js/**/*",
+      "assets/**/*",
+      "desktop/main.cjs",
+      "desktop/routes.cjs",
+      "package.json",
+      "README.md"
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "signAndEditExecutable": false
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "IMPERIA WIRE",
+      "deleteAppDataOnUninstall": false,
+      "artifactName": "IMPERIA-WIRE-Setup-${version}-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "IMPERIA-WIRE-Portable-${version}-${arch}.${ext}"
+    }
+  }
+}
