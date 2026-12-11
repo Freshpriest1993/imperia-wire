@@ -4644,6 +4644,457 @@ startReset.addEventListener(
 })();
 </script>
 
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-020: Interface Organization and Modernization
+
+(() => {
+    "use strict";
+
+    const byId = id => document.getElementById(id);
+
+    const labelFor = id =>
+        document.querySelector(`label[for="${id}"]`);
+
+    // ==========================================
+    // IDENTIFY EXISTING CONTROLS
+    // ==========================================
+
+    const transmitButton = byId("transmit");
+
+    const panel = transmitButton?.closest(".panel");
+
+    const appearanceBox =
+        byId("paper-style")?.closest("div");
+
+    const customAgencyContainer =
+        byId("custom-agency-container");
+
+    const formatLabel =
+        labelFor("transmission-format");
+
+    const messageLabel =
+        labelFor("message");
+
+    const audioLabel =
+        labelFor("audio-enabled");
+
+    const stampLabel =
+        labelFor("stamp-enabled");
+
+    const saveAgencyButton =
+        byId("save-agency");
+
+    // Safety check before reorganizing the interface.
+    const required = [
+        panel,
+        transmitButton,
+        appearanceBox,
+        customAgencyContainer,
+        formatLabel,
+        messageLabel,
+        audioLabel,
+        stampLabel,
+        saveAgencyButton
+    ];
+
+    if (required.some(element => !element)) {
+        console.warn(
+            "IW-020: Required controls are missing. " +
+            "Original interface preserved."
+        );
+        return;
+    }
+
+    if (panel.querySelector(".wire-section")) {
+        return;
+    }
+
+    // Collect existing elements without recreating them.
+    function collectRange(first, end = null) {
+
+        if (
+            end &&
+            first.parentElement !== end.parentElement
+        ) {
+            throw new Error("Invalid control range.");
+        }
+
+        const nodes = [];
+
+        let current = first;
+
+        while (current && current !== end) {
+            nodes.push(current);
+            current = current.nextElementSibling;
+        }
+
+        if (end && current !== end) {
+            throw new Error("Control boundary not found.");
+        }
+
+        return nodes;
+    }
+
+    let settingsNodes;
+    let messageNodes;
+    let audioNodes;
+    let stampNodes;
+    let savedAgencyNodes;
+
+    try {
+
+        settingsNodes = collectRange(
+            formatLabel,
+            messageLabel
+        );
+
+        messageNodes = collectRange(
+            messageLabel,
+            audioLabel
+        );
+
+        audioNodes = collectRange(
+            audioLabel,
+            appearanceBox
+        );
+
+        stampNodes = collectRange(
+            stampLabel
+        );
+
+        savedAgencyNodes = collectRange(
+            saveAgencyButton
+        );
+
+        if (
+            appearanceBox.parentElement !== panel ||
+            stampLabel.parentElement !== appearanceBox ||
+            saveAgencyButton.parentElement !==
+                customAgencyContainer ||
+            transmitButton.parentElement !== panel
+        ) {
+            throw new Error(
+                "Unexpected control layout."
+            );
+        }
+
+    } catch (error) {
+        console.warn(
+            "IW-020: Original layout preserved.",
+            error
+        );
+        return;
+    }
+
+    // ==========================================
+    // COLLAPSIBLE SECTION STYLING
+    // ==========================================
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+        .wire-section {
+            border: 1px solid #35513b;
+            margin: 12px 0;
+            border-radius: 3px;
+            background: #101913;
+            min-width: 0;
+        }
+
+        .wire-section > summary {
+            padding: 15px;
+            cursor: pointer;
+            color: #91c79a;
+            background: #17251b;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            overflow-wrap: anywhere;
+            list-style: none;
+            user-select: none;
+        }
+
+        .wire-section > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .wire-section > summary::before {
+            content: "[+] ";
+            color: #74d68c;
+        }
+
+        .wire-section[open] > summary::before {
+            content: "[-] ";
+        }
+
+        .wire-section > summary:hover {
+            background: #213828;
+        }
+
+        .wire-section > summary:focus-visible {
+            outline: 2px solid #74d68c;
+            outline-offset: -2px;
+        }
+
+        .wire-section[open] > summary {
+            border-bottom: 1px solid #35513b;
+        }
+
+        .wire-section-content {
+            padding: 14px;
+            min-width: 0;
+        }
+
+        .wire-section-content > label:first-child {
+            margin-top: 0;
+        }
+
+        .wire-section-content input,
+        .wire-section-content select,
+        .wire-section-content textarea {
+            max-width: 100%;
+        }
+
+        .wire-section-content [hidden] {
+            display: none !important;
+        }
+
+        .wire-appearance-inner {
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .wire-appearance-inner > p:first-child {
+            display: none;
+        }
+
+        .wire-actions {
+            border-top: 1px solid #35513b;
+            margin-top: 22px;
+            padding-top: 12px;
+        }
+
+        .wire-actions button {
+            min-height: 44px;
+        }
+
+        .wire-actions button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .wire-actions-title {
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #91c79a;
+        }
+
+        #download-png {
+            background: #243c2a;
+            border-color: #74a67c;
+        }
+
+        #download-png:hover:not(:disabled) {
+            background: #315439;
+        }
+
+        @media (max-width: 600px) {
+
+            .wire-section > summary {
+                padding: 14px 10px;
+                font-size: 12px;
+                letter-spacing: 0.5px;
+            }
+
+            .wire-section-content {
+                padding: 10px;
+            }
+
+            .wire-section-content input,
+            .wire-section-content select,
+            .wire-section-content textarea {
+                font-size: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wire-section {
+                scroll-behavior: auto;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    // ==========================================
+    // CREATE COLLAPSIBLE SECTIONS
+    // ==========================================
+
+    function createSection(
+        parent,
+        before,
+        title,
+        nodes,
+        open = false
+    ) {
+
+        const details =
+            document.createElement("details");
+
+        details.className = "wire-section";
+        details.open = open;
+
+        const summary =
+            document.createElement("summary");
+
+        summary.textContent = title;
+
+        const content =
+            document.createElement("div");
+
+        content.className =
+            "wire-section-content";
+
+        details.append(summary, content);
+
+        parent.insertBefore(details, before);
+
+        // Move actual controls to preserve events,
+        // values, IDs and existing functionality.
+        nodes.forEach(node => {
+            content.appendChild(node);
+        });
+
+        return details;
+    }
+
+    // Saved agencies remain inside the conditional
+    // custom agency container.
+    createSection(
+        customAgencyContainer,
+        saveAgencyButton,
+        "SAVED NEWS AGENCIES",
+        savedAgencyNodes,
+        false
+    );
+
+    // Main transmission metadata.
+    createSection(
+        panel,
+        formatLabel,
+        "TRANSMISSION SETTINGS",
+        settingsNodes,
+        true
+    );
+
+    // Message editor and character counter.
+    createSection(
+        panel,
+        messageLabel,
+        "TRANSMISSION CONTENT",
+        messageNodes,
+        true
+    );
+
+    // Audio controls and duration estimator.
+    createSection(
+        panel,
+        audioLabel,
+        "AUDIO & TRANSMISSION SPEED",
+        audioNodes,
+        false
+    );
+
+    // Historical paper settings.
+    appearanceBox.classList.add(
+        "wire-appearance-inner"
+    );
+
+    createSection(
+        panel,
+        appearanceBox,
+        "PAPER APPEARANCE",
+        [appearanceBox],
+        false
+    );
+
+    // Separate stamp controls from paper settings.
+    createSection(
+        panel,
+        transmitButton,
+        "STAMPS & MARKINGS",
+        stampNodes,
+        false
+    );
+
+    // ==========================================
+    // ORGANIZE TRANSMISSION ACTIONS
+    // ==========================================
+
+    const actions =
+        document.createElement("div");
+
+    actions.className = "wire-actions";
+
+    const actionsTitle =
+        document.createElement("p");
+
+    actionsTitle.className =
+        "wire-actions-title";
+
+    actionsTitle.textContent =
+        "TRANSMISSION OPERATIONS";
+
+    actions.appendChild(actionsTitle);
+
+    panel.insertBefore(
+        actions,
+        transmitButton
+    );
+
+    const actionIds = [
+        "transmit",
+        "stop-transmission",
+        "download-png",
+        "download",
+        "record-video",
+        "video-status"
+    ];
+
+    actionIds.forEach(id => {
+
+        const element = byId(id);
+
+        if (element) {
+            actions.appendChild(element);
+        }
+    });
+
+    // Clarify the export options.
+    const pngButton = byId("download-png");
+
+    const textButton = byId("download");
+
+    if (pngButton) {
+        pngButton.textContent =
+            "DOWNLOAD IMAGE (.PNG)";
+    }
+
+    if (textButton) {
+        textButton.textContent =
+            "DOWNLOAD PLAIN TEXT (.TXT)";
+    }
+
+    console.log(
+        "IMPERIA WIRE: IW-020 Interface System operational."
+    );
+
+})();
+</script>
+
 <script src="js/video.js"></script>
 
 </body>
