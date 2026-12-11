@@ -70,7 +70,7 @@
         <label for="iw-export-resolution">EXPORT RESOLUTION (SHORT EDGE FOR PORTRAIT)</label>
         <select id="iw-export-resolution"><option value="720">720 — HD</option><option value="1080" selected>1080 — FULL HD</option><option value="1440">1440 — HIGH RESOLUTION</option></select>
         <label for="iw-export-aspect">OUTPUT ASPECT RATIO</label>
-        <select id="iw-export-aspect"><option value="native">NATIVE — PAPER 16:9 / CRISIS 4:3</option><option value="16:9">16:9 LANDSCAPE</option><option value="4:3">4:3 TELEVISION</option><option value="1:1">1:1 SQUARE</option><option value="9:16">9:16 PORTRAIT</option></select>
+        <select id="iw-export-aspect"><option value="native">NATIVE — PAPER 16:9 / CRISIS AND EAM 4:3</option><option value="16:9">16:9 LANDSCAPE</option><option value="4:3">4:3 TELEVISION</option><option value="1:1">1:1 SQUARE</option><option value="9:16">9:16 PORTRAIT</option></select>
         <label for="iw-export-fps">TARGET FRAME RATE</label>
         <select id="iw-export-fps"><option value="24">24 FPS</option><option value="30" selected>30 FPS</option><option value="60">60 FPS (MORE DEMANDING)</option></select>
         <label for="iw-export-quality">VIDEO BITRATE / SIZE TARGET</label>
@@ -79,7 +79,7 @@
         <p id="iw-export-status" role="status" style="font-size:12px;overflow-wrap:anywhere"></p>
         <p style="font-size:11px">Non-native formats fit the complete original frame with black borders, not cropping. Resolution and frame rate are targets; actual file size and frame cadence depend on the browser. Size targets are not guaranteed upload limits.</p>`;
     anchor.before(panel);
-    function refresh(){try{const c=settings($('iw-crisis-mode')?.value==='crisis');$('iw-export-status').textContent=`${c.width} × ${c.height} (${c.aspect}) • ${c.fps} FPS target. Click Estimate to check duration and approximate size.`;}catch(e){$('iw-export-status').textContent=e.message;}}
+    function refresh(){try{const c=settings(window.wireCrisis?.usesCrisisScreen());$('iw-export-status').textContent=`${c.width} × ${c.height} (${c.aspect}) • ${c.fps} FPS target. Click Estimate to check duration and approximate size.`;}catch(e){$('iw-export-status').textContent=e.message;}}
     document.addEventListener('change',e=>{if(['iw-export-resolution','iw-export-aspect','iw-export-fps','iw-export-quality','iw-crisis-mode'].includes(e.target?.id))refresh();});
     document.addEventListener('DOMContentLoaded',refresh,{once:true});
     refresh();

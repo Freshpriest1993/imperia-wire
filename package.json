@@ -7,7 +7,8 @@
   "main": "desktop/main.cjs",
   "scripts": {
     "start": "electron .",
-    "test": "node --test desktop/routes.test.cjs",
+    "test": "node --test desktop/routes.test.cjs desktop/eam-assets.test.cjs",
+    "test:eam": "node desktop/eam.integration.cjs",
     "build:win": "electron-builder --win nsis --x64 --publish never",
     "build:portable": "electron-builder --win portable --x64 --publish never"
   },

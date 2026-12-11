@@ -2,7 +2,9 @@
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
-  const fields=`transmission-format agency custom-agency date origin priority headline message classification transmission-sender transmission-recipient transmission-reference audio-enabled audio-volume print-speed letterhead-preset letterhead-title letterhead-subtitle wire-font-family wire-font-size wire-character-spacing wire-line-spacing wire-font-bold wire-paper-margin wire-document-spacing paper-style paper-aging ink-style paper-perforated stamp-enabled stamp-selection custom-stamp secondary-stamp secondary-stamp-custom tertiary-stamp tertiary-stamp-custom emblem-enabled emblem-size emblem-position emblem-style iw020-level iw020-caveat iw-crisis-mode iw-crisis-scan iw-crisis-intensity iw-crisis-noise iw-crisis-tracking iw-crisis-glow iw-crisis-vignette iw-crisis-drop iw-crisis-music iw-crisis-audio-profile iw-crisis-radio iw-crisis-hum iw-crisis-audio-drop iw-sequence-enabled iw-sequence-composition iw-sequence-text iw-sequence-hold iw-sequence-gap iw-sequence-silent-gaps iw-export-resolution iw-export-aspect iw-export-fps iw-export-quality soundtrack-volume soundtrack-loop soundtrack-fade-in soundtrack-fade-out cinematic-intro cinematic-outro`.split(' ');
+  const fields=`transmission-format agency custom-agency date origin priority headline message classification transmission-sender transmission-recipient transmission-reference audio-enabled audio-volume print-speed letterhead-preset letterhead-title letterhead-subtitle wire-font-family wire-font-size wire-character-spacing wire-line-spacing wire-font-bold wire-paper-margin wire-document-spacing paper-style paper-aging ink-style paper-perforated stamp-enabled stamp-selection custom-stamp secondary-stamp secondary-stamp-custom tertiary-stamp tertiary-stamp-custom emblem-enabled emblem-size emblem-position emblem-style iw020-level iw020-caveat iw-crisis-mode iw-eam-scene iw-crisis-scan iw-crisis-intensity iw-crisis-noise iw-crisis-tracking iw-crisis-glow iw-crisis-vignette iw-crisis-drop iw-crisis-music iw-crisis-audio-profile iw-crisis-radio iw-crisis-hum iw-crisis-audio-drop iw-sequence-enabled iw-sequence-composition iw-sequence-text iw-sequence-hold iw-sequence-gap iw-sequence-silent-gaps iw-export-resolution iw-export-aspect iw-export-fps iw-export-quality soundtrack-volume soundtrack-loop soundtrack-fade-in soundtrack-fade-out cinematic-intro cinematic-outro`.split(' ');
+  const terminalDefaults=window.wireEamTerminal.defaults;
+  fields.push(...Object.keys(terminalDefaults));
   const MAX_AUDIO=25*1024*1024, MAX_JSON=40*1024*1024;
   const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
   const plain=o=>o!==null && typeof o==='object' && !Array.isArray(o);
@@ -20,6 +22,15 @@
         if(e.type==='range'&&(!v.trim()||!Number.isFinite(Number(v))||Number(v)<Number(e.min)||Number(v)>Number(e.max)))throw Error('Range out of bounds: '+id);
         if(e.type==='date'&&v){const d=new Date(v+'T00:00:00Z');if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||!Number.isFinite(d.valueOf())||d.toISOString().slice(0,10)!==v)throw Error('Invalid transmission date.');}}
       settings[id]=v;
+    }
+    // Older projects predate EAM. Clear any receiver settings from the open draft.
+    settings['iw-crisis-mode'] ??= 'paper';
+    settings['iw-eam-scene'] ??= 'radio';
+    for(const [id,value] of Object.entries(terminalDefaults))settings[id] ??= value;
+    // EAM-001 stored these two switches among the Crisis settings.
+    if(settings['iw-crisis-mode']==='eam'){
+      if(!own(p.settings,'iw-eam-glow') && settings['iw-crisis-glow']===false)settings['iw-eam-glow']='0';
+      if(!own(p.settings,'iw-eam-scan') && settings['iw-crisis-scan']===false)settings['iw-eam-scan']='0';
     }
     for(const id of ['agency','date','origin','priority','headline','message'])if(!own(settings,id))throw Error('Project missing required field: '+id);
     let emblem=null;if(p.emblem!==null){if(typeof p.emblem!=='string'||!p.emblem.startsWith('data:image/png;base64,'))throw Error('Invalid emblem format.');const b=decode(p.emblem.slice(22),5*1024*1024);if(b.length<24||![137,80,78,71,13,10,26,10].every((x,i)=>b[i]===x))throw Error('Invalid PNG signature.');const d=new DataView(b.buffer);if(!d.getUint32(16)||!d.getUint32(20)||d.getUint32(16)>1024||d.getUint32(20)>1024)throw Error('Emblem dimensions exceed limit.');emblem=p.emblem;}

@@ -443,6 +443,7 @@ NNNN`.toUpperCase();
     }
 
     function stopPrinting() {
+        window.wireEam?.stop();
         clearInterval(printing);
         clearTimeout(startTimer);
 
@@ -454,7 +455,7 @@ NNNN`.toUpperCase();
 
     function updatePreview() {
         stopPrinting();
-        output.textContent = createTransmission();
+        output.textContent = window.wireEam?.selected() ? window.wireEam.screenText() : createTransmission();
     }
 
     function transmit() {
@@ -469,6 +470,11 @@ NNNN`.toUpperCase();
             "(prefers-reduced-motion: reduce)"
         ).matches) {
             updatePreview();
+            return;
+        }
+
+        if (window.wireEam?.selected()) {
+            window.wireEam.transmit(delay);
             return;
         }
 
@@ -613,6 +619,10 @@ document.getElementById("stop-transmission")
     }
 
     function downloadPng() {
+        if (window.wireEam?.selected()) {
+            savePng(window.wireCrisis.terminalSnapshot());
+            return;
+        }
         const transmission = createTransmission();
         const disclaimer =
             "IMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION";
@@ -764,6 +774,10 @@ window.wireEmblem?.draw(
         );
 
         // Generate downloadable PNG.
+        savePng(canvas);
+    }
+
+    function savePng(canvas) {
         canvas.toBlob(blob => {
             if (!blob) {
                 alert("Unable to generate PNG.");
@@ -1160,17 +1174,14 @@ updateCustomAgency();
 
         let seconds = characters * delay / 1000;
 
-        // Account for the priority transmission bell.
+        // Include the lead-in heard before the first printed character.
         const priority = getValue("priority");
 
-if (
-    audioEnabled() &&
-    (priority === "FLASH" ||
-     priority === "URGENT" ||
-     priority === "PRIORITY")
-) {
-    seconds += 0.7;
-}
+        if (window.wireEam?.selected()) {
+            seconds = window.wireEam.printDuration(delay);
+        } else if (audioEnabled() && ["FLASH", "URGENT", "PRIORITY"].includes(priority)) {
+            seconds += 0.7;
+        }
 
         const totalSeconds = Math.ceil(seconds);
 
@@ -6030,9 +6041,11 @@ startReset.addEventListener(
 <script src="js/transmission-presets.js"></script>
 <script src="js/classification.js"></script>
 <script src="js/historical-themes.js"></script>
+<script src="js/eam-terminal.js"></script>
 <script src="js/crisis-mode.js"></script>
 <script src="js/crisis-audio.js"></script>
 <script src="js/crisis-sequence.js"></script>
+<script src="js/eam.js"></script>
 <script src="js/project-files.js"></script>
 </body>
 </html>

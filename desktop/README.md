@@ -13,6 +13,9 @@ Once tested, close the preview and run `npm.cmd run build:win`. Optional `npm.cm
 The desktop app uses `imperia://app/` and its own browser profile under `%APPDATA%\ROTWORKS Software\IMPERIA WIRE`. Existing localhost projects, templates and community collections do not migrate automatically. Export projects/packs from localhost and import in the desktop app. Portable builds share the same desktop profile on the same Windows account.
 
 ## Test checklist
+
+From the repository root, run `npm.cmd test` to check desktop routes and the installed ECAP-001 WAV files. Run `npm.cmd run test:eam` for the Electron playback, terminal effects, project, PNG and WebM checks. The latter opens a test window with a temporary profile and takes about a minute. Keep it visible until it closes.
+
 - Launch while localhost is stopped. Confirm catalog, PNG emblem, typography and preview.
 - Import a saved project and community pack; restart and check stored collections/templates.
 - Check original mechanical audio, optional soundtrack and normal transmission.

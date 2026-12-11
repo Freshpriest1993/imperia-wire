@@ -1,0 +1,126 @@
+{
+  "pack": "ECAP-001",
+  "version": "0.1.0-alpha",
+  "assets": {
+    "radio_static.wav": {
+      "duration_seconds": 8.0,
+      "kind": "loop",
+      "description": "Soft narrowband radio hiss",
+      "peak_dbfs": -10.5,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "radio_squelch.wav": {
+      "duration_seconds": 0.8,
+      "kind": "one_shot",
+      "description": "Short radio sign-off burst",
+      "peak_dbfs": -5.2,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "radio_click.wav": {
+      "duration_seconds": 0.22,
+      "kind": "one_shot",
+      "description": "Receiver switch click",
+      "peak_dbfs": -6.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "signal_interruption.wav": {
+      "duration_seconds": 1.4,
+      "kind": "one_shot",
+      "description": "Noise burst collapsing into silence",
+      "peak_dbfs": -3.7,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "signal_recovery.wav": {
+      "duration_seconds": 1.1,
+      "kind": "one_shot",
+      "description": "Rising fictional receiver reacquisition cue",
+      "peak_dbfs": -7.1,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "submarine_sonar.wav": {
+      "duration_seconds": 3.5,
+      "kind": "one_shot",
+      "description": "Stylized sonar-like ping and echoes",
+      "peak_dbfs": -6.9,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "machinery_hum.wav": {
+      "duration_seconds": 12.0,
+      "kind": "loop",
+      "description": "Low mechanical room drone",
+      "peak_dbfs": -11.4,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "ventilation.wav": {
+      "duration_seconds": 10.0,
+      "kind": "loop",
+      "description": "Air handling rumble",
+      "peak_dbfs": -13.2,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "emergency_alarm.wav": {
+      "duration_seconds": 2.1,
+      "kind": "one_shot",
+      "description": "Fictional two-note incoming-message alert, not an official alarm",
+      "peak_dbfs": -4.7,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "mechanical_switch.wav": {
+      "duration_seconds": 0.38,
+      "kind": "one_shot",
+      "description": "Two-stage mechanical switch",
+      "peak_dbfs": -5.7,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "crt_interference.wav": {
+      "duration_seconds": 6.0,
+      "kind": "loop",
+      "description": "Stylized CRT interference texture",
+      "peak_dbfs": -12.4,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    },
+    "signal_beeps.wav": {
+      "duration_seconds": 3.0,
+      "kind": "one_shot",
+      "description": "Non-message electronic beeps for fictional ambience",
+      "peak_dbfs": -8.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "format": "PCM signed 16-bit WAV",
+      "origin": "Procedural synthesis; no external recordings"
+    }
+  }
+}

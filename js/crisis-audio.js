@@ -33,7 +33,7 @@
   });
   mode.addEventListener('change',refresh);radio.addEventListener('input',refresh);hum.addEventListener('input',refresh);refresh();
   function settings(crisis){
-    if (!crisis?.enabled) return {profile:'standard', enabled:false};
+    if (!crisis?.enabled || crisis.eam) return {profile:'standard', enabled:false};
     const p=profile.value;
     return {enabled:true,profile:['standard','military','degraded','silent'].includes(p)?p:'standard',radio:clamp(radio.value/100),hum:clamp(hum.value/100),follow:drop.checked && crisis.drop && !crisis.reduced, intensity:crisis.intensity};
   }

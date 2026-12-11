@@ -258,6 +258,12 @@ const visibleLines = Math.max(
         );
     }
 
+    function leadSeconds(mechanical, priority, eam) {
+        if (!mechanical) return 0;
+        if (eam) return window.wireEam.leadTime;
+        return ["FLASH", "URGENT", "PRIORITY"].includes(priority) ? 3 : 0;
+    }
+
     async function prepareAudio(session) {
         const AudioContextClass =
             window.AudioContext ||
@@ -307,6 +313,10 @@ if (soundtrackFile) {
     session.soundtrackSource = soundtrackSource;
     session.soundtrackGain = soundtrackGain;
 }
+        if (session.eamPlan) {
+            await window.wireEam.prepare(session);
+            return;
+        }
         session.buffers = {};
         if (session.mechanicalAudio) window.wireCrisisAudio?.makeBus(session);
 // IW-053C: Skip mechanical effects when disabled.
@@ -479,6 +489,7 @@ if (!session.mechanicalAudio) {
         button.disabled = false;
         button.textContent = "RECORD & EXPORT VIDEO";
 
+        if (session.terminalCanvas) window.wireCrisis.setTerminalRecording(false);
         updatePreview();
     }
 
@@ -704,7 +715,8 @@ const withAudio =
             session.format = format;
 
             // Create the recording surface.
-            const canvas = document.createElement("canvas");
+            if (crisis.eam) session.terminalCanvas = window.wireCrisis.setTerminalRecording(true);
+            const canvas = session.terminalCanvas || document.createElement("canvas");
 
             canvas.width = WIDTH;
             canvas.height = HEIGHT;
@@ -726,19 +738,16 @@ const withAudio =
 
             const priority = getValue("priority");
 
-const bellTime =
-    session.mechanicalAudio &&
-    (priority === "FLASH" ||
-     priority === "URGENT" ||
-     priority === "PRIORITY")
-        ? 3.0
-        : 0;
+            const bellTime = leadSeconds(session.mechanicalAudio, priority, crisis.eam);
 
             // IW-023B.4: sequential crisis dispatches
             const sequence = crisis.enabled ? window.wireCrisisSequence.build(
                 text => wrapCanvasLines(ctx, text, WIDTH - 200), delay, bellTime
             ) : null;
             const printingTime = chars.length * delay / 1000;
+            if (crisis.eam && session.mechanicalAudio) {
+                session.eamPlan = window.wireEam.cuePlan(printingTime, crisis);
+            }
 
             const introTime = crisis.enabled ? 0 : Number(
                 document.getElementById("cinematic-intro")?.value ?? 0
@@ -967,7 +976,9 @@ if (session.soundtrackSource) {
 }
 
 
-            if (session.mechanicalAudio) {
+            if (session.eamPlan) {
+                window.wireEam.schedule(session, audioStartTime);
+            } else if (session.mechanicalAudio) {
                 if (sequence) {
                     sequence.pages.forEach((page, index) => {
                         const initialBell = index === 0 ? bellTime : 0;
@@ -1152,7 +1163,7 @@ if (session.soundtrackSource) {
             const width = c.enabled ? 1240 : window.wireAppearance.getPageLayout("video").width;
             const primaryText = window.wireCrisisSequence.screenText(createTransmission(),c);
             const chars = Array.from(wrapCanvasLines(ctx,primaryText,width).join("\n"));
-            const bell = mechanical && ["FLASH","URGENT","PRIORITY"].includes(getValue("priority")) ? 3 : 0;
+            const bell = leadSeconds(mechanical, getValue("priority"), c.eam);
             const sequence = c.enabled ? window.wireCrisisSequence.build(t=>wrapCanvasLines(ctx,t,width),delay,bell) : null;
             const intro = c.enabled ? 0 : Number(document.getElementById("cinematic-intro")?.value ?? 0);
             const outro = c.enabled ? 1 : Number(document.getElementById("cinematic-outro")?.value ?? 0);
