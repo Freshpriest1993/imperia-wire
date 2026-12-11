@@ -133,7 +133,7 @@ const appearance = window.wireAppearance.drawPaper(
             ctx,
             WIDTH / 2,
             115,
-            window.wireStamp?.get()
+            window.wireStamp?.getAll().length === 1
                 ? 720
                 : 1440,
             appearance.ink
@@ -147,18 +147,19 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.lineTo(pageLayout.right, 150);
         ctx.stroke();
 // IW-005C: Historical classification stamp
-window.wireStamp?.draw(
+window.wireStamp?.drawGroup(
     ctx,
+    WIDTH / 2,
     1510,
     105,
-    300
+    200
 );
 // IW-018: Institutional emblem
 window.wireEmblem?.draw(
     ctx,
     120,
     1680,
-    240
+    240 + (window.wireStamp?.getLayoutOffset() || 0)
 );
 
 const emblemActive =
@@ -166,7 +167,8 @@ const emblemActive =
 
 const textStartY = (
     emblemActive ? 385 : 205
-) + pageLayout.topOffset;
+) + pageLayout.topOffset +
+    (window.wireStamp?.getLayoutOffset() || 0);
 
 const lineHeight =
     window.wireAppearance.getBodyLineHeight(44);

@@ -637,7 +637,8 @@ document.getElementById("stop-transmission")
             window.wireEmblem?.active()
                 ? 410
                 : 230
-        ) + pageLayout.topOffset;
+        ) + pageLayout.topOffset +
+            (window.wireStamp?.getLayoutOffset() || 0);
 
         canvas.width = paperWidth;
         window.wireAppearance.applyBodyTypography(ctx, 38);
@@ -701,7 +702,7 @@ const appearance = window.wireAppearance.drawPaper(
             ctx,
             canvas.width / 2,
             120,
-            window.wireStamp?.get()
+            window.wireStamp?.getAll().length === 1
                 ? 660
                 : canvas.width - 240,
             appearance.ink
@@ -715,18 +716,19 @@ const appearance = window.wireAppearance.drawPaper(
         ctx.lineTo(canvas.width - margin, 160);
         ctx.stroke();
 // IW-005C: Historical classification stamp
-window.wireStamp?.draw(
+window.wireStamp?.drawGroup(
     ctx,
+    canvas.width / 2,
     canvas.width - 280,
     110,
-    300
+    210
 );
 // IW-018: Institutional emblem
 window.wireEmblem?.draw(
     ctx,
     0,
     canvas.width,
-    250
+    250 + (window.wireStamp?.getLayoutOffset() || 0)
 );
         // Transmission body
         ctx.textAlign = "left";
@@ -2960,19 +2962,260 @@ stampSelection.addEventListener("change", () => {
 customStamp.addEventListener("input", updateStamp);
 
 
+    // IW-026: Multiple Classification Stamps
+
+    const extraStampPanel =
+        document.createElement("div");
+
+    extraStampPanel.style.cssText =
+        "border-top:1px solid #35513b;" +
+        "margin-top:18px;" +
+        "padding-top:10px;";
+
+    extraStampPanel.innerHTML = `
+        <p style="font-weight:bold;font-size:13px;">
+            ADDITIONAL DOCUMENT MARKINGS
+        </p>
+
+        <label for="secondary-stamp">
+            SECONDARY STAMP
+        </label>
+
+        <select id="secondary-stamp"></select>
+
+        <div id="secondary-stamp-container" hidden>
+
+            <label for="secondary-stamp-custom">
+                CUSTOM SECONDARY STAMP
+            </label>
+
+            <input type="text"
+                   id="secondary-stamp-custom"
+                   maxlength="30"
+                   placeholder="ENTER CUSTOM MARKING">
+
+        </div>
+
+        <label for="tertiary-stamp">
+            TERTIARY STAMP
+        </label>
+
+        <select id="tertiary-stamp"></select>
+
+        <div id="tertiary-stamp-container" hidden>
+
+            <label for="tertiary-stamp-custom">
+                CUSTOM TERTIARY STAMP
+            </label>
+
+            <input type="text"
+                   id="tertiary-stamp-custom"
+                   maxlength="30"
+                   placeholder="ENTER CUSTOM MARKING">
+
+        </div>
+
+        <p style="font-size:11px;color:#668b6c;">
+            UP TO THREE UNIQUE DOCUMENT MARKINGS.
+            DUPLICATE STAMPS ARE AUTOMATICALLY OMITTED.
+        </p>
+    `;
+
+    customStampContainer.after(extraStampPanel);
+
+    const extraStampSlots = [
+        "secondary-stamp",
+        "tertiary-stamp"
+    ];
+
+    extraStampSlots.forEach(id => {
+
+        const select =
+            document.getElementById(id);
+
+        const custom =
+            document.getElementById(id + "-custom");
+
+        select.add(
+            new Option("NO ADDITIONAL STAMP", "NONE")
+        );
+
+        Array.from(stampSelection.options)
+            .filter(option =>
+                option.value !== "AUTOMATIC" &&
+                option.value !== "NONE"
+            )
+            .forEach(option => {
+
+                select.add(
+                    new Option(
+                        option.textContent.trim(),
+                        option.value
+                    )
+                );
+            });
+
+        select.value = "NONE";
+
+        select.addEventListener(
+            "change", updateStamp
+        );
+
+        custom.addEventListener(
+            "input", updateStamp
+        );
+
+        custom.addEventListener(
+            "change", updateStamp
+        );
+    });
+
+    function getAllStamps() {
+
+        if (!stampToggle.checked) {
+            return [];
+        }
+
+        const markings = [getStamp()];
+
+        extraStampSlots.forEach(id => {
+
+            const selected =
+                document.getElementById(id).value;
+
+            if (selected === "NONE") return;
+
+            if (selected === "CUSTOM") {
+
+                markings.push(
+                    document.getElementById(
+                        id + "-custom"
+                    ).value.trim()
+                        .toUpperCase()
+                        .slice(0, 30)
+                );
+
+            } else {
+
+                markings.push(selected);
+            }
+        });
+
+        return Array.from(
+            new Set(markings.filter(Boolean))
+        ).slice(0, 3);
+    }
+
+    function getStampLayoutOffset() {
+
+        return getAllStamps().length > 1
+            ? 100
+            : 0;
+    }
+
+    function drawStampGroup(
+        ctx,
+        paperCenter,
+        singleX,
+        singleY,
+        groupY
+    ) {
+
+        const markings = getAllStamps();
+
+        if (!markings.length) return;
+
+        if (markings.length === 1) {
+
+            drawStamp(
+                ctx,
+                singleX,
+                singleY,
+                300,
+                markings[0]
+            );
+
+            return;
+        }
+
+        const gap = 340;
+
+        const firstX =
+            paperCenter -
+            (markings.length - 1) * gap / 2;
+
+        markings.forEach((marking, index) => {
+
+            drawStamp(
+                ctx,
+                firstX + index * gap,
+                groupY,
+                300,
+                marking
+            );
+        });
+    }
+
+
+
+
     // Update live preview.
     function updateStamp() {
 
-        const marking = getStamp();
+        extraStampSlots.forEach(id => {
 
-        stampContainer.hidden = !marking;
-        stamp.textContent = marking;
+            const selected =
+                document.getElementById(id).value;
+
+            document.getElementById(
+                id + "-container"
+            ).hidden = selected !== "CUSTOM";
+        });
+
+        const markings = getAllStamps();
+
+        stampContainer.replaceChildren();
+
+        stampContainer.hidden =
+            markings.length === 0;
+
+        stampContainer.style.display =
+            markings.length ? "flex" : "none";
+
+        stampContainer.style.flexWrap = "wrap";
+        stampContainer.style.gap = "18px";
+
+        stampContainer.style.justifyContent =
+            markings.length === 1
+                ? "flex-end"
+                : "center";
+
+        markings.forEach((marking, index) => {
+
+            const element =
+                index === 0
+                    ? stamp
+                    : stamp.cloneNode(false);
+
+            element.textContent = marking;
+
+            element.style.fontSize =
+                markings.length > 1
+                    ? "clamp(12px,1.5vw,20px)"
+                    : "clamp(15px,2vw,24px)";
+
+            stampContainer.appendChild(element);
+        });
     }
 
     // Shared canvas stamp renderer.
-    function drawStamp(ctx, x, y, width = 300) {
-
-        const marking = getStamp();
+    function drawStamp(
+        ctx,
+        x,
+        y,
+        width = 300,
+        marking = getStamp()
+    ) {
 
         if (!marking) return;
 
@@ -3023,7 +3266,10 @@ customStamp.addEventListener("input", updateStamp);
     // Expose stamp system to export engines.
     window.wireStamp = {
         get: getStamp,
-        draw: drawStamp
+        draw: drawStamp,
+        getAll: getAllStamps,
+        getLayoutOffset: getStampLayoutOffset,
+        drawGroup: drawStampGroup
     };
 
     [
@@ -4092,7 +4338,11 @@ window.wireEmblem = {
         "wire-line-spacing": "100",
         "wire-font-bold": false,
         "wire-paper-margin": "standard",
-        "wire-document-spacing": "standard"
+        "wire-document-spacing": "standard",
+        "secondary-stamp": "NONE",
+        "secondary-stamp-custom": "",
+        "tertiary-stamp": "NONE",
+        "tertiary-stamp-custom": ""
     };
 
     // Settings included in reusable layouts.
@@ -4115,6 +4365,10 @@ window.wireEmblem = {
         "stamp-enabled",
         "stamp-selection",
         "custom-stamp",
+        "secondary-stamp",
+        "secondary-stamp-custom",
+        "tertiary-stamp",
+        "tertiary-stamp-custom",
         "emblem-enabled",
         "emblem-size",
         "emblem-position",
