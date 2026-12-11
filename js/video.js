@@ -611,7 +611,7 @@ const withAudio =
             const priority = getValue("priority");
 
 const bellTime =
-    withAudio &&
+    session.mechanicalAudio &&
     (priority === "FLASH" ||
      priority === "URGENT" ||
      priority === "PRIORITY")
