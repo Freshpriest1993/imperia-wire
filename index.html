@@ -4041,6 +4041,410 @@ importInput.addEventListener(
 })();
 </script>
 
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-053A/B: Immersive Soundtrack Studio
+
+(() => {
+    "use strict";
+
+    const byId = id => document.getElementById(id);
+
+    const controls = byId("soundtrack-controls");
+    const fileInput = byId("soundtrack-file");
+    const volume = byId("soundtrack-volume");
+    const loop = byId("soundtrack-loop");
+
+    const actions =
+        document.querySelector(".wire-actions");
+
+    if (!controls || !fileInput ||
+        !volume || !loop || !actions) {
+
+        console.warn(
+            "IW-053: Required soundtrack controls missing."
+        );
+
+        return;
+    }
+
+    // ==========================================
+    // SOUNDTRACK CONFIGURATION
+    // ==========================================
+
+    const MAX_FILE_SIZE = 25 * 1024 * 1024;
+
+    let player = null;
+    let objectURL = null;
+
+    fileInput.accept =
+        ".mp3,.wav,.ogg,audio/mpeg," +
+        "audio/wav,audio/x-wav,audio/ogg";
+
+    const fileLabel = document.querySelector(
+        'label[for="soundtrack-file"]'
+    );
+
+    if (fileLabel) {
+        fileLabel.textContent =
+            "UPLOAD SOUNDTRACK (MP3 / WAV / OGG)";
+    }
+
+    loop.style.width = "auto";
+
+    // ==========================================
+    // COLLAPSIBLE SOUNDTRACK STUDIO
+    // ==========================================
+
+    const section =
+        document.createElement("details");
+
+    section.className = "wire-section";
+
+    const summary =
+        document.createElement("summary");
+
+    summary.textContent =
+        "IMMERSIVE SOUNDTRACK STUDIO";
+
+    const content =
+        document.createElement("div");
+
+    content.className =
+        "wire-section-content";
+
+    section.append(summary, content);
+
+    actions.before(section);
+
+    content.appendChild(controls);
+
+    controls.style.margin = "0";
+
+    // ==========================================
+    // SOUNDTRACK PLAYER CONTROLS
+    // ==========================================
+
+    controls.insertAdjacentHTML("beforeend", `
+
+        <p id="soundtrack-status"
+           role="status"
+           style="font-size:11px;color:#91c79a;
+                  overflow-wrap:anywhere;">
+            NO SOUNDTRACK LOADED
+        </p>
+
+        <p id="soundtrack-duration"
+           style="font-size:11px;">
+            DURATION — 00:00
+        </p>
+
+        <div style="
+            display:grid;
+            grid-template-columns:
+                repeat(3,minmax(0,1fr));
+            gap:6px;
+        ">
+
+            <button type="button"
+                    id="soundtrack-play">
+                PLAY
+            </button>
+
+            <button type="button"
+                    id="soundtrack-pause">
+                PAUSE
+            </button>
+
+            <button type="button"
+                    id="soundtrack-stop">
+                STOP
+            </button>
+
+        </div>
+
+        <button type="button"
+                id="soundtrack-remove"
+                style="color:#df8680;
+                       border-color:#80504c;">
+            REMOVE SOUNDTRACK
+        </button>
+
+        <p style="font-size:11px;color:#668b6c;">
+            MAXIMUM FILE SIZE: 25 MB.
+            AUDIO PROCESSED LOCALLY.
+        </p>
+
+    `);
+
+    const status = byId("soundtrack-status");
+
+    const durationDisplay =
+        byId("soundtrack-duration");
+
+    const volumeLabel =
+        volume.previousElementSibling;
+
+    // ==========================================
+    // AUDIO UTILITIES
+    // ==========================================
+
+    function formatTime(seconds) {
+
+        if (!Number.isFinite(seconds)) {
+            return "00:00";
+        }
+
+        const minutes =
+            Math.floor(seconds / 60);
+
+        const remaining =
+            Math.floor(seconds % 60);
+
+        return String(minutes).padStart(2, "0") +
+            ":" +
+            String(remaining).padStart(2, "0");
+    }
+
+    function updateVolume() {
+
+        const value = Number(volume.value);
+
+        if (player) {
+            player.volume = value / 100;
+        }
+
+        if (volumeLabel) {
+            volumeLabel.textContent =
+                "SOUNDTRACK VOLUME — " +
+                value + "%";
+        }
+    }
+
+    function stopSoundtrack() {
+
+        if (!player) return;
+
+        player.pause();
+
+        if (player.readyState > 0) {
+            player.currentTime = 0;
+        }
+
+        status.textContent =
+            "SOUNDTRACK STOPPED";
+    }
+
+    function releaseSoundtrack() {
+
+        const oldPlayer = player;
+
+        player = null;
+
+        if (oldPlayer) {
+            oldPlayer.pause();
+            oldPlayer.removeAttribute("src");
+            oldPlayer.load();
+        }
+
+        if (objectURL) {
+
+            URL.revokeObjectURL(objectURL);
+            objectURL = null;
+        }
+
+        durationDisplay.textContent =
+            "DURATION — 00:00";
+    }
+
+    // ==========================================
+    // LOCAL AUDIO FILE LOADING
+    // ==========================================
+
+    fileInput.addEventListener("change", () => {
+
+        releaseSoundtrack();
+
+        const file = fileInput.files[0];
+
+        if (!file) {
+
+            status.textContent =
+                "NO SOUNDTRACK LOADED";
+
+            return;
+        }
+
+        if (
+            !/\.(mp3|wav|ogg)$/i.test(file.name) ||
+            file.size > MAX_FILE_SIZE
+        ) {
+
+            fileInput.value = "";
+
+            status.textContent =
+                "INVALID FILE FORMAT OR SIZE.";
+
+            return;
+        }
+
+        objectURL = URL.createObjectURL(file);
+
+        const audio = new Audio();
+
+        player = audio;
+
+        audio.preload = "metadata";
+        audio.volume = Number(volume.value) / 100;
+        audio.loop = loop.checked;
+
+        status.textContent =
+            "LOADING SOUNDTRACK...";
+
+        audio.addEventListener(
+            "loadedmetadata",
+            () => {
+
+                if (player !== audio) return;
+
+                durationDisplay.textContent =
+                    "DURATION — " +
+                    formatTime(audio.duration);
+
+                status.textContent =
+                    "SOUNDTRACK LOADED — " +
+                    file.name;
+            }
+        );
+
+        audio.addEventListener("ended", () => {
+
+            if (player !== audio) return;
+
+            status.textContent =
+                "SOUNDTRACK COMPLETE";
+        });
+
+        audio.addEventListener("error", () => {
+
+            if (player !== audio) return;
+
+            releaseSoundtrack();
+
+            fileInput.value = "";
+
+            status.textContent =
+                "UNABLE TO DECODE AUDIO FILE.";
+        });
+
+        audio.src = objectURL;
+
+    });
+
+    // ==========================================
+    // PLAYBACK CONTROLS
+    // ==========================================
+
+    byId("soundtrack-play")
+        .addEventListener("click", async () => {
+
+            if (!player) {
+
+                status.textContent =
+                    "UPLOAD A SOUNDTRACK FIRST.";
+
+                return;
+            }
+
+            const audio = player;
+
+            try {
+
+                await audio.play();
+
+                if (player === audio) {
+
+                    status.textContent =
+                        "PLAYING SOUNDTRACK";
+                }
+
+            } catch (error) {
+
+                if (player === audio) {
+
+                    status.textContent =
+                        "AUDIO PLAYBACK UNAVAILABLE.";
+                }
+            }
+        });
+
+    byId("soundtrack-pause")
+        .addEventListener("click", () => {
+
+            if (!player) return;
+
+            player.pause();
+
+            status.textContent =
+                "SOUNDTRACK PAUSED";
+        });
+
+    byId("soundtrack-stop")
+        .addEventListener(
+            "click",
+            stopSoundtrack
+        );
+
+    byId("soundtrack-remove")
+        .addEventListener("click", () => {
+
+            releaseSoundtrack();
+
+            fileInput.value = "";
+
+            status.textContent =
+                "NO SOUNDTRACK LOADED";
+        });
+
+    // ==========================================
+    // INDEPENDENT AUDIO MIXING
+    // ==========================================
+
+    volume.addEventListener(
+        "input",
+        updateVolume
+    );
+
+    loop.addEventListener("change", () => {
+
+        if (player) {
+            player.loop = loop.checked;
+        }
+    });
+
+    // Prevent duplicate music playback when
+    // the existing video engine starts recording.
+
+    byId("record-video").addEventListener(
+        "click",
+        stopSoundtrack,
+        true
+    );
+
+    byId("stop-transmission").addEventListener(
+        "click",
+        stopSoundtrack
+    );
+
+    updateVolume();
+
+    console.log(
+        "IMPERIA WIRE: IW-053 Soundtrack Studio operational."
+    );
+
+})();
+</script>
+
 <script src="js/video.js"></script>
 
 </body>
