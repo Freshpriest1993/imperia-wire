@@ -27,6 +27,80 @@
     let active = null;
     let preparing = false;
 
+
+    // IW-053G: Cinematic title cards
+
+    function drawCinematicCard(ctx, outro) {
+
+        ctx.save();
+
+        ctx.fillStyle = "#080e0a";
+        ctx.fillRect(0, 0, WIDTH, HEIGHT);
+
+        ctx.strokeStyle = "#35513b";
+        ctx.lineWidth = 3;
+
+        ctx.strokeRect(
+            100, 100,
+            WIDTH - 200,
+            HEIGHT - 200
+        );
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#91c79a";
+
+        ctx.font = "26px Courier New, monospace";
+
+        ctx.fillText(
+            outro
+                ? "CONNECTION TERMINATED"
+                : "ESTABLISHING CONNECTION",
+            WIDTH / 2,
+            350
+        );
+
+        ctx.font = "bold 72px Courier New, monospace";
+
+        ctx.fillText(
+            outro
+                ? "END OF TRANSMISSION"
+                : "IMPERIA WIRE",
+            WIDTH / 2,
+            500
+        );
+
+        ctx.font = "32px Courier New, monospace";
+
+        ctx.fillText(
+            outro ? "NNNN" : "INCOMING TRANSMISSION",
+            WIDTH / 2,
+            590
+        );
+
+        ctx.beginPath();
+        ctx.moveTo(400, 665);
+        ctx.lineTo(WIDTH - 400, 665);
+        ctx.stroke();
+
+        ctx.font = "24px Courier New, monospace";
+
+        ctx.fillText(
+            "THE PAST, TRANSMITTED ANEW.",
+            WIDTH / 2,
+            740
+        );
+
+        ctx.font = "18px Courier New, monospace";
+
+        ctx.fillText(
+            "FICTIONAL ROLEPLAY TRANSMISSION",
+            WIDTH / 2,
+            910
+        );
+
+        ctx.restore();
+    }
+
     function drawFrame(ctx, text, complete) {
         // Dark terminal background.
         ctx.fillStyle = "#0b100d";
@@ -620,7 +694,20 @@ const bellTime =
 
             const printingTime = chars.length * delay / 1000;
 
-            const totalTime = bellTime + printingTime + FINAL_HOLD_SECONDS;
+            const introTime = Number(
+                document.getElementById("cinematic-intro")?.value ?? 0
+            );
+
+            const outroTime = Number(
+                document.getElementById("cinematic-outro")?.value ?? 0
+            );
+
+            const totalTime =
+                introTime +
+                bellTime +
+                printingTime +
+                FINAL_HOLD_SECONDS +
+                outroTime;
 
             if (totalTime > MAX_SECONDS) {
                 throw new Error(
@@ -655,7 +742,11 @@ const bellTime =
             }
 
             if (document.hidden) throw new Error("Keep IMPERIA WIRE visible while exporting video.");
-            drawFrame(ctx, "", false);
+            if (introTime > 0) {
+                drawCinematicCard(ctx, false);
+            } else {
+                drawFrame(ctx, "", false);
+            }
 
             let videoStream = canvas.captureStream(0);
             let videoTrack = videoStream.getVideoTracks()[0];
@@ -750,12 +841,24 @@ if (session.soundtrackSource) {
     fadeIn = Math.max(0, Math.min(15, fadeIn));
     fadeOut = Math.max(0, Math.min(15, fadeOut));
 
-    // Account for non-looping soundtracks.
+    // IW-053F: Soundtrack offset.
+    const requestedOffset = Number(
+        document.getElementById("soundtrack-start")?.value ?? 0
+    );
+
+    const soundtrackOffset = Math.max(
+        0,
+        Math.min(
+            Number.isFinite(requestedOffset) ? requestedOffset : 0,
+            Math.max(0, source.buffer.duration - 0.001)
+        )
+    );
+
     const musicDuration = source.loop
         ? totalTime
         : Math.min(
             totalTime,
-            source.buffer.duration
+            source.buffer.duration - soundtrackOffset
         );
 
     // Prevent overlapping fades in short videos.
@@ -814,14 +917,14 @@ if (session.soundtrackSource) {
         );
     }
 
-    source.start(start);
+    source.start(start, soundtrackOffset);
     source.stop(end);
 }
 
 
             if (session.mechanicalAudio) {
                 scheduleAudio(
-                    session, chars, delay, bellTime, audioStartTime
+                    session, chars, delay, bellTime, audioStartTime + introTime
                 );
             }
 
@@ -857,9 +960,11 @@ if (session.soundtrackSource) {
                         : (now - startTime) / 1000);
 
                 const printElapsed =
-                    Math.max(0, elapsed - bellTime);
+                    Math.max(0, elapsed - introTime - bellTime);
 
-                const count = delay === 0
+                const count = elapsed < introTime
+                    ? 0
+                    : delay === 0
                     ? chars.length
                     : Math.min(
                         chars.length,
@@ -871,9 +976,24 @@ if (session.soundtrackSource) {
 
                 const complete = count >= chars.length;
 
-                drawFrame(ctx, visible, complete);
+                if (complete && completeSince === null) {
+                    completeSince = elapsed;
+                }
+
+                const showingOutro =
+                    outroTime > 0 &&
+                    completeSince !== null &&
+                    elapsed >= completeSince + FINAL_HOLD_SECONDS;
+
+                if (elapsed < introTime) {
+                    drawCinematicCard(ctx, false);
+                } else if (showingOutro) {
+                    drawCinematicCard(ctx, true);
+                } else {
+                    drawFrame(ctx, visible, complete);
+                }
+
                 captureFrame();
-                if (complete && completeSince === null) completeSince = elapsed;
 
                 if (count !== previousCount) {
                     preview.textContent = visible;
@@ -890,7 +1010,7 @@ if (session.soundtrackSource) {
                     previousSecond = seconds;
                 }
 
-                if (completeSince !== null && elapsed - completeSince >= FINAL_HOLD_SECONDS) {
+                if (completeSince !== null && elapsed - completeSince >= FINAL_HOLD_SECONDS + outroTime) {
                     session.completed = true;
                     finishRecording();
                     return;

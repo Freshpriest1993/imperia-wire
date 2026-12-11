@@ -4327,7 +4327,7 @@ startReset.addEventListener(
         player.pause();
 
         if (player.readyState > 0) {
-            player.currentTime = 0;
+            player.currentTime = Number(startPosition.value);
         }
 
         status.textContent =
@@ -4354,6 +4354,7 @@ startReset.addEventListener(
 
         durationDisplay.textContent =
             "DURATION — 00:00";
+        configureStartPosition(0);
     }
 
     // ==========================================
@@ -4405,6 +4406,8 @@ startReset.addEventListener(
             () => {
 
                 if (player !== audio) return;
+
+                configureStartPosition(audio.duration);
 
                 durationDisplay.textContent =
                     "DURATION — " +
@@ -4459,6 +4462,9 @@ startReset.addEventListener(
 
             try {
 
+                if (audio.ended) {
+                    audio.currentTime = Number(startPosition.value);
+                }
                 await audio.play();
 
                 if (player === audio) {
@@ -4641,6 +4647,60 @@ startReset.addEventListener(
         "IMPERIA WIRE: IW-053D Cinematic Controls operational."
     );
 
+})();
+</script>
+
+
+<script>
+// IW-053G: Cinematic Sequence Controls
+(() => {
+    const status =
+        document.getElementById("soundtrack-status");
+
+    if (!status) return;
+
+    status.insertAdjacentHTML("beforebegin", `
+        <div style="
+            border-top:1px solid #35513b;
+            margin-top:16px;
+            padding-top:10px;
+        ">
+            <p>CINEMATIC VIDEO SEQUENCE</p>
+
+            <label for="cinematic-intro">
+                INTRODUCTION DURATION
+            </label>
+
+            <select id="cinematic-intro">
+                <option value="0">DISABLED</option>
+                <option value="2">2 SECONDS</option>
+                <option value="3">3 SECONDS</option>
+                <option value="5">5 SECONDS</option>
+                <option value="8">8 SECONDS</option>
+            </select>
+
+            <label for="cinematic-outro">
+                OUTRO DURATION
+            </label>
+
+            <select id="cinematic-outro">
+                <option value="0">DISABLED</option>
+                <option value="2">2 SECONDS</option>
+                <option value="3">3 SECONDS</option>
+                <option value="5">5 SECONDS</option>
+                <option value="8">8 SECONDS</option>
+            </select>
+
+            <p style="font-size:11px;color:#668b6c;">
+                OPTIONAL VIDEO TITLE CARDS.
+                INCLUDED IN EXPORT DURATION.
+            </p>
+        </div>
+    `);
+
+    console.log(
+        "IMPERIA WIRE: IW-053G Cinematic Sequence operational."
+    );
 })();
 </script>
 
