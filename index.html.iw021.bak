@@ -1,0 +1,6036 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMPERIA WIRE | ROTWORKS Software</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: #0b100d;
+            color: #91c79a;
+            font-family: "Courier New", monospace;
+        }
+
+        header {
+            padding: 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid #35513b;
+            background: #111a14;
+        }
+
+        h1 {
+            margin: 0;
+            letter-spacing: 7px;
+            font-size: clamp(24px, 5vw, 38px);
+        }
+
+        h2 {
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .subtitle {
+            color: #668b6c;
+            font-size: 13px;
+            letter-spacing: 2px;
+        }
+
+        .status {
+            color: #74d68c;
+            font-size: 12px;
+            margin-top: 15px;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 25px;
+            max-width: 1300px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        .panel {
+            background: #101913;
+            border: 1px solid #35513b;
+            padding: 25px;
+            min-width: 0;
+        }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            margin-bottom: 8px;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #080e0a;
+            color: #a2d5aa;
+            border: 1px solid #35513b;
+            font-family: inherit;
+            font-size: 14px;
+            color-scheme: dark;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: 2px solid #74d68c;
+        }
+
+        textarea {
+            min-height: 180px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 14px;
+            background: #192c1e;
+            color: #a2d5aa;
+            border: 1px solid #54855c;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #284331;
+        }
+
+        .paper {
+            background: #e4d9bb;
+            color: #302c22;
+            padding: 30px;
+            min-height: 500px;
+            border: 1px solid #b3a68a;
+            box-shadow: 3px 5px 15px #0006;
+        }
+
+        .paper-header {
+            text-align: center;
+            font-size: 12px;
+            letter-spacing: 2px;
+            border-bottom: 1px solid #9a907a;
+            padding-bottom: 15px;
+        }
+
+        #output {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.7;
+            font-family: inherit;
+            font-size: 15px;
+        }
+
+        .disclaimer {
+            border-top: 1px solid #9a907a;
+            padding-top: 15px;
+            font-size: 10px;
+            text-align: center;
+            color: #655e4c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #668b6c;
+            font-size: 11px;
+            border-top: 1px solid #35513b;
+        }
+
+        @media (max-width: 800px) {
+            main {
+                grid-template-columns: 1fr;
+            }
+
+            .panel, .paper {
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>IMPERIA WIRE</h1>
+    <p class="subtitle">
+        INTERNATIONAL TELEPRINTER NETWORK
+    </p>
+    <div class="status">
+        &#9679; TERMINAL READY // LOCAL SIMULATION
+    </div>
+</header>
+
+<main>
+
+    <section class="panel">
+        <h2>TRANSMISSION CONTROL</h2>
+
+        <label for="agency">NEWS AGENCY</label>
+        <select id="agency">
+            <option>UNITED PRESS INTERNATIONAL</option>
+            <option>ASSOCIATED PRESS</option>
+            <option>REUTERS</option>
+            <option>TASS</option>
+            <option>XINHUA</option>
+            <option>AGENCE FRANCE-PRESSE</option>
+            <option>CENTRAL NEWS AGENCY</option>
+            <option>KYODO NEWS</option>
+            <option>WHITE HOUSE SITUATION ROOM</option>
+            <option>DEPARTMENT OF STATE</option>
+            <option>NATO INTELLIGENCE COMMAND</option>
+            <option value="custom">CUSTOM NEWS AGENCY</option>
+        </select>
+<div id="custom-agency-container" hidden>
+    <label for="custom-agency">
+        CUSTOM NEWS AGENCY NAME
+    </label>
+
+    <input type="text"
+           id="custom-agency"
+           maxlength="80"
+           placeholder="ENTER NEWS AGENCY NAME">
+</div>
+        <label for="date">TRANSMISSION DATE</label>
+        <input type="date" id="date" value="1970-01-01">
+
+        <label for="origin">DATELINE</label>
+        <input type="text" id="origin" value="WASHINGTON"
+               maxlength="80">
+
+        <label for="priority">TRANSMISSION PRIORITY</label>
+        <select id="priority">
+            <option>ROUTINE</option>
+            <option>PRIORITY</option>
+            <option>URGENT</option>
+            <option selected>FLASH</option>
+        </select>
+
+        <label for="headline">HEADLINE</label>
+        <input type="text" id="headline"
+               value="WHITE HOUSE CONVENES NATIONAL SECURITY COUNCIL"
+               maxlength="180">
+
+        <label for="message">TRANSMISSION CONTENT</label>
+        <textarea id="message" maxlength="2000">PRESIDENT RICHARD NIXON MET WITH NATIONAL SECURITY ADVISER HENRY A. KISSINGER TODAY TO REVIEW UNITED STATES FOREIGN POLICY TOWARD THE PEOPLE'S REPUBLIC OF CHINA.
+
+FURTHER DETAILS TO FOLLOW.</textarea>
+<label for="audio-enabled">
+    <input type="checkbox" id="audio-enabled"
+           style="width: auto;" checked>
+    ENABLE MECHANICAL AUDIO
+</label>
+
+<label for="audio-volume">
+    MASTER VOLUME — <span id="volume-display">65%</span>
+</label>
+
+<input type="range" id="audio-volume"
+       min="0" max="100" value="65">
+
+<label for="print-speed">
+    TRANSMISSION SPEED
+</label>
+
+<select id="print-speed">
+    <option value="165">HISTORICAL — 45.45 BAUD</option>
+    <option value="100">HISTORICAL — 75 BAUD</option>
+    <option value="25" selected>STANDARD</option>
+    <option value="10">RAPID</option>
+    <option value="0">INSTANT</option>
+</select>
+
+<button id="transmit">
+    INITIATE TRANSMISSION
+</button>
+
+<button id="stop-transmission"
+        style="color: #df8680; border-color: #80504c;">
+    STOP TRANSMISSION
+</button>
+
+
+        <button id="download">
+            EXPORT TRANSMISSION (.TXT)
+        </button>
+        <button id="download-png">
+            EXPORT TRANSMISSION (.PNG)
+        </button>
+<!-- IW-053: Soundtrack Controls -->
+<div id="soundtrack-controls" style="margin: 15px 0;">
+
+    <label for="soundtrack-file">SOUNDTRACK (MP3)</label>
+
+    <input type="file" id="soundtrack-file"
+           accept=".mp3,audio/mpeg">
+
+    <p>SOUNDTRACK VOLUME</p>
+
+    <input type="range" id="soundtrack-volume"
+           min="0" max="100" value="30">
+
+    <label>
+        <input type="checkbox"
+               id="soundtrack-loop" checked>
+        LOOP SOUNDTRACK
+    </label>
+
+</div>
+
+<button id="record-video" type="button">
+    RECORD & EXPORT VIDEO
+</button>
+
+<p id="video-status" role="status"
+   style="font-size: 12px; color: #91c79a;">
+    VIDEO SYSTEM READY
+</p>
+    </section>
+
+    <section class="panel">
+        <h2>TELEPRINTER OUTPUT</h2>
+
+        <div class="paper">
+            <div class="paper-header">
+                INTERNATIONAL WIRE SERVICE
+            </div>
+
+            <pre id="output"></pre>
+
+            <div class="disclaimer">
+                IMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION
+            </div>
+        </div>
+    </section>
+
+</main>
+
+<footer>
+    ROTWORKS SOFTWARE // PROJECT RW-IW-001
+    <br><br>
+    IMPERIA WIRE VERSION 0.1.0 ALPHA
+    <br><br>
+    FREE AND OPEN-SOURCE HISTORICAL ROLEPLAY UTILITY
+</footer>
+
+<script>
+    const output = document.getElementById("output");
+
+    const fields = [
+        "agency",
+        "date",
+        "origin",
+        "priority",
+        "headline",
+        "message"
+    ];
+
+    let printing = null;
+
+    function getValue(id) {
+        return document.getElementById(id).value.trim();
+    }
+
+    function createTransmission() {
+ const agency = getValue("agency") === "custom"
+    ? getValue("custom-agency").slice(0, 80)
+        || "CUSTOM NEWS AGENCY"
+    : getValue("agency");
+        const date = getValue("date") || "UNDATED";
+        const origin = getValue("origin");
+        const priority = getValue("priority");
+
+        const headline = getValue("headline");
+        const message = getValue("message");
+
+        return `${agency}
+
+${priority} --- ${origin}
+${date}
+
+${headline}
+
+${message}
+
+END OF TRANSMISSION
+
+NNNN`.toUpperCase();
+    }
+
+    // IW-003B: Mechanical Teletype Audio Engine
+
+    const teletypeAudio = {
+        printing: new Audio("assets/audio/Teletype Loop.mp3"),
+        bell: new Audio("assets/audio/Bell.mp3"),
+        carriage: new Audio("assets/audio/Carriage Return.mp3"),
+        paper: new Audio("assets/audio/Paper Feed.mp3")
+    };
+
+    teletypeAudio.printing.loop = true;
+
+    const audioLevels = {
+        printing: 0.65,
+        bell: 0.50,
+        carriage: 0.35,
+        paper: 0.50
+    };
+
+    const effectTimers = new Map();
+    let startTimer = null;
+
+    function audioEnabled() {
+        return document.getElementById("audio-enabled").checked;
+    }
+
+    function updateAudioVolume() {
+        const volume =
+            Number(document.getElementById("audio-volume").value);
+
+        document.getElementById("volume-display").textContent =
+            volume + "%";
+
+        for (const [name, audio] of Object.entries(teletypeAudio)) {
+            audio.volume = (volume / 100) * audioLevels[name];
+        }
+    }
+
+    function stopSound(name) {
+        const audio = teletypeAudio[name];
+
+        clearTimeout(effectTimers.get(name));
+        effectTimers.delete(name);
+
+        audio.pause();
+        audio.currentTime = 0;
+    }
+
+    function stopAllAudio() {
+        for (const name of Object.keys(teletypeAudio)) {
+            stopSound(name);
+        }
+    }
+
+    function playSound(name, duration = 0) {
+        if (!audioEnabled()) return;
+
+        stopSound(name);
+
+        const audio = teletypeAudio[name];
+
+        audio.play().catch(error => {
+            if (error.name !== "AbortError") {
+                console.warn("Audio playback unavailable:", name);
+            }
+        });
+
+        if (duration > 0) {
+            effectTimers.set(name, setTimeout(() => {
+                stopSound(name);
+            }, duration));
+        }
+    }
+
+    function stopPrinting() {
+        clearInterval(printing);
+        clearTimeout(startTimer);
+
+        printing = null;
+        startTimer = null;
+
+        stopAllAudio();
+    }
+
+    function updatePreview() {
+        stopPrinting();
+        output.textContent = createTransmission();
+    }
+
+    function transmit() {
+        stopPrinting();
+
+        const transmission =
+            Array.from(createTransmission());
+
+        const priority = getValue("priority");
+        const delay = Number(getValue("print-speed"));
+        if (delay === 0 || window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches) {
+            updatePreview();
+            return;
+        }
+
+        let position = 0;
+
+        output.textContent = "";
+
+        function beginPrinting() {
+            startTimer = null;
+
+            playSound("printing");
+
+            printing = setInterval(() => {
+
+                const character = transmission[position];
+
+                output.textContent += character;
+
+                // Mechanical carriage return.
+                if (
+                    character === "\n" &&
+                    transmission[position - 1] !== "\n"
+                ) {
+                    playSound("carriage", 500);
+                }
+
+                position++;
+
+                // Transmission complete.
+                if (position >= transmission.length) {
+                    stopPrinting();
+                    playSound("paper", 1500);
+                }
+
+            }, delay);
+        }
+
+        // Incoming priority transmission bell.
+if (
+    audioEnabled() &&
+    (priority === "FLASH" ||
+     priority === "URGENT" ||
+     priority === "PRIORITY")
+) {
+    playSound("bell", 700);
+    startTimer = setTimeout(beginPrinting, 700);
+} else {
+    beginPrinting();
+}
+    }
+// IW-004: Stop active transmission.
+document.getElementById("stop-transmission")
+    .addEventListener("click", () => {
+        stopPrinting();
+    });
+    // Live master volume adjustment.
+    document.getElementById("audio-volume")
+        .addEventListener("input", updateAudioVolume);
+
+    // Enable or disable mechanical sound effects.
+    document.getElementById("audio-enabled")
+        .addEventListener("change", () => {
+            if (!audioEnabled()) {
+                stopAllAudio();
+            } else if (printing !== null) {
+                playSound("printing");
+            }
+        });
+
+    updateAudioVolume();
+
+
+    function downloadTransmission() {
+        const content = createTransmission() +
+            "\n\nIMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION";
+
+        const file = new Blob(
+            [content],
+            { type: "text/plain;charset=utf-8" }
+        );
+
+        const url = URL.createObjectURL(file);
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = "imperia-wire-transmission.txt";
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+
+    // IW-002B: Dynamic paper sizing engine
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+        const lines = [];
+
+        for (const paragraph of text.split("\n")) {
+            if (!paragraph.trim()) {
+                lines.push("");
+                continue;
+            }
+
+            const words = paragraph.trim().split(/\s+/);
+            let line = "";
+
+            for (const word of words) {
+                const candidate = line
+                    ? line + " " + word
+                    : word;
+
+                if (ctx.measureText(candidate).width <= maxWidth) {
+                    line = candidate;
+                    continue;
+                }
+
+                if (line) {
+                    lines.push(line);
+                    line = "";
+                }
+
+                // Handle exceptionally long words.
+                for (const character of word) {
+                    const next = line + character;
+
+                    if (ctx.measureText(next).width > maxWidth) {
+                        if (line) lines.push(line);
+                        line = character;
+                    } else {
+                        line = next;
+                    }
+                }
+            }
+
+            lines.push(line);
+        }
+
+        return lines;
+    }
+
+    function downloadPng() {
+        const transmission = createTransmission();
+        const disclaimer =
+            "IMPERIA WIRE — FICTIONAL ROLEPLAY TRANSMISSION";
+
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
+
+        if (!ctx) {
+            alert("PNG rendering is unavailable in this browser.");
+            return;
+        }
+
+        // Paper dimensions and typography
+        const paperWidth = 1600;
+        const pageLayout =
+            window.wireAppearance.getPageLayout("png");
+
+        const margin = pageLayout.margin;
+        const contentWidth = paperWidth - margin * 2;
+        const lineHeight =
+            window.wireAppearance.getBodyLineHeight(58);
+        const startY = (
+            window.wireEmblem?.active()
+                ? 410
+                : 230
+        ) + pageLayout.topOffset +
+            (window.wireStamp?.getLayoutOffset() || 0);
+
+        canvas.width = paperWidth;
+        window.wireAppearance.applyBodyTypography(ctx, 38);
+
+        // Calculate the required paper length.
+        const lines = wrapCanvasLines(
+            ctx,
+            transmission,
+            contentWidth
+        );
+
+        const lastLineY =
+            startY + (lines.length - 1) * lineHeight;
+
+        const dividerY =
+            lastLineY + 85 +
+            pageLayout.bottomOffset;
+        const footerY = dividerY + 45;
+
+        const paperHeight = Math.max(
+            550,
+            footerY + 90
+        );
+
+        // Prevent excessively large canvas allocations.
+        if (paperHeight > 10000) {
+            alert(
+                "This transmission is too long for a single PNG. " +
+                "Please divide it into smaller bulletins."
+            );
+            return;
+        }
+
+        canvas.height = Math.ceil(paperHeight);
+
+        // IW-005A / IW-015: Custom paper appearance
+const appearance = window.wireAppearance.drawPaper(
+    ctx,
+    0,
+    0,
+    canvas.width,
+    canvas.height
+);
+
+        // Paper border
+        ctx.strokeStyle = "#b3a68a";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(
+            20,
+            20,
+            canvas.width - 40,
+            canvas.height - 40
+        );
+
+        // International wire header
+        ctx.fillStyle = appearance.ink;
+        ctx.textAlign = "center";
+        ctx.font = "28px Courier New, monospace";
+
+        window.wireAppearance.drawLetterhead(
+            ctx,
+            canvas.width / 2,
+            120,
+            window.wireStamp?.getAll().length === 1
+                ? 660
+                : canvas.width - 240,
+            appearance.ink
+        );
+
+        // Header divider
+        ctx.strokeStyle = "#9a907a";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(margin, 160);
+        ctx.lineTo(canvas.width - margin, 160);
+        ctx.stroke();
+// IW-005C: Historical classification stamp
+window.wireStamp?.drawGroup(
+    ctx,
+    canvas.width / 2,
+    canvas.width - 280,
+    110,
+    210
+);
+// IW-018: Institutional emblem
+window.wireEmblem?.draw(
+    ctx,
+    0,
+    canvas.width,
+    250 + (window.wireStamp?.getLayoutOffset() || 0)
+);
+        // Transmission body
+        ctx.textAlign = "left";
+        ctx.fillStyle = appearance.ink;
+        window.wireAppearance.applyBodyTypography(ctx, 38);
+
+        lines.forEach((line, index) => {
+            ctx.fillText(
+                line,
+                margin,
+                startY + index * lineHeight
+            );
+        });
+
+        window.wireAppearance.resetCharacterSpacing(ctx);
+
+        // Footer divider
+        ctx.beginPath();
+        ctx.moveTo(margin, dividerY);
+        ctx.lineTo(canvas.width - margin, dividerY);
+        ctx.stroke();
+
+        // Roleplay disclaimer
+        ctx.textAlign = "center";
+        ctx.fillStyle = appearance.ink;
+        ctx.font = "22px Courier New, monospace";
+
+        ctx.fillText(
+            disclaimer,
+            canvas.width / 2,
+            footerY
+        );
+
+        // Generate downloadable PNG.
+        canvas.toBlob(blob => {
+            if (!blob) {
+                alert("Unable to generate PNG.");
+                return;
+            }
+
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+
+            link.href = url;
+            link.download = "imperia-wire-transmission.png";
+
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+
+            setTimeout(
+                () => URL.revokeObjectURL(url),
+                1000
+            );
+        }, "image/png");
+    }
+
+// IW-006A: Custom News Agency Creator
+
+function updateCustomAgency() {
+    const isCustom = getValue("agency") === "custom";
+
+    document.getElementById(
+        "custom-agency-container"
+    ).hidden = !isCustom;
+}
+
+document.getElementById("agency")
+    .addEventListener("change", () => {
+        updateCustomAgency();
+        updatePreview();
+    });
+
+document.getElementById("custom-agency")
+    .addEventListener("input", updatePreview);
+
+updateCustomAgency();
+
+
+    fields.forEach(id => {
+        document.getElementById(id)
+            .addEventListener("input", updatePreview);
+    });
+
+    document.getElementById("transmit")
+        .addEventListener("click", transmit);
+
+    document.getElementById("download")
+        .addEventListener("click", downloadTransmission);
+
+    document.getElementById("download-png")
+        .addEventListener("click", downloadPng);
+
+    updatePreview();
+</script>
+
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-006B: Saved Custom Agencies
+// IW-013: Operation Anti-Tome Character Counter
+// IW-014: Estimated Transmission Duration
+
+(() => {
+    "use strict";
+
+    const STORAGE_KEY = "imperia-wire-agencies-v1";
+    const MAX_AGENCIES = 30;
+
+    const customInput =
+        document.getElementById("custom-agency");
+
+    const customContainer =
+        document.getElementById("custom-agency-container");
+
+    const message =
+        document.getElementById("message");
+
+    const speed =
+        document.getElementById("print-speed");
+
+    // ==========================================
+    // IW-006B: SAVED CUSTOM NEWS AGENCIES
+    // ==========================================
+
+    customContainer.insertAdjacentHTML("beforeend", `
+        <button id="save-agency" type="button">
+            SAVE CUSTOM AGENCY
+        </button>
+
+        <label for="saved-agencies">
+            SAVED NEWS AGENCIES
+        </label>
+
+        <select id="saved-agencies">
+            <option value="">
+                SELECT SAVED AGENCY
+            </option>
+        </select>
+
+        <button id="remove-agency" type="button"
+                style="color:#df8680;">
+            REMOVE SAVED AGENCY
+        </button>
+
+        <p id="agency-status"
+           role="status"
+           style="font-size:11px;color:#91c79a;">
+        </p>
+    `);
+
+    const savedSelect =
+        document.getElementById("saved-agencies");
+
+    const agencyStatus =
+        document.getElementById("agency-status");
+
+    let savedAgencies = [];
+
+    // Load previously saved agencies.
+    try {
+        const stored = JSON.parse(
+            localStorage.getItem(STORAGE_KEY) || "[]"
+        );
+
+        if (Array.isArray(stored)) {
+            savedAgencies = [...new Set(
+                stored
+                    .filter(name => typeof name === "string")
+                    .map(name =>
+                        name.trim().toUpperCase().slice(0, 80)
+                    )
+                    .filter(Boolean)
+            )].slice(0, MAX_AGENCIES);
+        }
+    } catch (error) {
+        agencyStatus.textContent =
+            "SAVED AGENCIES UNAVAILABLE";
+    }
+
+    function persistAgencies(nextAgencies) {
+        try {
+            localStorage.setItem(
+                STORAGE_KEY,
+                JSON.stringify(nextAgencies)
+            );
+
+            savedAgencies = nextAgencies;
+            return true;
+
+        } catch (error) {
+            agencyStatus.textContent =
+                "BROWSER STORAGE UNAVAILABLE";
+
+            return false;
+        }
+    }
+
+    function renderSavedAgencies(selected = "") {
+        savedSelect.replaceChildren();
+
+        const placeholder =
+            document.createElement("option");
+
+        placeholder.value = "";
+        placeholder.textContent = "SELECT SAVED AGENCY";
+
+        savedSelect.appendChild(placeholder);
+
+        savedAgencies.forEach(name => {
+            const option =
+                document.createElement("option");
+
+            option.value = name;
+            option.textContent = name;
+
+            savedSelect.appendChild(option);
+        });
+
+        savedSelect.value = selected;
+    }
+
+    document.getElementById("save-agency")
+        .addEventListener("click", () => {
+
+            const name = customInput.value
+                .trim()
+                .toUpperCase()
+                .slice(0, 80);
+
+            if (!name) {
+                agencyStatus.textContent =
+                    "ENTER AN AGENCY NAME FIRST";
+                return;
+            }
+
+            if (savedAgencies.includes(name)) {
+                savedSelect.value = name;
+
+                agencyStatus.textContent =
+                    "AGENCY ALREADY SAVED";
+                return;
+            }
+
+            if (savedAgencies.length >= MAX_AGENCIES) {
+                agencyStatus.textContent =
+                    "MAXIMUM 30 SAVED AGENCIES";
+                return;
+            }
+
+            if (persistAgencies([...savedAgencies, name])) {
+                renderSavedAgencies(name);
+
+                agencyStatus.textContent =
+                    "AGENCY SAVED SUCCESSFULLY";
+            }
+        });
+
+    savedSelect.addEventListener("change", () => {
+        if (!savedSelect.value) return;
+
+        customInput.value = savedSelect.value;
+
+        updatePreview();
+        updateTransmissionStats();
+
+        agencyStatus.textContent =
+            "SAVED AGENCY LOADED";
+    });
+
+    document.getElementById("remove-agency")
+        .addEventListener("click", () => {
+
+            const selected = savedSelect.value;
+
+            if (!selected) {
+                agencyStatus.textContent =
+                    "SELECT AN AGENCY TO REMOVE";
+                return;
+            }
+
+            const nextAgencies =
+                savedAgencies.filter(
+                    name => name !== selected
+                );
+
+            if (persistAgencies(nextAgencies)) {
+                renderSavedAgencies();
+
+                agencyStatus.textContent =
+                    "SAVED AGENCY REMOVED";
+            }
+        });
+
+    renderSavedAgencies();
+
+    // ==========================================
+    // IW-013: OPERATION ANTI-TOME
+    // ==========================================
+
+    message.insertAdjacentHTML("afterend", `
+        <div style="margin-top:8px;font-size:11px;">
+
+            <div style="display:flex;
+                        justify-content:space-between;
+                        gap:10px;">
+
+                <span id="characters-remaining"></span>
+
+                <span id="character-count"></span>
+
+            </div>
+
+            <div style="height:6px;
+                        background:#26382a;
+                        margin-top:8px;
+                        overflow:hidden;">
+
+                <div id="character-progress"
+                     style="height:100%;
+                            width:0%;
+                            background:#74d68c;">
+                </div>
+
+            </div>
+
+            <p id="capacity-status"
+               style="font-size:11px;">
+            </p>
+
+        </div>
+    `);
+
+    // ==========================================
+    // IW-014: TRANSMISSION TIME ESTIMATOR
+    // ==========================================
+
+    speed.insertAdjacentHTML("afterend", `
+        <div style="border:1px solid #35513b;
+                    padding:12px;
+                    margin-top:12px;">
+
+            <span style="font-size:11px;">
+                ESTIMATED TRANSMISSION TIME
+            </span>
+
+            <p id="estimated-time"
+               style="font-size:20px;
+                      margin:8px 0 0;
+                      color:#91c79a;">
+                CALCULATING...
+            </p>
+
+        </div>
+    `);
+
+    function updateTransmissionStats() {
+
+        const limit = message.maxLength > 0
+            ? message.maxLength
+            : 2000;
+
+        const length = message.value.length;
+        const remaining = Math.max(0, limit - length);
+
+        const percentage = Math.min(
+            100,
+            length / limit * 100
+        );
+
+        document.getElementById(
+            "character-count"
+        ).textContent = length + " / " + limit;
+
+        document.getElementById(
+            "characters-remaining"
+        ).textContent =
+            remaining + " CHARACTERS REMAINING";
+
+        const progress =
+            document.getElementById("character-progress");
+
+        progress.style.width = percentage + "%";
+
+        const capacity =
+            document.getElementById("capacity-status");
+
+        if (percentage >= 100) {
+            progress.style.background = "#df8680";
+            capacity.style.color = "#df8680";
+
+            capacity.textContent =
+                "TRANSMISSION CAPACITY REACHED";
+
+        } else if (percentage >= 90) {
+            progress.style.background = "#d3a04b";
+            capacity.style.color = "#d3a04b";
+
+            capacity.textContent =
+                "WARNING: APPROACHING TRANSMISSION LIMIT";
+
+        } else {
+            progress.style.background = "#74d68c";
+            capacity.style.color = "#74d68c";
+
+            capacity.textContent =
+                "TRANSMISSION WITHIN PARAMETERS";
+        }
+
+        // Include the complete formatted transmission.
+        const characters =
+            Array.from(createTransmission()).length;
+
+        const delay = Number(speed.value);
+
+        const estimatedTime =
+            document.getElementById("estimated-time");
+
+        if (
+            delay === 0 ||
+            window.matchMedia(
+                "(prefers-reduced-motion: reduce)"
+            ).matches
+        ) {
+            estimatedTime.textContent = "INSTANT";
+            return;
+        }
+
+        let seconds = characters * delay / 1000;
+
+        // Account for the priority transmission bell.
+        const priority = getValue("priority");
+
+if (
+    audioEnabled() &&
+    (priority === "FLASH" ||
+     priority === "URGENT" ||
+     priority === "PRIORITY")
+) {
+    seconds += 0.7;
+}
+
+        const totalSeconds = Math.ceil(seconds);
+
+        const minutes = Math.floor(totalSeconds / 60);
+        const remainder = totalSeconds % 60;
+
+        estimatedTime.textContent =
+            String(minutes).padStart(2, "0") +
+            ":" +
+            String(remainder).padStart(2, "0");
+    }
+
+    // Refresh statistics when controls change.
+    document.querySelector("main")
+        .addEventListener(
+            "input",
+            updateTransmissionStats
+        );
+
+    document.querySelector("main")
+        .addEventListener(
+            "change",
+            updateTransmissionStats
+        );
+
+    updateTransmissionStats();
+
+    console.log(
+        "IMPERIA WIRE: Usability systems operational."
+    );
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-007: Expanded Communications System
+
+(() => {
+    "use strict";
+
+    // Preserve the original newswire formatter.
+    const originalTransmission = createTransmission;
+
+    const agencyLabel = document.querySelector(
+        'label[for="agency"]'
+    );
+
+    // ==========================================
+    // TRANSMISSION FORMAT CONTROLS
+    // ==========================================
+
+    agencyLabel.insertAdjacentHTML("beforebegin", `
+        <label for="transmission-format">
+            TRANSMISSION FORMAT
+        </label>
+
+        <select id="transmission-format">
+            <option value="news">
+                INTERNATIONAL NEWSWIRE
+            </option>
+
+            <option value="diplomatic">
+                DIPLOMATIC CABLE
+            </option>
+
+            <option value="classified">
+                CLASSIFIED TRANSMISSION
+            </option>
+
+            <option value="military">
+                MILITARY COMMUNIQUE
+            </option>
+
+            <option value="emergency">
+                EMERGENCY BULLETIN
+            </option>
+        </select>
+
+        <div id="template-fields" hidden>
+
+            <div id="security-fields">
+
+                <label for="classification">
+                    SECURITY CLASSIFICATION
+                </label>
+
+                <select id="classification">
+                    <option>UNCLASSIFIED</option>
+                    <option>RESTRICTED</option>
+                    <option selected>CONFIDENTIAL</option>
+                    <option>SECRET</option>
+                    <option>TOP SECRET</option>
+                </select>
+
+                <label for="transmission-sender">
+                    SENDER
+                </label>
+
+                <input type="text"
+                       id="transmission-sender"
+                       maxlength="100"
+                       placeholder="ORIGINATING AUTHORITY">
+
+                <label for="transmission-recipient">
+                    RECIPIENT
+                </label>
+
+                <input type="text"
+                       id="transmission-recipient"
+                       maxlength="100"
+                       placeholder="RECEIVING AUTHORITY">
+
+            </div>
+
+            <label for="transmission-reference">
+                TRANSMISSION REFERENCE
+            </label>
+
+            <input type="text"
+                   id="transmission-reference"
+                   maxlength="40"
+                   placeholder="EXAMPLE: NSC-002">
+
+        </div>
+    `);
+
+    const format = document.getElementById(
+        "transmission-format"
+    );
+
+    const templateFields = document.getElementById(
+        "template-fields"
+    );
+
+    const securityFields = document.getElementById(
+        "security-fields"
+    );
+
+    const templateNames = {
+        diplomatic: "DIPLOMATIC CABLE",
+        classified: "CLASSIFIED TRANSMISSION",
+        military: "MILITARY COMMUNIQUE",
+        emergency: "EMERGENCY BULLETIN"
+    };
+
+    // ==========================================
+    // CONDITIONAL TEMPLATE FIELDS
+    // ==========================================
+
+    function updateTemplateFields() {
+        const selected = format.value;
+
+        templateFields.hidden = selected === "news";
+
+        securityFields.hidden =
+            selected === "news" ||
+            selected === "emergency";
+
+        const agencyTitle =
+            selected === "news"
+                ? "NEWS AGENCY"
+                : "ISSUING AUTHORITY";
+
+        agencyLabel.textContent = agencyTitle;
+    }
+
+    // ==========================================
+    // SHARED TRANSMISSION FORMATTER
+    // ==========================================
+
+    createTransmission = function () {
+
+        const selected = format.value;
+
+        // Preserve the original newswire format.
+        if (
+            selected === "news" ||
+            !templateNames[selected]
+        ) {
+            return originalTransmission();
+        }
+
+        const agency =
+            getValue("agency") === "custom"
+                ? getValue("custom-agency")
+                    .slice(0, 80)
+                    || "CUSTOM ISSUING AUTHORITY"
+                : getValue("agency");
+
+        const date =
+            getValue("date") || "UNDATED";
+
+        const origin =
+            getValue("origin");
+
+        const priority =
+            getValue("priority");
+
+        const headline =
+            getValue("headline");
+
+        const message =
+            getValue("message");
+
+        const classification =
+            getValue("classification");
+
+        const sender =
+            getValue("transmission-sender");
+
+        const recipient =
+            getValue("transmission-recipient");
+
+        const reference =
+            getValue("transmission-reference");
+
+        const hasSecurity =
+            selected !== "emergency";
+
+        const lines = [];
+
+        // Transmission heading.
+        lines.push(templateNames[selected]);
+
+        if (hasSecurity) {
+            lines.push(classification);
+        }
+
+        lines.push("");
+        lines.push(agency);
+        lines.push("");
+
+        // Transmission metadata.
+        lines.push("DATE: " + date);
+        lines.push("PRIORITY: " + priority);
+
+        if (origin) {
+            lines.push("ORIGIN: " + origin);
+        }
+
+        if (reference) {
+            lines.push("REF: " + reference);
+        }
+
+        if (hasSecurity) {
+            if (sender) {
+                lines.push("FROM: " + sender);
+            }
+
+            if (recipient) {
+                lines.push("TO: " + recipient);
+            }
+        }
+
+        lines.push("");
+
+        // Main transmission content.
+        if (headline) {
+            lines.push("SUBJECT: " + headline);
+            lines.push("");
+        }
+
+        lines.push(message);
+
+        lines.push("");
+        lines.push("END OF TRANSMISSION");
+        lines.push("");
+        lines.push("NNNN");
+
+        // Repeat classification at the end.
+        if (hasSecurity) {
+            lines.push("");
+            lines.push(classification);
+        }
+
+        return lines.join("\n").toUpperCase();
+    };
+
+    // ==========================================
+    // LIVE PREVIEW INTEGRATION
+    // ==========================================
+
+    format.addEventListener("change", () => {
+        updateTemplateFields();
+        updatePreview();
+    });
+
+    document.getElementById("classification")
+        .addEventListener("change", updatePreview);
+
+    [
+        "transmission-sender",
+        "transmission-recipient",
+        "transmission-reference"
+    ].forEach(id => {
+
+        document.getElementById(id)
+            .addEventListener("input", updatePreview);
+
+    });
+
+    updateTemplateFields();
+    updatePreview();
+
+    // Refresh the existing time estimator.
+    format.dispatchEvent(
+        new Event("change", { bubbles: true })
+    );
+
+    console.log(
+        "IMPERIA WIRE: IW-007 Communications System operational."
+    );
+
+})();
+</script>
+
+<style>
+    /* IW-005A: Historical perforated paper */
+
+    .paper.wire-perforated {
+        position: relative;
+        padding-left: 32px;
+        padding-right: 32px;
+    }
+
+    .paper.wire-perforated::before,
+    .paper.wire-perforated::after {
+        content: "";
+        position: absolute;
+        top: 8px;
+        bottom: 8px;
+        width: 14px;
+        pointer-events: none;
+
+        background-image: radial-gradient(
+            circle at center,
+            #0b100d 0,
+            #0b100d 3px,
+            transparent 3.8px
+        );
+
+        background-size: 14px 24px;
+        background-repeat: repeat-y;
+    }
+
+    .paper.wire-perforated::before {
+        left: 4px;
+        border-right: 1px dashed #9a907a;
+    }
+
+    .paper.wire-perforated::after {
+        right: 4px;
+        border-left: 1px dashed #9a907a;
+    }
+</style>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-005A: Perforated Paper
+// IW-015: Shared Appearance System
+
+(() => {
+    "use strict";
+
+    const papers = {
+        cream: "#e4d9bb",
+        white: "#f4f2eb",
+        yellow: "#dfc88d",
+        grey: "#c8ccc3"
+    };
+
+    const inks = {
+        black: "#302c22",
+        blue: "#304d79",
+        faded: "#665e50"
+    };
+
+    const transmitButton =
+        document.getElementById("transmit");
+
+    transmitButton.insertAdjacentHTML("beforebegin", `
+        <div style="border:1px solid #35513b;
+                    padding:15px;
+                    margin-top:18px;">
+
+            <p style="font-size:13px;
+                      font-weight:bold;
+                      margin-top:0;">
+                TELEPRINTER APPEARANCE
+            </p>
+
+
+            <p style="font-weight:bold;font-size:13px;">
+                INSTITUTIONAL LETTERHEAD
+            </p>
+
+            <label for="letterhead-preset">
+                LETTERHEAD PRESET
+            </label>
+
+            <select id="letterhead-preset">
+                <option value="default">
+                    INTERNATIONAL WIRE SERVICE
+                </option>
+                <option value="whitehouse">
+                    THE WHITE HOUSE
+                </option>
+                <option value="nsc">
+                    NATIONAL SECURITY COUNCIL
+                </option>
+                <option value="pentagon">
+                    DEPARTMENT OF DEFENSE
+                </option>
+                <option value="state">
+                    DEPARTMENT OF STATE
+                </option>
+                <option value="cia">
+                    CENTRAL INTELLIGENCE AGENCY
+                </option>
+                <option value="kremlin">
+                    THE KREMLIN
+                </option>
+                <option value="foreignoffice">
+                    BRITISH FOREIGN OFFICE
+                </option>
+                <option value="un">
+                    UNITED NATIONS
+                </option>
+                <option value="custom">
+                    CUSTOM INSTITUTION
+                </option>
+            </select>
+
+            <label for="letterhead-title">
+                INSTITUTIONAL TITLE
+            </label>
+
+            <input type="text"
+                   id="letterhead-title"
+                   maxlength="80"
+                   value="INTERNATIONAL WIRE SERVICE">
+
+            <label for="letterhead-subtitle">
+                INSTITUTIONAL SUBTITLE (OPTIONAL)
+            </label>
+
+            <input type="text"
+                   id="letterhead-subtitle"
+                   maxlength="100"
+                   placeholder="DEPARTMENT OR OFFICE">
+
+            <p style="font-size:11px;color:#668b6c;">
+                CUSTOM LETTERHEADS APPLY TO PREVIEW,
+                IMAGE AND VIDEO EXPORTS.
+            </p>
+
+            <hr style="border:0;
+                       border-top:1px solid #35513b;
+                       margin:18px 0;">
+
+
+            <p style="font-weight:bold;font-size:13px;">
+                HISTORICAL TYPOGRAPHY
+            </p>
+
+            <label for="wire-font-family">
+                DOCUMENT FONT
+            </label>
+
+            <select id="wire-font-family">
+
+                <option value="classic">
+                    CLASSIC TELEPRINTER
+                </option>
+
+                <option value="military">
+                    MILITARY TERMINAL
+                </option>
+
+                <option value="electronic">
+                    ELECTRONIC TELETYPE
+                </option>
+
+                <option value="formal">
+                    FORMAL CORRESPONDENCE
+                </option>
+
+            </select>
+
+            <label for="wire-font-size">
+                DOCUMENT TEXT SIZE
+            </label>
+
+            <select id="wire-font-size">
+                <option value="85">SMALL - 85%</option>
+                <option value="100" selected>
+                    STANDARD - 100%
+                </option>
+                <option value="115">LARGE - 115%</option>
+                <option value="130">
+                    EXTRA LARGE - 130%
+                </option>
+            </select>
+
+            <label for="wire-character-spacing">
+                CHARACTER SPACING
+            </label>
+
+            <select id="wire-character-spacing">
+                <option value="0">STANDARD</option>
+                <option value="0.025">RELAXED</option>
+                <option value="0.05">WIDE</option>
+            </select>
+
+            <label for="wire-line-spacing">
+                LINE SPACING
+            </label>
+
+            <select id="wire-line-spacing">
+                <option value="85">COMPACT</option>
+                <option value="100" selected>
+                    STANDARD
+                </option>
+                <option value="125">SPACIOUS</option>
+            </select>
+
+            <label for="wire-font-bold">
+
+                <input type="checkbox"
+                       id="wire-font-bold"
+                       style="width:auto;">
+
+                ENABLE BOLD LETTERING
+
+            </label>
+
+            <p style="font-size:11px;color:#668b6c;">
+                TYPOGRAPHY APPLIES TO PREVIEW,
+                IMAGE AND VIDEO EXPORTS.
+            </p>
+
+            <hr style="border:0;
+                       border-top:1px solid #35513b;
+                       margin:18px 0;">
+
+
+            <p style="font-weight:bold;font-size:13px;">
+                ADVANCED DOCUMENT LAYOUT
+            </p>
+
+            <label for="wire-paper-margin">
+                HORIZONTAL PAPER MARGINS
+            </label>
+
+            <select id="wire-paper-margin">
+
+                <option value="compact">
+                    COMPACT MARGINS
+                </option>
+
+                <option value="standard" selected>
+                    STANDARD MARGINS
+                </option>
+
+                <option value="wide">
+                    WIDE MARGINS
+                </option>
+
+                <option value="extra">
+                    EXTRA WIDE MARGINS
+                </option>
+
+            </select>
+
+            <label for="wire-document-spacing">
+                VERTICAL DOCUMENT SPACING
+            </label>
+
+            <select id="wire-document-spacing">
+
+                <option value="compact">
+                    COMPACT DOCUMENT
+                </option>
+
+                <option value="standard" selected>
+                    STANDARD DOCUMENT
+                </option>
+
+                <option value="spacious">
+                    SPACIOUS DOCUMENT
+                </option>
+
+            </select>
+
+            <p style="font-size:11px;color:#668b6c;">
+                MARGINS APPLY TO PREVIEW,
+                IMAGE AND VIDEO EXPORTS.
+            </p>
+
+            <hr style="border:0;
+                       border-top:1px solid #35513b;
+                       margin:18px 0;">
+
+            <label for="paper-style">
+                PAPER STYLE
+            </label>
+
+            <select id="paper-style">
+                <option value="cream">
+                    HISTORICAL CREAM
+                </option>
+                <option value="white">
+                    CLEAN WHITE
+                </option>
+                <option value="yellow">
+                    ARCHIVAL YELLOW
+                </option>
+                <option value="grey">
+                    MILITARY GREY
+                </option>
+            </select>
+
+
+            <label for="paper-aging">
+                HISTORICAL PAPER AGING
+            </label>
+
+            <select id="paper-aging">
+                <option value="none">
+                    PRISTINE - NO AGING
+                </option>
+                <option value="light">
+                    LIGHTLY AGED
+                </option>
+                <option value="archival">
+                    ARCHIVAL DOCUMENT
+                </option>
+                <option value="weathered">
+                    HEAVILY WEATHERED
+                </option>
+            </select>
+
+            <label for="ink-style">
+                INK COLOR
+            </label>
+
+            <select id="ink-style">
+                <option value="black">
+                    STANDARD BLACK
+                </option>
+                <option value="blue">
+                    TELEPRINTER BLUE
+                </option>
+                <option value="faded">
+                    FADED ARCHIVAL INK
+                </option>
+            </select>
+
+            <label for="paper-perforated">
+                <input type="checkbox"
+                       id="paper-perforated"
+                       style="width:auto;"
+                       checked>
+
+                ENABLE PERFORATED PAPER EDGES
+            </label>
+
+        </div>
+    `);
+
+
+    // IW-023: Institutional Letterheads
+
+    const letterheadPresets = {
+
+        default: [
+            "INTERNATIONAL WIRE SERVICE", ""
+        ],
+
+        whitehouse: [
+            "THE WHITE HOUSE",
+            "WASHINGTON, D.C."
+        ],
+
+        nsc: [
+            "THE WHITE HOUSE",
+            "NATIONAL SECURITY COUNCIL"
+        ],
+
+        pentagon: [
+            "DEPARTMENT OF DEFENSE",
+            "WASHINGTON, D.C."
+        ],
+
+        state: [
+            "DEPARTMENT OF STATE",
+            "DIPLOMATIC COMMUNICATIONS"
+        ],
+
+        cia: [
+            "CENTRAL INTELLIGENCE AGENCY",
+            "DIRECTORATE OF INTELLIGENCE"
+        ],
+
+        kremlin: [
+            "THE KREMLIN",
+            "COUNCIL OF MINISTERS"
+        ],
+
+        foreignoffice: [
+            "FOREIGN OFFICE",
+            "UNITED KINGDOM"
+        ],
+
+        un: [
+            "UNITED NATIONS",
+            "SECRETARIAT"
+        ]
+    };
+
+    const titleInput =
+        document.getElementById("letterhead-title");
+
+    const subtitleInput =
+        document.getElementById("letterhead-subtitle");
+
+    const presetInput =
+        document.getElementById("letterhead-preset");
+
+    function getLetterhead() {
+
+        return {
+
+            title:
+                titleInput.value.trim()
+                    .toUpperCase()
+                    .slice(0, 80)
+                || "INTERNATIONAL WIRE SERVICE",
+
+            subtitle:
+                subtitleInput.value.trim()
+                    .toUpperCase()
+                    .slice(0, 100)
+        };
+    }
+
+    function updateLetterhead() {
+
+        const header =
+            document.querySelector(".paper-header");
+
+        const letterhead = getLetterhead();
+
+        const title =
+            document.createElement("div");
+
+        title.textContent = letterhead.title;
+
+        title.style.overflowWrap = "anywhere";
+
+        title.style.fontWeight =
+            letterhead.subtitle
+                ? "bold"
+                : "normal";
+
+        header.replaceChildren(title);
+
+        if (letterhead.subtitle) {
+
+            const subtitle =
+                document.createElement("div");
+
+            subtitle.textContent =
+                letterhead.subtitle;
+
+            subtitle.style.cssText =
+                "font-size:10px;" +
+                "margin-top:7px;" +
+                "letter-spacing:1px;" +
+                "overflow-wrap:anywhere;";
+
+            header.appendChild(subtitle);
+        }
+
+        const matchingPreset =
+            Object.entries(letterheadPresets)
+                .find(([key, values]) =>
+                    values[0] === letterhead.title &&
+                    values[1] === letterhead.subtitle
+                );
+
+        presetInput.value =
+            matchingPreset
+                ? matchingPreset[0]
+                : "custom";
+    }
+
+    presetInput.addEventListener("change", () => {
+
+        const preset =
+            letterheadPresets[presetInput.value];
+
+        if (!preset) {
+
+            titleInput.focus();
+            return;
+        }
+
+        titleInput.value = preset[0];
+        subtitleInput.value = preset[1];
+
+        updateLetterhead();
+    });
+
+    [titleInput, subtitleInput].forEach(input => {
+
+        input.addEventListener(
+            "input", updateLetterhead
+        );
+
+        input.addEventListener(
+            "change", updateLetterhead
+        );
+    });
+
+    // Shared PNG and video letterhead renderer.
+
+    function drawLetterhead(
+        ctx, centerX, baseline, maxWidth, ink
+    ) {
+
+        const letterhead = getLetterhead();
+
+        ctx.save();
+
+        ctx.fillStyle = ink;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+
+        const typography = getTypography();
+
+        resetCharacterSpacing(ctx);
+
+        ctx.font =
+            (letterhead.subtitle ? "bold " : "") +
+            "28px " + typography.family;
+
+        ctx.fillText(
+            letterhead.title,
+            centerX,
+            letterhead.subtitle
+                ? baseline - 10
+                : baseline,
+            maxWidth
+        );
+
+        if (letterhead.subtitle) {
+
+            ctx.font = "20px " + typography.family;
+
+            ctx.fillText(
+                letterhead.subtitle,
+                centerX,
+                baseline + 15,
+                maxWidth
+            );
+        }
+
+        ctx.restore();
+    }
+
+
+    // IW-024: Historical Typography
+
+    const typographyFamilies = {
+
+        classic:
+            '"Courier New", Courier, monospace',
+
+        military:
+            '"Lucida Console", monospace',
+
+        electronic:
+            'Consolas, monospace',
+
+        formal:
+            '"Times New Roman", Times, serif'
+    };
+
+    const typographyCanvas =
+        document.createElement("canvas");
+
+    const typographyContext =
+        typographyCanvas.getContext("2d");
+
+    const supportsTracking =
+        Boolean(
+            typographyContext &&
+            "letterSpacing" in typographyContext
+        );
+
+    if (!supportsTracking) {
+
+        const spacingControl =
+            document.getElementById(
+                "wire-character-spacing"
+            );
+
+        spacingControl.disabled = true;
+
+        spacingControl.title =
+            "Canvas character spacing is unsupported.";
+    }
+
+    function getTypography() {
+
+        const family =
+            document.getElementById(
+                "wire-font-family"
+            ).value;
+
+        const size = Number(
+            document.getElementById(
+                "wire-font-size"
+            ).value
+        );
+
+        const leading = Number(
+            document.getElementById(
+                "wire-line-spacing"
+            ).value
+        );
+
+        const tracking = Number(
+            document.getElementById(
+                "wire-character-spacing"
+            ).value
+        );
+
+        return {
+
+            family:
+                typographyFamilies[family] ||
+                typographyFamilies.classic,
+
+            scale:
+                [85, 100, 115, 130].includes(size)
+                    ? size / 100
+                    : 1,
+
+            leading:
+                [85, 100, 125].includes(leading)
+                    ? leading / 100
+                    : 1,
+
+            tracking:
+                supportsTracking &&
+                [0, 0.025, 0.05].includes(tracking)
+                    ? tracking
+                    : 0,
+
+            bold:
+                document.getElementById(
+                    "wire-font-bold"
+                ).checked
+        };
+    }
+
+    function applyBodyTypography(ctx, baseSize) {
+
+        const typography = getTypography();
+
+        const size = Math.round(
+            baseSize * typography.scale
+        );
+
+        ctx.font =
+            (typography.bold ? "bold " : "") +
+            size + "px " +
+            typography.family;
+
+        if ("letterSpacing" in ctx) {
+
+            ctx.letterSpacing =
+                size * typography.tracking + "px";
+        }
+    }
+
+    function getBodyLineHeight(baseHeight) {
+
+        const typography = getTypography();
+
+        return Math.round(
+            baseHeight *
+            typography.scale *
+            typography.leading
+        );
+    }
+
+    function resetCharacterSpacing(ctx) {
+
+        if ("letterSpacing" in ctx) {
+
+            ctx.letterSpacing = "0px";
+        }
+    }
+
+    function updateTypography() {
+
+        const typography = getTypography();
+
+        const paper =
+            document.querySelector(".paper");
+
+        const output =
+            paper.querySelector("#output");
+
+        const header =
+            paper.querySelector(".paper-header");
+
+        output.style.fontFamily =
+            typography.family;
+
+        output.style.fontSize =
+            15 * typography.scale + "px";
+
+        output.style.fontWeight =
+            typography.bold ? "bold" : "normal";
+
+        output.style.letterSpacing =
+            typography.tracking + "em";
+
+        output.style.lineHeight =
+            String(1.7 * typography.leading);
+
+        header.style.fontFamily =
+            typography.family;
+    }
+
+
+    // IW-025: Advanced Paper Layout
+
+    const marginProfiles = {
+
+        compact: {
+            png: 80,
+            video: 76,
+            preview: "28px"
+        },
+
+        standard: {
+            png: 100,
+            video: 80,
+            preview: ""
+        },
+
+        wide: {
+            png: 160,
+            video: 168,
+            preview: "clamp(40px, 9%, 96px)"
+        },
+
+        extra: {
+            png: 224,
+            video: 235,
+            preview: "clamp(48px, 13%, 130px)"
+        }
+    };
+
+    const documentSpacingProfiles = {
+
+        compact: {
+            pngTop: -16,
+            pngBottom: -15,
+            videoTop: -12,
+            videoBottom: 0,
+            preview: "0.65em"
+        },
+
+        standard: {
+            pngTop: 0,
+            pngBottom: 0,
+            videoTop: 0,
+            videoBottom: 0,
+            preview: ""
+        },
+
+        spacious: {
+            pngTop: 40,
+            pngBottom: 40,
+            videoTop: 32,
+            videoBottom: 32,
+            preview: "2.5em"
+        }
+    };
+
+    function getPageLayout(target) {
+
+        const marginName =
+            document.getElementById(
+                "wire-paper-margin"
+            ).value;
+
+        const spacingName =
+            document.getElementById(
+                "wire-document-spacing"
+            ).value;
+
+        const margin =
+            marginProfiles[marginName] ||
+            marginProfiles.standard;
+
+        const spacing =
+            documentSpacingProfiles[spacingName] ||
+            documentSpacingProfiles.standard;
+
+        if (target === "video") {
+
+            return {
+
+                left: 120 + margin.video,
+
+                right: 1800 - margin.video,
+
+                width: 1680 - margin.video * 2,
+
+                topOffset: spacing.videoTop,
+
+                bottomOffset: spacing.videoBottom
+            };
+        }
+
+        return {
+
+            margin: margin.png,
+
+            width: 1600 - margin.png * 2,
+
+            topOffset: spacing.pngTop,
+
+            bottomOffset: spacing.pngBottom
+        };
+    }
+
+    function updateDocumentLayout() {
+
+        const marginName =
+            document.getElementById(
+                "wire-paper-margin"
+            ).value;
+
+        const spacingName =
+            document.getElementById(
+                "wire-document-spacing"
+            ).value;
+
+        const margin =
+            marginProfiles[marginName] ||
+            marginProfiles.standard;
+
+        const spacing =
+            documentSpacingProfiles[spacingName] ||
+            documentSpacingProfiles.standard;
+
+        const paper =
+            document.querySelector(".paper");
+
+        const output =
+            paper.querySelector("#output");
+
+        paper.style.paddingLeft =
+            margin.preview;
+
+        paper.style.paddingRight =
+            margin.preview;
+
+        output.style.marginBlockStart =
+            spacing.preview;
+
+        output.style.marginBlockEnd =
+            spacing.preview;
+    }
+
+    function getAppearance() {
+        return {
+            paper: papers[
+                document.getElementById("paper-style").value
+            ] || papers.cream,
+
+            aging:
+                document.getElementById(
+                    "paper-aging"
+                )?.value || "none",
+
+            ink: inks[
+                document.getElementById("ink-style").value
+            ] || inks.black,
+
+            perforated: document.getElementById(
+                "paper-perforated"
+            ).checked
+        };
+    }
+
+
+    // IW-005B: Historical Paper Aging
+
+    const agingProfiles = {
+        light: {
+            grain: 17,
+            mottling: 10,
+            edge: 0.10
+        },
+        archival: {
+            grain: 32,
+            mottling: 17,
+            edge: 0.20
+        },
+        weathered: {
+            grain: 55,
+            mottling: 24,
+            edge: 0.32
+        }
+    };
+
+    const paperTextureCache = new Map();
+
+    function getPaperTexture(aging) {
+
+        const profile = agingProfiles[aging];
+
+        if (!profile) return null;
+
+        if (paperTextureCache.has(aging)) {
+            return paperTextureCache.get(aging);
+        }
+
+        const tile = document.createElement("canvas");
+
+        tile.width = 256;
+        tile.height = 256;
+
+        const ctx = tile.getContext("2d");
+        const image = ctx.createImageData(256, 256);
+
+        let seed = 19700101;
+
+        function random() {
+
+            seed = (
+                Math.imul(seed, 1664525) +
+                1013904223
+            ) >>> 0;
+
+            return seed / 4294967296;
+        }
+
+        for (let y = 0; y < 256; y++) {
+
+            for (let x = 0; x < 256; x++) {
+
+                const index =
+                    (y * 256 + x) * 4;
+
+                const mottling = (
+                    Math.sin(x / 256 * Math.PI * 4) *
+                    Math.cos(y / 256 * Math.PI * 4)
+                );
+
+                const dark = random() > 0.35;
+
+                image.data[index] =
+                    dark ? 115 : 255;
+
+                image.data[index + 1] =
+                    dark ? 82 : 248;
+
+                image.data[index + 2] =
+                    dark ? 44 : 225;
+
+                image.data[index + 3] =
+                    Math.round(
+                        Math.max(
+                            0,
+                            random() * profile.grain +
+                            mottling * profile.mottling
+                        )
+                    );
+            }
+        }
+
+        ctx.putImageData(image, 0, 0);
+
+        const texture = {
+            canvas: tile,
+            url: tile.toDataURL("image/png"),
+            edge: profile.edge
+        };
+
+        paperTextureCache.set(aging, texture);
+
+        return texture;
+    }
+
+    // Live browser preview.
+
+    function updatePaperAging(paper, aging) {
+
+        const texture = getPaperTexture(aging);
+
+        if (!texture) {
+
+            paper.style.backgroundImage = "none";
+            paper.style.backgroundSize = "";
+
+            return;
+        }
+
+        const dark =
+            "rgba(105,70,34," + texture.edge + ")";
+
+        const clear = "rgba(105,70,34,0)";
+
+        const gradients = [
+            "to right",
+            "to left",
+            "to bottom",
+            "to top"
+        ].map(direction =>
+            "linear-gradient(" +
+            direction + "," +
+            dark + " 0%," +
+            clear + " 12%)"
+        );
+
+        paper.style.backgroundImage = [
+            'url("' + texture.url + '")',
+            ...gradients
+        ].join(", ");
+
+        paper.style.backgroundSize =
+            "112px 112px, " +
+            "100% 100%, 100% 100%, " +
+            "100% 100%, 100% 100%";
+    }
+
+    // Shared PNG and video aging renderer.
+
+    function drawPaperAging(
+        ctx, x, y, width, height, aging
+    ) {
+
+        const texture = getPaperTexture(aging);
+
+        if (!texture) return;
+
+        ctx.save();
+        ctx.translate(x, y);
+
+        const pattern = ctx.createPattern(
+            texture.canvas,
+            "repeat"
+        );
+
+        if (pattern) {
+
+            ctx.fillStyle = pattern;
+
+            ctx.fillRect(
+                0, 0, width, height
+            );
+        }
+
+        const dark =
+            "rgba(105,70,34," + texture.edge + ")";
+
+        const clear = "rgba(105,70,34,0)";
+
+        function shade(x1, y1, x2, y2) {
+
+            const gradient =
+                ctx.createLinearGradient(
+                    x1, y1, x2, y2
+                );
+
+            gradient.addColorStop(0, dark);
+            gradient.addColorStop(1, clear);
+
+            ctx.fillStyle = gradient;
+
+            ctx.fillRect(
+                0, 0, width, height
+            );
+        }
+
+        shade(
+            0, 0, width * 0.12, 0
+        );
+
+        shade(
+            width, 0, width * 0.88, 0
+        );
+
+        shade(
+            0, 0, 0, height * 0.12
+        );
+
+        shade(
+            0, height, 0, height * 0.88
+        );
+
+        ctx.restore();
+    }
+
+    // Apply appearance to the live preview.
+    function updateAppearance() {
+        const appearance = getAppearance();
+
+        const paper = document.querySelector(".paper");
+
+        paper.style.backgroundColor = appearance.paper;
+        paper.style.color = appearance.ink;
+
+        updateTypography();
+
+        updateDocumentLayout();
+
+        updateLetterhead();
+
+        updatePaperAging(
+            paper,
+            appearance.aging
+        );
+
+        paper.classList.toggle(
+            "wire-perforated",
+            appearance.perforated
+        );
+
+        const disclaimer =
+            paper.querySelector(".disclaimer");
+
+        if (disclaimer) {
+            disclaimer.style.color = appearance.ink;
+        }
+    }
+
+    // Shared canvas renderer for PNG and video.
+    function drawPaper(ctx, x, y, width, height) {
+        const appearance = getAppearance();
+
+        ctx.save();
+
+        ctx.fillStyle = appearance.paper;
+
+        ctx.fillRect(
+            x, y, width, height
+        );
+
+        drawPaperAging(
+            ctx, x, y, width, height,
+            appearance.aging
+        );
+
+        if (appearance.perforated) {
+
+            const inset = width * 0.025;
+            const radius = width * 0.006;
+            const spacing = width * 0.027;
+
+            ctx.fillStyle = "#0b100d";
+
+            for (
+                let offset = spacing / 2;
+                offset < height - radius;
+                offset += spacing
+            ) {
+                // Left sprocket hole.
+                ctx.beginPath();
+
+                ctx.arc(
+                    x + inset,
+                    y + offset,
+                    radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+
+                // Right sprocket hole.
+                ctx.beginPath();
+
+                ctx.arc(
+                    x + width - inset,
+                    y + offset,
+                    radius,
+                    0,
+                    Math.PI * 2
+                );
+
+                ctx.fill();
+            }
+
+            // Detachable paper margins.
+            ctx.strokeStyle = "#9a907a";
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([6, 6]);
+
+            ctx.beginPath();
+
+            ctx.moveTo(
+                x + inset * 1.65, y
+            );
+
+            ctx.lineTo(
+                x + inset * 1.65, y + height
+            );
+
+            ctx.moveTo(
+                x + width - inset * 1.65, y
+            );
+
+            ctx.lineTo(
+                x + width - inset * 1.65,
+                y + height
+            );
+
+            ctx.stroke();
+        }
+
+        ctx.restore();
+
+        return appearance;
+    }
+
+    // Make the shared renderer available to
+    // the PNG and video export engines.
+    window.wireAppearance = {
+        get: getAppearance,
+        drawPaper: drawPaper,
+        getLetterhead: getLetterhead,
+        drawLetterhead: drawLetterhead,
+        getTypography: getTypography,
+        applyBodyTypography: applyBodyTypography,
+        getBodyLineHeight: getBodyLineHeight,
+        resetCharacterSpacing: resetCharacterSpacing,
+        getPageLayout: getPageLayout
+    };
+
+    [
+        "paper-style",
+        "paper-aging",
+        "ink-style",
+        "paper-perforated",
+        "wire-font-family",
+        "wire-font-size",
+        "wire-character-spacing",
+        "wire-line-spacing",
+        "wire-font-bold",
+        "wire-paper-margin",
+        "wire-document-spacing"
+    ].forEach(id => {
+        document.getElementById(id)
+            .addEventListener(
+                "change",
+                updateAppearance
+            );
+    });
+
+    updateAppearance();
+
+    console.log(
+        "IMPERIA WIRE: Appearance system operational."
+    );
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-005C: Historical Classification Stamps
+
+(() => {
+    "use strict";
+
+    const STAMP_COLOR = "#a2352c";
+
+    const perforatedControl =
+        document.getElementById("paper-perforated");
+
+    // Add stamp toggle to appearance controls.
+    perforatedControl.closest("label")
+        .insertAdjacentHTML("afterend", `
+            <label for="stamp-enabled">
+                <input type="checkbox"
+                       id="stamp-enabled"
+                       style="width:auto;"
+                       checked>
+
+                ENABLE HISTORICAL RED STAMPS
+            </label>
+        `);
+
+    const stampToggle =
+        document.getElementById("stamp-enabled");
+
+    // Create live preview stamp.
+    const stampContainer =
+        document.createElement("div");
+
+    stampContainer.style.cssText = `
+        text-align:right;
+        padding:16px 5px;
+    `;
+
+    const stamp =
+        document.createElement("span");
+
+    stamp.style.cssText = `
+        display:inline-block;
+        color:${STAMP_COLOR};
+        border:3px solid ${STAMP_COLOR};
+        outline:1px solid ${STAMP_COLOR};
+        outline-offset:-7px;
+        padding:10px 15px;
+        font-family:Courier New,monospace;
+        font-size:clamp(15px,2vw,24px);
+        font-weight:bold;
+        letter-spacing:1px;
+        transform:rotate(-4deg);
+        max-width:100%;
+        overflow-wrap:anywhere;
+        box-sizing:border-box;
+    `;
+
+    stampContainer.appendChild(stamp);
+
+    document.querySelector(".paper-header")
+        .insertAdjacentElement(
+            "afterend",
+            stampContainer
+        );
+
+    // Determine the appropriate stamp.
+    function getStamp() {
+
+        if (!stampToggle.checked) {
+            return "";
+        }
+
+        const format = getValue(
+            "transmission-format"
+        );
+
+        const classification = getValue(
+            "classification"
+        );
+
+        const priority = getValue("priority");
+
+        const securityMarkings = [
+            "TOP SECRET",
+            "SECRET",
+            "CONFIDENTIAL",
+            "RESTRICTED"
+        ];
+
+        if (
+            format !== "news" &&
+            format !== "emergency" &&
+            securityMarkings.includes(classification)
+        ) {
+            return classification;
+        }
+
+ if (
+    priority === "FLASH" ||
+    priority === "URGENT" ||
+    priority === "PRIORITY"
+) {
+    return priority;
+}
+
+        return "";
+    }
+
+// IW-005C.1: Advanced Stamp Selection
+
+stampToggle.closest("label")
+    .insertAdjacentHTML("afterend", `
+        <label for="stamp-selection">
+            STAMP SELECTION
+        </label>
+
+        <select id="stamp-selection">
+            <option value="AUTOMATIC">AUTOMATIC</option>
+
+            <optgroup label="SECURITY CLASSIFICATION">
+                <option>TOP SECRET</option>
+                <option>SECRET</option>
+                <option>CONFIDENTIAL</option>
+                <option>RESTRICTED</option>
+                <option>UNCLASSIFIED</option>
+                <option>DECLASSIFIED</option>
+                <option>EYES ONLY</option>
+                <option>OFFICIAL USE ONLY</option>
+                <option>DO NOT DISTRIBUTE</option>
+            </optgroup>
+
+            <optgroup label="TRANSMISSION PRIORITY">
+                <option>FLASH</option>
+                <option>URGENT</option>
+                <option>IMMEDIATE</option>
+                <option>PRIORITY</option>
+                <option>ROUTINE</option>
+            </optgroup>
+
+            <optgroup label="PRESS AND NEWS">
+                <option>EXCLUSIVE</option>
+                <option>BREAKING NEWS</option>
+                <option>FOR IMMEDIATE RELEASE</option>
+                <option>SPECIAL BULLETIN</option>
+            </optgroup>
+
+            <option value="CUSTOM">CUSTOM STAMP</option>
+            <option value="NONE">NO STAMP</option>
+        </select>
+
+        <div id="custom-stamp-container" hidden>
+            <label for="custom-stamp">
+                CUSTOM STAMP TEXT
+            </label>
+
+            <input type="text"
+                   id="custom-stamp"
+                   maxlength="30"
+                   placeholder="ENTER CUSTOM STAMP">
+        </div>
+    `);
+
+const stampSelection =
+    document.getElementById("stamp-selection");
+
+const customStamp =
+    document.getElementById("custom-stamp");
+
+const customStampContainer =
+    document.getElementById("custom-stamp-container");
+
+// Preserve automatic stamp selection.
+const automaticStamp = getStamp;
+
+// Expand the existing stamp engine.
+getStamp = function () {
+
+    if (!stampToggle.checked) {
+        return "";
+    }
+
+    const selected = stampSelection.value;
+
+    if (selected === "NONE") {
+        return "";
+    }
+
+    if (selected === "AUTOMATIC") {
+        return automaticStamp();
+    }
+
+    if (selected === "CUSTOM") {
+        return customStamp.value
+            .trim()
+            .toUpperCase()
+            .slice(0, 30);
+    }
+
+    return selected;
+};
+
+stampSelection.addEventListener("change", () => {
+
+    customStampContainer.hidden =
+        stampSelection.value !== "CUSTOM";
+
+    updateStamp();
+});
+
+customStamp.addEventListener("input", updateStamp);
+
+
+    // IW-026: Multiple Classification Stamps
+
+    const extraStampPanel =
+        document.createElement("div");
+
+    extraStampPanel.style.cssText =
+        "border-top:1px solid #35513b;" +
+        "margin-top:18px;" +
+        "padding-top:10px;";
+
+    extraStampPanel.innerHTML = `
+        <p style="font-weight:bold;font-size:13px;">
+            ADDITIONAL DOCUMENT MARKINGS
+        </p>
+
+        <label for="secondary-stamp">
+            SECONDARY STAMP
+        </label>
+
+        <select id="secondary-stamp"></select>
+
+        <div id="secondary-stamp-container" hidden>
+
+            <label for="secondary-stamp-custom">
+                CUSTOM SECONDARY STAMP
+            </label>
+
+            <input type="text"
+                   id="secondary-stamp-custom"
+                   maxlength="30"
+                   placeholder="ENTER CUSTOM MARKING">
+
+        </div>
+
+        <label for="tertiary-stamp">
+            TERTIARY STAMP
+        </label>
+
+        <select id="tertiary-stamp"></select>
+
+        <div id="tertiary-stamp-container" hidden>
+
+            <label for="tertiary-stamp-custom">
+                CUSTOM TERTIARY STAMP
+            </label>
+
+            <input type="text"
+                   id="tertiary-stamp-custom"
+                   maxlength="30"
+                   placeholder="ENTER CUSTOM MARKING">
+
+        </div>
+
+        <p style="font-size:11px;color:#668b6c;">
+            UP TO THREE UNIQUE DOCUMENT MARKINGS.
+            DUPLICATE STAMPS ARE AUTOMATICALLY OMITTED.
+        </p>
+    `;
+
+    customStampContainer.after(extraStampPanel);
+
+    const extraStampSlots = [
+        "secondary-stamp",
+        "tertiary-stamp"
+    ];
+
+    extraStampSlots.forEach(id => {
+
+        const select =
+            document.getElementById(id);
+
+        const custom =
+            document.getElementById(id + "-custom");
+
+        select.add(
+            new Option("NO ADDITIONAL STAMP", "NONE")
+        );
+
+        Array.from(stampSelection.options)
+            .filter(option =>
+                option.value !== "AUTOMATIC" &&
+                option.value !== "NONE"
+            )
+            .forEach(option => {
+
+                select.add(
+                    new Option(
+                        option.textContent.trim(),
+                        option.value
+                    )
+                );
+            });
+
+        select.value = "NONE";
+
+        select.addEventListener(
+            "change", updateStamp
+        );
+
+        custom.addEventListener(
+            "input", updateStamp
+        );
+
+        custom.addEventListener(
+            "change", updateStamp
+        );
+    });
+
+    function getAllStamps() {
+
+        if (!stampToggle.checked) {
+            return [];
+        }
+
+        const markings = [getStamp()];
+
+        extraStampSlots.forEach(id => {
+
+            const selected =
+                document.getElementById(id).value;
+
+            if (selected === "NONE") return;
+
+            if (selected === "CUSTOM") {
+
+                markings.push(
+                    document.getElementById(
+                        id + "-custom"
+                    ).value.trim()
+                        .toUpperCase()
+                        .slice(0, 30)
+                );
+
+            } else {
+
+                markings.push(selected);
+            }
+        });
+
+        return Array.from(
+            new Set(markings.filter(Boolean))
+        ).slice(0, 3);
+    }
+
+    function getStampLayoutOffset() {
+
+        return getAllStamps().length > 1
+            ? 100
+            : 0;
+    }
+
+    function drawStampGroup(
+        ctx,
+        paperCenter,
+        singleX,
+        singleY,
+        groupY
+    ) {
+
+        const markings = getAllStamps();
+
+        if (!markings.length) return;
+
+        if (markings.length === 1) {
+
+            drawStamp(
+                ctx,
+                singleX,
+                singleY,
+                300,
+                markings[0]
+            );
+
+            return;
+        }
+
+        const gap = 340;
+
+        const firstX =
+            paperCenter -
+            (markings.length - 1) * gap / 2;
+
+        markings.forEach((marking, index) => {
+
+            drawStamp(
+                ctx,
+                firstX + index * gap,
+                groupY,
+                300,
+                marking
+            );
+        });
+    }
+
+
+
+
+    // Update live preview.
+    function updateStamp() {
+
+        extraStampSlots.forEach(id => {
+
+            const selected =
+                document.getElementById(id).value;
+
+            document.getElementById(
+                id + "-container"
+            ).hidden = selected !== "CUSTOM";
+        });
+
+        const markings = getAllStamps();
+
+        stampContainer.replaceChildren();
+
+        stampContainer.hidden =
+            markings.length === 0;
+
+        stampContainer.style.display =
+            markings.length ? "flex" : "none";
+
+        stampContainer.style.flexWrap = "wrap";
+        stampContainer.style.gap = "18px";
+
+        stampContainer.style.justifyContent =
+            markings.length === 1
+                ? "flex-end"
+                : "center";
+
+        markings.forEach((marking, index) => {
+
+            const element =
+                index === 0
+                    ? stamp
+                    : stamp.cloneNode(false);
+
+            element.textContent = marking;
+
+            element.style.fontSize =
+                markings.length > 1
+                    ? "clamp(12px,1.5vw,20px)"
+                    : "clamp(15px,2vw,24px)";
+
+            stampContainer.appendChild(element);
+        });
+    }
+
+    // Shared canvas stamp renderer.
+    function drawStamp(
+        ctx,
+        x,
+        y,
+        width = 300,
+        marking = getStamp()
+    ) {
+
+        if (!marking) return;
+
+        const height = 54;
+
+        ctx.save();
+
+        ctx.translate(x, y);
+        ctx.rotate(-4 * Math.PI / 180);
+
+        ctx.strokeStyle = STAMP_COLOR;
+        ctx.fillStyle = STAMP_COLOR;
+        ctx.lineWidth = 3;
+
+        // Outer rubber stamp border.
+        ctx.strokeRect(
+            -width / 2,
+            -height / 2,
+            width,
+            height
+        );
+
+        // Inner border.
+        ctx.lineWidth = 1;
+
+        ctx.strokeRect(
+            -width / 2 + 6,
+            -height / 2 + 6,
+            width - 12,
+            height - 12
+        );
+
+        // Stamp lettering.
+        ctx.font = "bold 28px Courier New, monospace";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.fillText(
+            marking,
+            0,
+            1,
+            width - 24
+        );
+
+        ctx.restore();
+    }
+
+    // Expose stamp system to export engines.
+    window.wireStamp = {
+        get: getStamp,
+        draw: drawStamp,
+        getAll: getAllStamps,
+        getLayoutOffset: getStampLayoutOffset,
+        drawGroup: drawStampGroup
+    };
+
+    [
+        "stamp-enabled",
+        "transmission-format",
+        "classification",
+        "priority"
+    ].forEach(id => {
+
+        document.getElementById(id)
+            .addEventListener(
+                "change",
+                updateStamp
+            );
+
+    });
+
+    updateStamp();
+
+    console.log(
+        "IMPERIA WIRE: Classification stamps operational."
+    );
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-020: Interface Organization and Modernization
+
+(() => {
+    "use strict";
+
+    const byId = id => document.getElementById(id);
+
+    const labelFor = id =>
+        document.querySelector(`label[for="${id}"]`);
+
+    // ==========================================
+    // IDENTIFY EXISTING CONTROLS
+    // ==========================================
+
+    const transmitButton = byId("transmit");
+
+    const panel = transmitButton?.closest(".panel");
+
+    const appearanceBox =
+        byId("paper-style")?.closest("div");
+
+    const customAgencyContainer =
+        byId("custom-agency-container");
+
+    const formatLabel =
+        labelFor("transmission-format");
+
+    const messageLabel =
+        labelFor("message");
+
+    const audioLabel =
+        labelFor("audio-enabled");
+
+    const stampLabel =
+        labelFor("stamp-enabled");
+
+    const saveAgencyButton =
+        byId("save-agency");
+
+    // Safety check before reorganizing the interface.
+    const required = [
+        panel,
+        transmitButton,
+        appearanceBox,
+        customAgencyContainer,
+        formatLabel,
+        messageLabel,
+        audioLabel,
+        stampLabel,
+        saveAgencyButton
+    ];
+
+    if (required.some(element => !element)) {
+        console.warn(
+            "IW-020: Required controls are missing. " +
+            "Original interface preserved."
+        );
+        return;
+    }
+
+    if (panel.querySelector(".wire-section")) {
+        return;
+    }
+
+    // Collect existing elements without recreating them.
+    function collectRange(first, end = null) {
+
+        if (
+            end &&
+            first.parentElement !== end.parentElement
+        ) {
+            throw new Error("Invalid control range.");
+        }
+
+        const nodes = [];
+
+        let current = first;
+
+        while (current && current !== end) {
+            nodes.push(current);
+            current = current.nextElementSibling;
+        }
+
+        if (end && current !== end) {
+            throw new Error("Control boundary not found.");
+        }
+
+        return nodes;
+    }
+
+    let settingsNodes;
+    let messageNodes;
+    let audioNodes;
+    let stampNodes;
+    let savedAgencyNodes;
+
+    try {
+
+        settingsNodes = collectRange(
+            formatLabel,
+            messageLabel
+        );
+
+        messageNodes = collectRange(
+            messageLabel,
+            audioLabel
+        );
+
+        audioNodes = collectRange(
+            audioLabel,
+            appearanceBox
+        );
+
+        stampNodes = collectRange(
+            stampLabel
+        );
+
+        savedAgencyNodes = collectRange(
+            saveAgencyButton
+        );
+
+        if (
+            appearanceBox.parentElement !== panel ||
+            stampLabel.parentElement !== appearanceBox ||
+            saveAgencyButton.parentElement !==
+                customAgencyContainer ||
+            transmitButton.parentElement !== panel
+        ) {
+            throw new Error(
+                "Unexpected control layout."
+            );
+        }
+
+    } catch (error) {
+        console.warn(
+            "IW-020: Original layout preserved.",
+            error
+        );
+        return;
+    }
+
+    // ==========================================
+    // COLLAPSIBLE SECTION STYLING
+    // ==========================================
+
+    const style = document.createElement("style");
+
+    style.textContent = `
+        .wire-section {
+            border: 1px solid #35513b;
+            margin: 12px 0;
+            border-radius: 3px;
+            background: #101913;
+            min-width: 0;
+        }
+
+        .wire-section > summary {
+            padding: 15px;
+            cursor: pointer;
+            color: #91c79a;
+            background: #17251b;
+            font-family: inherit;
+            font-size: 13px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            overflow-wrap: anywhere;
+            list-style: none;
+            user-select: none;
+        }
+
+        .wire-section > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .wire-section > summary::before {
+            content: "[+] ";
+            color: #74d68c;
+        }
+
+        .wire-section[open] > summary::before {
+            content: "[-] ";
+        }
+
+        .wire-section > summary:hover {
+            background: #213828;
+        }
+
+        .wire-section > summary:focus-visible {
+            outline: 2px solid #74d68c;
+            outline-offset: -2px;
+        }
+
+        .wire-section[open] > summary {
+            border-bottom: 1px solid #35513b;
+        }
+
+        .wire-section-content {
+            padding: 14px;
+            min-width: 0;
+        }
+
+        .wire-section-content > label:first-child {
+            margin-top: 0;
+        }
+
+        .wire-section-content input,
+        .wire-section-content select,
+        .wire-section-content textarea {
+            max-width: 100%;
+        }
+
+        .wire-section-content [hidden] {
+            display: none !important;
+        }
+
+        .wire-appearance-inner {
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+        }
+
+        .wire-appearance-inner > p:first-child {
+            display: none;
+        }
+
+        .wire-actions {
+            border-top: 1px solid #35513b;
+            margin-top: 22px;
+            padding-top: 12px;
+        }
+
+        .wire-actions button {
+            min-height: 44px;
+        }
+
+        .wire-actions button:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+
+        .wire-actions-title {
+            font-size: 12px;
+            letter-spacing: 2px;
+            color: #91c79a;
+        }
+
+        #download-png {
+            background: #243c2a;
+            border-color: #74a67c;
+        }
+
+        #download-png:hover:not(:disabled) {
+            background: #315439;
+        }
+
+        @media (max-width: 600px) {
+
+            .wire-section > summary {
+                padding: 14px 10px;
+                font-size: 12px;
+                letter-spacing: 0.5px;
+            }
+
+            .wire-section-content {
+                padding: 10px;
+            }
+
+            .wire-section-content input,
+            .wire-section-content select,
+            .wire-section-content textarea {
+                font-size: 16px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wire-section {
+                scroll-behavior: auto;
+            }
+        }
+    `;
+
+    document.head.appendChild(style);
+
+    // ==========================================
+    // CREATE COLLAPSIBLE SECTIONS
+    // ==========================================
+
+    function createSection(
+        parent,
+        before,
+        title,
+        nodes,
+        open = false
+    ) {
+
+        const details =
+            document.createElement("details");
+
+        details.className = "wire-section";
+        details.open = open;
+
+        const summary =
+            document.createElement("summary");
+
+        summary.textContent = title;
+
+        const content =
+            document.createElement("div");
+
+        content.className =
+            "wire-section-content";
+
+        details.append(summary, content);
+
+        parent.insertBefore(details, before);
+
+        // Move actual controls to preserve events,
+        // values, IDs and existing functionality.
+        nodes.forEach(node => {
+            content.appendChild(node);
+        });
+
+        return details;
+    }
+
+    // Saved agencies remain inside the conditional
+    // custom agency container.
+    createSection(
+        customAgencyContainer,
+        saveAgencyButton,
+        "SAVED NEWS AGENCIES",
+        savedAgencyNodes,
+        false
+    );
+
+    // Main transmission metadata.
+    createSection(
+        panel,
+        formatLabel,
+        "TRANSMISSION SETTINGS",
+        settingsNodes,
+        true
+    );
+
+    // Message editor and character counter.
+    createSection(
+        panel,
+        messageLabel,
+        "TRANSMISSION CONTENT",
+        messageNodes,
+        true
+    );
+
+    // Audio controls and duration estimator.
+    createSection(
+        panel,
+        audioLabel,
+        "AUDIO & TRANSMISSION SPEED",
+        audioNodes,
+        false
+    );
+
+    // Historical paper settings.
+    appearanceBox.classList.add(
+        "wire-appearance-inner"
+    );
+
+    createSection(
+        panel,
+        appearanceBox,
+        "PAPER APPEARANCE",
+        [appearanceBox],
+        false
+    );
+
+    // Separate stamp controls from paper settings.
+    createSection(
+        panel,
+        transmitButton,
+        "STAMPS & MARKINGS",
+        stampNodes,
+        false
+    );
+
+    // ==========================================
+    // ORGANIZE TRANSMISSION ACTIONS
+    // ==========================================
+
+    const actions =
+        document.createElement("div");
+
+    actions.className = "wire-actions";
+
+    const actionsTitle =
+        document.createElement("p");
+
+    actionsTitle.className =
+        "wire-actions-title";
+
+    actionsTitle.textContent =
+        "TRANSMISSION OPERATIONS";
+
+    actions.appendChild(actionsTitle);
+
+    panel.insertBefore(
+        actions,
+        transmitButton
+    );
+
+    const actionIds = [
+        "transmit",
+        "stop-transmission",
+        "download-png",
+        "download",
+        "record-video",
+        "video-status"
+    ];
+
+    actionIds.forEach(id => {
+
+        const element = byId(id);
+
+        if (element) {
+            actions.appendChild(element);
+        }
+    });
+
+    // Clarify the export options.
+    const pngButton = byId("download-png");
+
+    const textButton = byId("download");
+
+    if (pngButton) {
+        pngButton.textContent =
+            "DOWNLOAD IMAGE (.PNG)";
+    }
+
+    if (textButton) {
+        textButton.textContent =
+            "DOWNLOAD PLAIN TEXT (.TXT)";
+    }
+
+    console.log(
+        "IMPERIA WIRE: IW-020 Interface System operational."
+    );
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-018: Institutional Identity System
+
+(() => {
+    "use strict";
+
+    const byId = id =>
+        document.getElementById(id);
+
+    const actions =
+        document.querySelector(".wire-actions");
+
+    const output = byId("output");
+
+    if (!actions || !output) {
+        console.warn("IW-018: Required controls missing.");
+        return;
+    }
+
+    // ==========================================
+    // CREATE EMBLEM CONTROL PANEL
+    // ==========================================
+
+    const section =
+        document.createElement("details");
+
+    section.className = "wire-section";
+
+    section.innerHTML = `
+        <summary>EMBLEMS & INSTITUTIONAL IDENTITY</summary>
+
+        <div class="wire-section-content">
+
+            <label for="emblem-enabled">
+                <input type="checkbox"
+                       id="emblem-enabled"
+                       style="width:auto;"
+                       checked>
+                ENABLE INSTITUTIONAL EMBLEM
+            </label>
+
+            <label for="emblem-file">
+                UPLOAD EMBLEM OR LOGO
+            </label>
+
+            <input type="file"
+                   id="emblem-file"
+                   accept="image/png,image/jpeg,image/webp">
+
+            <label for="emblem-size">
+                EMBLEM SIZE —
+                <span id="emblem-size-display">120</span>
+            </label>
+
+            <input type="range"
+                   id="emblem-size"
+                   min="80"
+                   max="160"
+                   value="120">
+
+            <label for="emblem-position">
+                EMBLEM POSITION
+            </label>
+
+            <select id="emblem-position">
+                <option value="left">LEFT ALIGNED</option>
+                <option value="center" selected>
+                    CENTERED
+                </option>
+                <option value="right">RIGHT ALIGNED</option>
+            </select>
+
+            <label for="emblem-style">
+                EMBLEM STYLE
+            </label>
+
+            <select id="emblem-style">
+                <option value="color">
+                    ORIGINAL COLOR
+                </option>
+                <option value="mono">
+                    ARCHIVAL MONOCHROME
+                </option>
+            </select>
+
+            <button type="button" id="remove-emblem">
+                REMOVE EMBLEM
+            </button>
+
+            <p id="emblem-status"
+               role="status"
+               style="font-size:11px;">
+                NO EMBLEM LOADED
+            </p>
+
+            <p style="font-size:11px;color:#668b6c;">
+                PNG / JPEG / WEBP — MAXIMUM 5 MB.
+                IMAGES PROCESSED LOCALLY.
+            </p>
+
+        </div>
+    `;
+
+    actions.before(section);
+
+    // ==========================================
+    // LIVE PAPER PREVIEW
+    // ==========================================
+
+    const preview =
+        document.createElement("div");
+
+    preview.id = "emblem-preview";
+    preview.hidden = true;
+
+    preview.style.cssText = `
+        padding:12px 0;
+        text-align:center;
+    `;
+
+    const previewCanvas =
+        document.createElement("canvas");
+
+    previewCanvas.style.cssText = `
+        display:inline-block;
+        max-width:100%;
+        height:auto;
+        vertical-align:middle;
+    `;
+
+    preview.appendChild(previewCanvas);
+
+    output.before(preview);
+
+    let originalImage = null;
+    let monochromeImage = null;
+    let uploadVersion = 0;
+
+    // ==========================================
+    // SHARED EMBLEM SETTINGS
+    // ==========================================
+
+    function getSettings() {
+
+        return {
+            enabled:
+                byId("emblem-enabled").checked,
+
+            size:
+                Number(byId("emblem-size").value),
+
+            position:
+                byId("emblem-position").value,
+
+            style:
+                byId("emblem-style").value
+        };
+    }
+
+    function isActive() {
+        return Boolean(
+            originalImage &&
+            byId("emblem-enabled").checked
+        );
+    }
+
+    function getImage() {
+
+        return getSettings().style === "mono"
+            ? monochromeImage
+            : originalImage;
+    }
+
+    // ==========================================
+    // GENERATE MONOCHROME EMBLEM
+    // ==========================================
+
+    function createMonochrome(source) {
+
+        const canvas =
+            document.createElement("canvas");
+
+        canvas.width = source.width;
+        canvas.height = source.height;
+
+        const ctx = canvas.getContext("2d");
+
+        ctx.drawImage(source, 0, 0);
+
+        const pixels = ctx.getImageData(
+            0, 0,
+            canvas.width,
+            canvas.height
+        );
+
+        const data = pixels.data;
+
+        for (let i = 0; i < data.length; i += 4) {
+
+            const gray = Math.round(
+                data[i] * 0.299 +
+                data[i + 1] * 0.587 +
+                data[i + 2] * 0.114
+            );
+
+            data[i] = gray;
+            data[i + 1] = gray;
+            data[i + 2] = gray;
+
+            // Preserve transparency.
+        }
+
+        ctx.putImageData(pixels, 0, 0);
+
+        return canvas;
+    }
+
+    // ==========================================
+    // LOCAL IMAGE LOADING
+    // ==========================================
+
+    byId("emblem-file").addEventListener(
+        "change",
+        event => {
+
+            const file = event.target.files[0];
+
+            if (!file) return;
+
+            const version = ++uploadVersion;
+
+            const status = byId("emblem-status");
+
+            const allowedTypes = [
+                "image/png",
+                "image/jpeg",
+                "image/webp"
+            ];
+
+            if (
+                !allowedTypes.includes(file.type) ||
+                file.size > 5 * 1024 * 1024
+            ) {
+                status.textContent =
+                    "INVALID IMAGE — CHECK FORMAT OR SIZE.";
+
+                event.target.value = "";
+                return;
+            }
+
+            status.textContent = "LOADING EMBLEM...";
+
+            const url = URL.createObjectURL(file);
+
+            const image = new Image();
+
+            image.onload = () => {
+
+                URL.revokeObjectURL(url);
+
+                if (version !== uploadVersion) return;
+
+                try {
+
+                    if (
+                        image.naturalWidth *
+                        image.naturalHeight > 20000000
+                    ) {
+                        throw new Error(
+                            "IMAGE DIMENSIONS TOO LARGE."
+                        );
+                    }
+
+                    // Limit internal image dimensions.
+                    const scale = Math.min(
+                        1,
+                        1024 / Math.max(
+                            image.naturalWidth,
+                            image.naturalHeight
+                        )
+                    );
+
+                    const canvas =
+                        document.createElement("canvas");
+
+                    canvas.width = Math.max(
+                        1,
+                        Math.round(
+                            image.naturalWidth * scale
+                        )
+                    );
+
+                    canvas.height = Math.max(
+                        1,
+                        Math.round(
+                            image.naturalHeight * scale
+                        )
+                    );
+
+                    const ctx =
+                        canvas.getContext("2d");
+
+                    ctx.drawImage(
+                        image,
+                        0, 0,
+                        canvas.width,
+                        canvas.height
+                    );
+
+                    const mono =
+                        createMonochrome(canvas);
+
+                    originalImage = canvas;
+                    monochromeImage = mono;
+
+                    byId("emblem-enabled").checked = true;
+
+                    status.textContent =
+                        "EMBLEM LOADED — " + file.name;
+
+                    updatePreview();
+
+                } catch (error) {
+
+                    status.textContent =
+                        "EMBLEM COULD NOT BE PROCESSED.";
+
+                    event.target.value = "";
+                }
+            };
+
+            image.onerror = () => {
+
+                URL.revokeObjectURL(url);
+
+                if (version !== uploadVersion) return;
+
+                status.textContent =
+                    "UNABLE TO READ IMAGE.";
+
+                event.target.value = "";
+            };
+
+            image.src = url;
+        }
+    );
+
+    // ==========================================
+    // LIVE PREVIEW ENGINE
+    // ==========================================
+
+    function updatePreview() {
+
+        const settings = getSettings();
+
+        byId("emblem-size-display").textContent =
+            settings.size;
+
+        preview.hidden = !isActive();
+
+        if (!isActive()) return;
+
+        const image = getImage();
+
+        previewCanvas.width = image.width;
+        previewCanvas.height = image.height;
+
+        const ctx =
+            previewCanvas.getContext("2d");
+
+        ctx.drawImage(image, 0, 0);
+
+        const scale =
+            settings.size * 0.55 /
+            Math.max(image.width, image.height);
+
+        previewCanvas.style.width =
+            Math.round(image.width * scale) + "px";
+
+        preview.style.textAlign =
+            settings.position;
+    }
+
+    // ==========================================
+    // SHARED PNG AND VIDEO RENDERER
+    // ==========================================
+
+    function drawEmblem(
+        ctx,
+        paperX,
+        paperWidth,
+        centerY
+    ) {
+
+        if (!isActive()) return;
+
+        const settings = getSettings();
+        const image = getImage();
+
+        const scale = settings.size /
+            Math.max(image.width, image.height);
+
+        const width = image.width * scale;
+        const height = image.height * scale;
+
+        let x;
+
+        if (settings.position === "left") {
+
+            x = paperX + 100;
+
+        } else if (settings.position === "right") {
+
+            x = paperX + paperWidth - 100 - width;
+
+        } else {
+
+            x = paperX +
+                (paperWidth - width) / 2;
+        }
+
+        const y = centerY - height / 2;
+
+        ctx.save();
+
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = "high";
+
+        ctx.drawImage(
+            image,
+            x, y,
+            width, height
+        );
+
+        ctx.restore();
+    }
+
+    // ==========================================
+    // CONTROL EVENTS
+    // ==========================================
+
+    [
+        "emblem-enabled",
+        "emblem-position",
+        "emblem-style"
+    ].forEach(id => {
+
+        byId(id).addEventListener(
+            "change",
+            updatePreview
+        );
+    });
+
+    byId("emblem-size").addEventListener(
+        "input",
+        updatePreview
+    );
+
+    byId("remove-emblem").addEventListener(
+        "click",
+        () => {
+
+            uploadVersion++;
+
+            originalImage = null;
+            monochromeImage = null;
+
+            byId("emblem-file").value = "";
+
+            byId("emblem-status").textContent =
+                "NO EMBLEM LOADED";
+
+            updatePreview();
+        }
+    );
+
+    // Expose shared emblem engine.
+    
+function snapshotEmblem() {
+    return originalImage
+        ? originalImage.toDataURL("image/png")
+        : null;
+}
+
+async function restoreEmblem(data) {
+
+    const version = ++uploadVersion;
+
+    if (!data) {
+
+        originalImage = null;
+        monochromeImage = null;
+
+    } else {
+
+        const image = new Image();
+        image.src = data;
+
+        await image.decode();
+
+        if (version !== uploadVersion) {
+            throw new Error("Emblem restoration interrupted.");
+        }
+
+        if (
+            image.naturalWidth > 1024 ||
+            image.naturalHeight > 1024
+        ) {
+            throw new Error("Emblem dimensions too large.");
+        }
+
+        const canvas =
+            document.createElement("canvas");
+
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+
+        canvas.getContext("2d")
+            .drawImage(image, 0, 0);
+
+        const mono = createMonochrome(canvas);
+
+        originalImage = canvas;
+        monochromeImage = mono;
+    }
+
+    byId("emblem-file").value = "";
+
+    byId("emblem-status").textContent =
+        originalImage
+            ? "SAVED TEMPLATE EMBLEM LOADED"
+            : "NO EMBLEM LOADED";
+
+    updatePreview();
+}
+
+window.wireEmblem = {
+    active: isActive,
+    draw: drawEmblem,
+    snapshot: snapshotEmblem,
+    restore: restoreEmblem
+};
+
+
+
+
+    updatePreview();
+
+    console.log(
+        "IMPERIA WIRE: IW-018 Emblem System operational."
+    );
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-022: Personal Transmission Template Library
+
+(() => {
+    "use strict";
+
+    const byId = id => document.getElementById(id);
+
+    const panel =
+        byId("transmit")?.closest(".panel");
+
+    const firstSection =
+        panel?.querySelector(".wire-section");
+
+    if (!firstSection ||
+        !window.wireEmblem?.snapshot ||
+        !window.wireEmblem?.restore) {
+
+        console.warn("IW-022: Required systems missing.");
+        return;
+    }
+
+    const MAX_TEMPLATES = 30;
+    const DATABASE = "imperia-wire-templates";
+    const STORE = "templates";
+
+
+    const typographyDefaults = {
+        "wire-font-family": "classic",
+        "wire-font-size": "100",
+        "wire-character-spacing": "0",
+        "wire-line-spacing": "100",
+        "wire-font-bold": false,
+        "wire-paper-margin": "standard",
+        "wire-document-spacing": "standard",
+        "secondary-stamp": "NONE",
+        "secondary-stamp-custom": "",
+        "tertiary-stamp": "NONE",
+        "tertiary-stamp-custom": ""
+    };
+
+    // Settings included in reusable layouts.
+    const fields = [
+        "transmission-format",
+        "agency",
+        "custom-agency",
+        "origin",
+        "priority",
+        "classification",
+        "transmission-sender",
+        "transmission-recipient",
+        "audio-enabled",
+        "audio-volume",
+        "print-speed",
+        "paper-style",
+        "paper-aging",
+        "ink-style",
+        "paper-perforated",
+        "stamp-enabled",
+        "stamp-selection",
+        "custom-stamp",
+        "secondary-stamp",
+        "secondary-stamp-custom",
+        "tertiary-stamp",
+        "tertiary-stamp-custom",
+        "emblem-enabled",
+        "emblem-size",
+        "emblem-position",
+        "emblem-style",
+        "letterhead-title",
+        "letterhead-subtitle",
+        "wire-font-family",
+        "wire-font-size",
+        "wire-character-spacing",
+        "wire-line-spacing",
+        "wire-font-bold",
+        "wire-paper-margin",
+        "wire-document-spacing"
+    ];
+
+    // ==========================================
+    // CREATE TEMPLATE CONTROL PANEL
+    // ==========================================
+
+    const section =
+        document.createElement("details");
+
+    section.className = "wire-section";
+    section.open = true;
+
+    section.innerHTML = `
+        <summary>PERSONAL TEMPLATE LIBRARY</summary>
+
+        <div class="wire-section-content">
+
+            <label for="preset-select">
+                SAVED TRANSMISSION TEMPLATES
+            </label>
+
+            <select id="preset-select">
+                <option value="">
+                    SELECT SAVED TEMPLATE
+                </option>
+            </select>
+
+            <button type="button" id="preset-load">
+                LOAD TEMPLATE
+            </button>
+
+            <label for="preset-name">
+                TEMPLATE NAME
+            </label>
+
+            <input type="text"
+                   id="preset-name"
+                   maxlength="80"
+                   placeholder="ENTER TEMPLATE NAME">
+
+            <button type="button" id="preset-save">
+                SAVE CURRENT LAYOUT
+            </button>
+
+            <button type="button"
+                    id="preset-delete"
+                    style="color:#df8680;
+                           border-color:#80504c;">
+                DELETE SELECTED TEMPLATE
+            </button>
+
+            <p id="preset-status"
+               role="status"
+               style="font-size:11px;">
+                INITIALIZING TEMPLATE LIBRARY...
+            </p>
+
+            <p style="font-size:11px;color:#668b6c;">
+                TEMPLATES ARE SAVED IN THIS BROWSER.
+                MESSAGE CONTENT IS NOT OVERWRITTEN.
+            </p>
+
+        </div>
+    `;
+
+    firstSection.before(section);
+
+    const selector = byId("preset-select");
+    const nameInput = byId("preset-name");
+    const status = byId("preset-status");
+
+    // ==========================================
+    // LOCAL DATABASE
+    // ==========================================
+
+    const databasePromise = new Promise(
+        (resolve, reject) => {
+
+            const request =
+                indexedDB.open(DATABASE, 1);
+
+            request.onupgradeneeded = () => {
+
+                const database = request.result;
+
+                if (!database.objectStoreNames
+                    .contains(STORE)) {
+
+                    database.createObjectStore(
+                        STORE,
+                        { keyPath: "id" }
+                    );
+                }
+            };
+
+            request.onsuccess = () =>
+                resolve(request.result);
+
+            request.onerror = () =>
+                reject(request.error);
+        }
+    );
+
+    async function databaseAction(mode, action) {
+
+        const database = await databasePromise;
+
+        return new Promise((resolve, reject) => {
+
+            const transaction =
+                database.transaction(STORE, mode);
+
+            const store =
+                transaction.objectStore(STORE);
+
+            const request = action(store);
+
+            transaction.oncomplete = () =>
+                resolve(request.result);
+
+            transaction.onerror = () =>
+                reject(transaction.error);
+
+            transaction.onabort = () =>
+                reject(transaction.error ||
+                    new Error("Transaction aborted."));
+        });
+    }
+
+    // ==========================================
+    // CAPTURE AND RESTORE SETTINGS
+    // ==========================================
+
+    function captureSettings() {
+
+        const settings = {};
+
+        fields.forEach(id => {
+
+            const element = byId(id);
+
+            if (!element) return;
+
+            settings[id] =
+                element.type === "checkbox"
+                    ? element.checked
+                    : element.value;
+        });
+
+        return settings;
+    }
+
+    function applySettings(settings) {
+
+        settings = {
+            "paper-aging": "none",
+            "letterhead-title":
+                "INTERNATIONAL WIRE SERVICE",
+            "letterhead-subtitle": "",
+            ...typographyDefaults,
+            ...settings
+        };
+
+        // Assign every value before triggering events.
+        fields.forEach(id => {
+
+            const element = byId(id);
+
+            if (!element ||
+                !(id in settings)) return;
+
+            if (element.type === "checkbox") {
+
+                element.checked =
+                    Boolean(settings[id]);
+
+            } else {
+
+                const value = String(settings[id]);
+
+                if (
+                    element.tagName === "SELECT" &&
+                    !Array.from(element.options)
+                        .some(option =>
+                            option.value === value)
+                ) {
+                    return;
+                }
+
+                element.value = value;
+            }
+        });
+
+        // Refresh the existing preview engines.
+        fields.forEach(id => {
+
+            const element = byId(id);
+
+            if (!element) return;
+
+            element.dispatchEvent(
+                new Event("input", {
+                    bubbles: true
+                })
+            );
+
+            element.dispatchEvent(
+                new Event("change", {
+                    bubbles: true
+                })
+            );
+        });
+    }
+
+    // ==========================================
+    // RENDER SAVED TEMPLATE LIST
+    // ==========================================
+
+    let templates = [];
+
+    async function refreshTemplates(selected = "") {
+
+        templates = await databaseAction(
+            "readonly",
+            store => store.getAll()
+        );
+
+        templates.sort((a, b) =>
+            a.name.localeCompare(b.name)
+        );
+
+        selector.replaceChildren(
+            new Option("SELECT SAVED TEMPLATE", "")
+        );
+
+        templates.forEach(template => {
+
+            selector.add(
+                new Option(
+                    template.name,
+                    template.id
+                )
+            );
+        });
+
+        selector.value = selected;
+
+        status.textContent =
+            templates.length +
+            " / " + MAX_TEMPLATES +
+            " TEMPLATES SAVED";
+    }
+
+    // ==========================================
+    // SAFE OPERATION HANDLER
+    // ==========================================
+
+    let busy = false;
+
+    async function runOperation(operation) {
+
+        if (busy) return;
+
+        busy = true;
+
+        const controls = section.querySelectorAll(
+            "button, select, input"
+        );
+
+        controls.forEach(control => {
+            control.disabled = true;
+        });
+
+        try {
+
+            await operation();
+
+        } catch (error) {
+
+            console.error("IW-022:", error);
+
+            status.textContent =
+                "TEMPLATE OPERATION FAILED — " +
+                "CHECK BROWSER STORAGE.";
+
+        } finally {
+
+            busy = false;
+
+            controls.forEach(control => {
+                control.disabled = false;
+            });
+        }
+    }
+
+    // ==========================================
+    // SAVE NAMED TEMPLATE
+    // ==========================================
+
+    byId("preset-save").addEventListener(
+        "click",
+        () => runOperation(async () => {
+
+            const name =
+                nameInput.value.trim().slice(0, 80);
+
+            if (!name) {
+
+                status.textContent =
+                    "ENTER A TEMPLATE NAME.";
+
+                return;
+            }
+
+            const id = name.toLowerCase();
+
+            const existing = await databaseAction(
+                "readonly",
+                store => store.get(id)
+            );
+
+            if (existing && !confirm(
+                'Overwrite template "' +
+                existing.name + '"?'
+            )) {
+                return;
+            }
+
+            if (!existing && templates.length >= MAX_TEMPLATES) {
+
+                status.textContent =
+                    "TEMPLATE LIMIT REACHED.";
+
+                return;
+            }
+
+            const template = {
+                id,
+                name,
+                version: 1,
+                updated: new Date().toISOString(),
+                settings: captureSettings(),
+                emblem: window.wireEmblem.snapshot()
+            };
+
+            await databaseAction(
+                "readwrite",
+                store => store.put(template)
+            );
+
+            await refreshTemplates(id);
+
+            status.textContent =
+                "TEMPLATE SAVED — " + name;
+        })
+    );
+
+    // ==========================================
+    // LOAD NAMED TEMPLATE
+    // ==========================================
+
+    byId("preset-load").addEventListener(
+        "click",
+        () => runOperation(async () => {
+
+            const id = selector.value;
+
+            if (!id) {
+
+                status.textContent =
+                    "SELECT A TEMPLATE FIRST.";
+
+                return;
+            }
+
+            const template = await databaseAction(
+                "readonly",
+                store => store.get(id)
+            );
+
+            if (!template) {
+
+                await refreshTemplates();
+
+                status.textContent =
+                    "TEMPLATE NOT FOUND.";
+
+                return;
+            }
+
+            await window.wireEmblem.restore(
+                template.emblem
+            );
+
+            applySettings(template.settings);
+
+            nameInput.value = template.name;
+
+            status.textContent =
+                "TEMPLATE LOADED — " + template.name;
+        })
+    );
+
+// ==========================================
+// IW-022A: PORTABLE TEMPLATE EXPORT
+// ==========================================
+
+const exportButton =
+    document.createElement("button");
+
+exportButton.type = "button";
+exportButton.id = "preset-export";
+
+exportButton.textContent =
+    "EXPORT SELECTED TEMPLATE (.JSON)";
+
+exportButton.style.borderColor = "#74a67c";
+
+byId("preset-save").after(exportButton);
+
+exportButton.addEventListener(
+    "click",
+    () => runOperation(async () => {
+
+        const id = selector.value;
+
+        if (!id) {
+
+            status.textContent =
+                "SELECT A TEMPLATE FIRST.";
+
+            return;
+        }
+
+        // Retrieve the saved template.
+        const template = await databaseAction(
+            "readonly",
+            store => store.get(id)
+        );
+
+        if (!template) {
+
+            status.textContent =
+                "TEMPLATE NOT FOUND.";
+
+            return;
+        }
+
+        // Create versioned portable file format.
+        const portableTemplate = {
+
+            format: "IMPERIA-WIRE-TEMPLATE",
+
+            version: 1,
+
+            exportedAt: new Date().toISOString(),
+
+            template: {
+
+                name: template.name,
+
+                settings: template.settings,
+
+                emblem: template.emblem || null
+
+            }
+        };
+
+        const json = JSON.stringify(
+            portableTemplate,
+            null,
+            2
+        );
+
+        const blob = new Blob(
+            [json],
+            {
+                type: "application/json;charset=utf-8"
+            }
+        );
+
+        // Generate a safe filename.
+        const filename = template.name
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "")
+            .slice(0, 100)
+            || "imperia-wire-template";
+
+        const url = URL.createObjectURL(blob);
+
+        const link =
+            document.createElement("a");
+
+        link.href = url;
+
+        link.download =
+            filename + ".iw.json";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(
+            () => URL.revokeObjectURL(url),
+            1000
+        );
+
+        status.textContent =
+            "TEMPLATE EXPORTED — " +
+            template.name;
+
+        console.log(
+            "IMPERIA WIRE: Template exported."
+        );
+    })
+);
+
+// ==========================================
+
+// ==========================================
+// IW-022B: PORTABLE TEMPLATE IMPORT
+// ==========================================
+
+const importButton =
+    document.createElement("button");
+
+importButton.type = "button";
+importButton.id = "preset-import";
+
+importButton.textContent =
+    "IMPORT SHARED TEMPLATE (.JSON)";
+
+importButton.style.borderColor = "#74a67c";
+
+exportButton.after(importButton);
+
+const importInput =
+    document.createElement("input");
+
+importInput.type = "file";
+importInput.id = "preset-import-file";
+importInput.accept = ".json,application/json";
+importInput.hidden = true;
+
+importButton.after(importInput);
+
+const MAX_IMPORT_BYTES = 8 * 1024 * 1024;
+
+// ==========================================
+// VALIDATE IMPORTED EMBLEMS
+// ==========================================
+
+async function validateImportedEmblem(data) {
+
+    if (data === null || data === undefined) {
+        return null;
+    }
+
+    if (
+        typeof data !== "string" ||
+        data.length > 6000000 ||
+        !/^data:image\/png;base64,[A-Za-z0-9+/]+={0,2}$/
+            .test(data)
+    ) {
+        throw new Error("INVALID EMBLEM FORMAT.");
+    }
+
+    // Check PNG header before decoding.
+    const encoded = data.split(",")[1];
+
+    const header = Uint8Array.from(
+        atob(encoded.slice(0, 32)),
+        character => character.charCodeAt(0)
+    );
+
+    const signature = [
+        137, 80, 78, 71, 13, 10, 26, 10
+    ];
+
+    if (
+        header.length < 24 ||
+        !signature.every(
+            (byte, index) => header[index] === byte
+        )
+    ) {
+        throw new Error("INVALID PNG IMAGE.");
+    }
+
+    const view = new DataView(header.buffer);
+
+    if (
+        view.getUint32(8) !== 13 ||
+        view.getUint32(12) !== 0x49484452
+    ) {
+        throw new Error("INVALID PNG HEADER.");
+    }
+
+    const width = view.getUint32(16);
+    const height = view.getUint32(20);
+
+    if (
+        width < 1 ||
+        height < 1 ||
+        width > 1024 ||
+        height > 1024
+    ) {
+        throw new Error("EMBLEM DIMENSIONS TOO LARGE.");
+    }
+
+    const image = new Image();
+    image.src = data;
+
+    await image.decode();
+
+    if (
+        image.naturalWidth !== width ||
+        image.naturalHeight !== height
+    ) {
+        throw new Error("INVALID EMBLEM DIMENSIONS.");
+    }
+
+    // Normalize image through a local canvas.
+    const canvas =
+        document.createElement("canvas");
+
+    canvas.width = width;
+    canvas.height = height;
+
+    canvas.getContext("2d")
+        .drawImage(image, 0, 0);
+
+    return canvas.toDataURL("image/png");
+}
+
+// ==========================================
+// VALIDATE PORTABLE TEMPLATE FORMAT
+// ==========================================
+
+async function validateImportedTemplate(data) {
+
+    if (
+        !data ||
+        data.format !== "IMPERIA-WIRE-TEMPLATE" ||
+        data.version !== 1 ||
+        !data.template ||
+        typeof data.template !== "object"
+    ) {
+        throw new Error("UNSUPPORTED TEMPLATE FORMAT.");
+    }
+
+    const source = data.template;
+
+    if (
+        typeof source.name !== "string" ||
+        !source.name.trim() ||
+        source.name.length > 80
+    ) {
+        throw new Error("INVALID TEMPLATE NAME.");
+    }
+
+    if (
+        !source.settings ||
+        typeof source.settings !== "object" ||
+        Array.isArray(source.settings)
+    ) {
+        throw new Error("INVALID TEMPLATE SETTINGS.");
+    }
+
+    const settings = {};
+
+    // Import recognized settings only.
+    fields.forEach(id => {
+
+        const element = byId(id);
+
+        if (!element) return;
+
+        if (
+            !Object.prototype.hasOwnProperty.call(
+                source.settings, id
+            )
+        ) {
+            if (
+                Object.prototype.hasOwnProperty.call(
+                    typographyDefaults, id
+                )
+            ) {
+
+                settings[id] = typographyDefaults[id];
+                return;
+            }
+
+            if (id === "letterhead-title") {
+
+                settings[id] =
+                    "INTERNATIONAL WIRE SERVICE";
+
+                return;
+            }
+
+            if (id === "letterhead-subtitle") {
+
+                settings[id] = "";
+                return;
+            }
+
+            if (id === "paper-aging") {
+                settings[id] = "none";
+                return;
+            }
+
+            throw new Error(
+                "MISSING TEMPLATE SETTING: " + id
+            );
+        }
+
+        const value = source.settings[id];
+
+        if (element.type === "checkbox") {
+
+            if (typeof value !== "boolean") {
+                throw new Error(
+                    "INVALID CHECKBOX VALUE: " + id
+                );
+            }
+
+            settings[id] = value;
+            return;
+        }
+
+        if (typeof value !== "string") {
+            throw new Error(
+                "INVALID SETTING: " + id
+            );
+        }
+
+        if (element.tagName === "SELECT") {
+
+            const valid = Array.from(
+                element.options
+            ).some(option =>
+                option.value === value
+            );
+
+            if (!valid) {
+                throw new Error(
+                    "INVALID SELECTION: " + id
+                );
+            }
+
+        } else if (element.type === "range") {
+
+            const number = Number(value);
+
+            if (
+                !value.trim() ||
+                !Number.isFinite(number) ||
+                number < Number(element.min) ||
+                number > Number(element.max)
+            ) {
+                throw new Error(
+                    "INVALID RANGE: " + id
+                );
+            }
+
+        } else if (
+            element.maxLength > 0 &&
+            value.length > element.maxLength
+        ) {
+            throw new Error(
+                "SETTING TOO LONG: " + id
+            );
+        }
+
+        settings[id] = value;
+    });
+
+    const emblem = await validateImportedEmblem(
+        source.emblem
+    );
+
+    const name = source.name.trim();
+
+    return {
+        id: name.toLowerCase(),
+        name,
+        version: 1,
+        updated: new Date().toISOString(),
+        settings,
+        emblem
+    };
+}
+
+// ==========================================
+// IMPORT FILE SELECTION
+// ==========================================
+
+importButton.addEventListener("click", () => {
+
+    importInput.value = "";
+    importInput.click();
+
+});
+
+importInput.addEventListener(
+    "change",
+    () => {
+
+        const file = importInput.files[0];
+
+        importInput.value = "";
+
+        if (!file) return;
+
+        runOperation(async () => {
+
+            if (file.size > MAX_IMPORT_BYTES) {
+
+                status.textContent =
+                    "TEMPLATE EXCEEDS 8 MB LIMIT.";
+
+                return;
+            }
+
+            status.textContent =
+                "VALIDATING IMPORTED TEMPLATE...";
+
+            let template;
+
+            try {
+
+                const raw = await file.text();
+
+                const parsed = JSON.parse(raw);
+
+                template =
+                    await validateImportedTemplate(parsed);
+
+            } catch (error) {
+
+                status.textContent =
+                    "IMPORT REJECTED — " +
+                    error.message;
+
+                return;
+            }
+
+            // Check current library contents.
+            const currentTemplates =
+                await databaseAction(
+                    "readonly",
+                    store => store.getAll()
+                );
+
+            const existing = currentTemplates.find(
+                item => item.id === template.id
+            );
+
+            if (existing) {
+
+                const overwrite = confirm(
+                    'Template "' + template.name +
+                    '" already exists. Overwrite it?'
+                );
+
+                if (!overwrite) {
+
+                    status.textContent =
+                        "IMPORT CANCELLED.";
+
+                    return;
+                }
+
+            } else if (
+                currentTemplates.length >= MAX_TEMPLATES
+            ) {
+
+                status.textContent =
+                    "TEMPLATE LIMIT REACHED.";
+
+                return;
+            }
+
+            // Store only validated template data.
+            await databaseAction(
+                "readwrite",
+                store => store.put(template)
+            );
+
+            await refreshTemplates(template.id);
+
+            nameInput.value = template.name;
+
+            status.textContent =
+                "TEMPLATE IMPORTED — " +
+                template.name +
+                " — READY TO LOAD.";
+
+            console.log(
+                "IMPERIA WIRE: Template imported."
+            );
+
+        });
+    }
+);
+
+
+// ==========================================
+
+// ==========================================
+
+    // ==========================================
+    // DELETE NAMED TEMPLATE
+    // ==========================================
+
+    byId("preset-delete").addEventListener(
+        "click",
+        () => runOperation(async () => {
+
+            const id = selector.value;
+
+            if (!id) {
+
+                status.textContent =
+                    "SELECT A TEMPLATE FIRST.";
+
+                return;
+            }
+
+            const template = templates.find(
+                item => item.id === id
+            );
+
+            if (!template || !confirm(
+                'Delete template "' +
+                template.name + '"?'
+            )) {
+                return;
+            }
+
+            await databaseAction(
+                "readwrite",
+                store => store.delete(id)
+            );
+
+            nameInput.value = "";
+
+            await refreshTemplates();
+
+            status.textContent =
+                "TEMPLATE DELETED.";
+        })
+    );
+
+    selector.addEventListener("change", () => {
+
+        const template = templates.find(
+            item => item.id === selector.value
+        );
+
+        if (template) {
+            nameInput.value = template.name;
+        }
+    });
+
+    runOperation(async () => {
+        await refreshTemplates();
+
+        console.log(
+            "IMPERIA WIRE: IW-022 Template Library operational."
+        );
+    });
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-053A/B: Immersive Soundtrack Studio
+
+(() => {
+    "use strict";
+
+    const byId = id => document.getElementById(id);
+
+    const controls = byId("soundtrack-controls");
+    const fileInput = byId("soundtrack-file");
+    const volume = byId("soundtrack-volume");
+    const loop = byId("soundtrack-loop");
+
+    const actions =
+        document.querySelector(".wire-actions");
+
+    if (!controls || !fileInput ||
+        !volume || !loop || !actions) {
+
+        console.warn(
+            "IW-053: Required soundtrack controls missing."
+        );
+
+        return;
+    }
+
+    // ==========================================
+    // SOUNDTRACK CONFIGURATION
+    // ==========================================
+
+    const MAX_FILE_SIZE = 25 * 1024 * 1024;
+
+    let player = null;
+    let objectURL = null;
+
+    fileInput.accept =
+        ".mp3,.wav,.ogg,audio/mpeg," +
+        "audio/wav,audio/x-wav,audio/ogg";
+
+    const fileLabel = document.querySelector(
+        'label[for="soundtrack-file"]'
+    );
+
+    if (fileLabel) {
+        fileLabel.textContent =
+            "UPLOAD SOUNDTRACK (MP3 / WAV / OGG)";
+    }
+
+    loop.style.width = "auto";
+
+    // ==========================================
+    // COLLAPSIBLE SOUNDTRACK STUDIO
+    // ==========================================
+
+    const section =
+        document.createElement("details");
+
+    section.className = "wire-section";
+
+    const summary =
+        document.createElement("summary");
+
+    summary.textContent =
+        "IMMERSIVE SOUNDTRACK STUDIO";
+
+    const content =
+        document.createElement("div");
+
+    content.className =
+        "wire-section-content";
+
+    section.append(summary, content);
+
+    actions.before(section);
+
+    content.appendChild(controls);
+
+    controls.style.margin = "0";
+
+    // ==========================================
+    // SOUNDTRACK PLAYER CONTROLS
+    // ==========================================
+
+    controls.insertAdjacentHTML("beforeend", `
+
+        <p id="soundtrack-status"
+           role="status"
+           style="font-size:11px;color:#91c79a;
+                  overflow-wrap:anywhere;">
+            NO SOUNDTRACK LOADED
+        </p>
+
+        <p id="soundtrack-duration"
+           style="font-size:11px;">
+            DURATION — 00:00
+        </p>
+
+        <div style="
+            display:grid;
+            grid-template-columns:
+                repeat(3,minmax(0,1fr));
+            gap:6px;
+        ">
+
+            <button type="button"
+                    id="soundtrack-play">
+                PLAY
+            </button>
+
+            <button type="button"
+                    id="soundtrack-pause">
+                PAUSE
+            </button>
+
+            <button type="button"
+                    id="soundtrack-stop">
+                STOP
+            </button>
+
+        </div>
+
+        <button type="button"
+                id="soundtrack-remove"
+                style="color:#df8680;
+                       border-color:#80504c;">
+            REMOVE SOUNDTRACK
+        </button>
+
+        <p style="font-size:11px;color:#668b6c;">
+            MAXIMUM FILE SIZE: 25 MB.
+            AUDIO PROCESSED LOCALLY.
+        </p>
+
+    `);
+
+    const status = byId("soundtrack-status");
+
+    const durationDisplay =
+        byId("soundtrack-duration");
+
+// IW-053F: Soundtrack Timeline Control
+
+durationDisplay.insertAdjacentHTML("afterend", `
+
+    <div style="
+        border-top:1px solid #35513b;
+        padding-top:10px;
+        margin-top:12px;
+    ">
+
+        <label for="soundtrack-start">
+            SOUNDTRACK START POSITION —
+            <span id="soundtrack-start-display">
+                00:00
+            </span>
+        </label>
+
+        <input type="range"
+               id="soundtrack-start"
+               min="0"
+               max="0"
+               step="1"
+               value="0"
+               disabled>
+
+        <button type="button"
+                id="soundtrack-start-reset"
+                disabled>
+            RESET START POSITION
+        </button>
+
+        <p style="font-size:11px;color:#668b6c;">
+            SELECT WHERE THE SOUNDTRACK BEGINS
+            DURING PREVIEW AND VIDEO EXPORT.
+        </p>
+
+    </div>
+
+`);
+
+const startPosition =
+    byId("soundtrack-start");
+
+const startDisplay =
+    byId("soundtrack-start-display");
+
+const startReset =
+    byId("soundtrack-start-reset");
+
+function configureStartPosition(duration) {
+
+    const valid =
+        Number.isFinite(duration) &&
+        duration > 0;
+
+    startPosition.max = valid
+        ? Math.max(0, Math.floor(duration - 0.001))
+        : 0;
+
+    startPosition.value = "0";
+
+    startPosition.disabled = !valid;
+    startReset.disabled = !valid;
+
+    startDisplay.textContent = "00:00";
+}
+
+function updateStartPosition() {
+
+    const seconds =
+        Number(startPosition.value);
+
+    startDisplay.textContent =
+        formatTime(seconds);
+
+    if (player && player.readyState > 0) {
+
+        player.currentTime = seconds;
+    }
+}
+
+startPosition.addEventListener(
+    "input",
+    updateStartPosition
+);
+
+startReset.addEventListener(
+    "click",
+    () => {
+
+        startPosition.value = "0";
+
+        updateStartPosition();
+    }
+);
+
+    const volumeLabel =
+        volume.previousElementSibling;
+
+    // ==========================================
+    // AUDIO UTILITIES
+    // ==========================================
+
+    function formatTime(seconds) {
+
+        if (!Number.isFinite(seconds)) {
+            return "00:00";
+        }
+
+        const minutes =
+            Math.floor(seconds / 60);
+
+        const remaining =
+            Math.floor(seconds % 60);
+
+        return String(minutes).padStart(2, "0") +
+            ":" +
+            String(remaining).padStart(2, "0");
+    }
+
+    function updateVolume() {
+
+        const value = Number(volume.value);
+
+        if (player) {
+            player.volume = value / 100;
+        }
+
+        if (volumeLabel) {
+            volumeLabel.textContent =
+                "SOUNDTRACK VOLUME — " +
+                value + "%";
+        }
+    }
+
+    function stopSoundtrack() {
+
+        if (!player) return;
+
+        player.pause();
+
+        if (player.readyState > 0) {
+            player.currentTime = Number(startPosition.value);
+        }
+
+        status.textContent =
+            "SOUNDTRACK STOPPED";
+    }
+
+    function releaseSoundtrack() {
+
+        const oldPlayer = player;
+
+        player = null;
+
+        if (oldPlayer) {
+            oldPlayer.pause();
+            oldPlayer.removeAttribute("src");
+            oldPlayer.load();
+        }
+
+        if (objectURL) {
+
+            URL.revokeObjectURL(objectURL);
+            objectURL = null;
+        }
+
+        durationDisplay.textContent =
+            "DURATION — 00:00";
+        configureStartPosition(0);
+    }
+
+    // ==========================================
+    // LOCAL AUDIO FILE LOADING
+    // ==========================================
+
+    fileInput.addEventListener("change", () => {
+
+        releaseSoundtrack();
+
+        const file = fileInput.files[0];
+
+        if (!file) {
+
+            status.textContent =
+                "NO SOUNDTRACK LOADED";
+
+            return;
+        }
+
+        if (
+            !/\.(mp3|wav|ogg)$/i.test(file.name) ||
+            file.size > MAX_FILE_SIZE
+        ) {
+
+            fileInput.value = "";
+
+            status.textContent =
+                "INVALID FILE FORMAT OR SIZE.";
+
+            return;
+        }
+
+        objectURL = URL.createObjectURL(file);
+
+        const audio = new Audio();
+
+        player = audio;
+
+        audio.preload = "metadata";
+        audio.volume = Number(volume.value) / 100;
+        audio.loop = loop.checked;
+
+        status.textContent =
+            "LOADING SOUNDTRACK...";
+
+        audio.addEventListener(
+            "loadedmetadata",
+            () => {
+
+                if (player !== audio) return;
+
+                configureStartPosition(audio.duration);
+
+                durationDisplay.textContent =
+                    "DURATION — " +
+                    formatTime(audio.duration);
+
+                status.textContent =
+                    "SOUNDTRACK LOADED — " +
+                    file.name;
+            }
+        );
+
+        audio.addEventListener("ended", () => {
+
+            if (player !== audio) return;
+
+            status.textContent =
+                "SOUNDTRACK COMPLETE";
+        });
+
+        audio.addEventListener("error", () => {
+
+            if (player !== audio) return;
+
+            releaseSoundtrack();
+
+            fileInput.value = "";
+
+            status.textContent =
+                "UNABLE TO DECODE AUDIO FILE.";
+        });
+
+        audio.src = objectURL;
+
+    });
+
+    // ==========================================
+    // PLAYBACK CONTROLS
+    // ==========================================
+
+    byId("soundtrack-play")
+        .addEventListener("click", async () => {
+
+            if (!player) {
+
+                status.textContent =
+                    "UPLOAD A SOUNDTRACK FIRST.";
+
+                return;
+            }
+
+            const audio = player;
+
+            try {
+
+                if (audio.ended) {
+                    audio.currentTime = Number(startPosition.value);
+                }
+                await audio.play();
+
+                if (player === audio) {
+
+                    status.textContent =
+                        "PLAYING SOUNDTRACK";
+                }
+
+            } catch (error) {
+
+                if (player === audio) {
+
+                    status.textContent =
+                        "AUDIO PLAYBACK UNAVAILABLE.";
+                }
+            }
+        });
+
+    byId("soundtrack-pause")
+        .addEventListener("click", () => {
+
+            if (!player) return;
+
+            player.pause();
+
+            status.textContent =
+                "SOUNDTRACK PAUSED";
+        });
+
+    byId("soundtrack-stop")
+        .addEventListener(
+            "click",
+            stopSoundtrack
+        );
+
+    byId("soundtrack-remove")
+        .addEventListener("click", () => {
+
+            releaseSoundtrack();
+
+            fileInput.value = "";
+
+            status.textContent =
+                "NO SOUNDTRACK LOADED";
+        });
+
+    // ==========================================
+    // INDEPENDENT AUDIO MIXING
+    // ==========================================
+
+    volume.addEventListener(
+        "input",
+        updateVolume
+    );
+
+    loop.addEventListener("change", () => {
+
+        if (player) {
+            player.loop = loop.checked;
+        }
+    });
+
+    // Prevent duplicate music playback when
+    // the existing video engine starts recording.
+
+    byId("record-video").addEventListener(
+        "click",
+        stopSoundtrack,
+        true
+    );
+
+    byId("stop-transmission").addEventListener(
+        "click",
+        stopSoundtrack
+    );
+
+    updateVolume();
+
+    console.log(
+        "IMPERIA WIRE: IW-053 Soundtrack Studio operational."
+    );
+
+})();
+</script>
+
+<script>
+// ROTWORKS Software — IMPERIA WIRE
+// IW-053D: Cinematic Audio Controls
+
+(() => {
+    "use strict";
+
+    const status = document.getElementById(
+        "soundtrack-status"
+    );
+
+    if (!status) {
+        console.warn(
+            "IW-053D: Soundtrack Studio missing."
+        );
+        return;
+    }
+
+    status.insertAdjacentHTML("beforebegin", `
+
+        <div style="
+            border-top:1px solid #35513b;
+            margin-top:18px;
+            padding-top:8px;
+        ">
+
+            <p style="font-weight:bold;font-size:13px;">
+                CINEMATIC AUDIO SETTINGS
+            </p>
+
+            <label for="soundtrack-fade-in">
+                FADE IN —
+                <span id="fade-in-display">3 SEC</span>
+            </label>
+
+            <input type="range"
+                   id="soundtrack-fade-in"
+                   min="0"
+                   max="15"
+                   step="1"
+                   value="3">
+
+            <label for="soundtrack-fade-out">
+                FADE OUT —
+                <span id="fade-out-display">5 SEC</span>
+            </label>
+
+            <input type="range"
+                   id="soundtrack-fade-out"
+                   min="0"
+                   max="15"
+                   step="1"
+                   value="5">
+
+            <p style="font-size:11px;color:#668b6c;">
+                FADES APPLY TO EXPORTED VIDEOS.
+                SET TO ZERO TO DISABLE.
+            </p>
+
+        </div>
+
+    `);
+
+    function connectSlider(inputId, displayId) {
+
+        const input =
+            document.getElementById(inputId);
+
+        const display =
+            document.getElementById(displayId);
+
+        function update() {
+
+            display.textContent =
+                Number(input.value) === 0
+                    ? "OFF"
+                    : input.value + " SEC";
+        }
+
+        input.addEventListener("input", update);
+        update();
+    }
+
+    connectSlider(
+        "soundtrack-fade-in",
+        "fade-in-display"
+    );
+
+    connectSlider(
+        "soundtrack-fade-out",
+        "fade-out-display"
+    );
+
+    console.log(
+        "IMPERIA WIRE: IW-053D Cinematic Controls operational."
+    );
+
+})();
+</script>
+
+
+<script>
+// IW-053G: Cinematic Sequence Controls
+(() => {
+    const status =
+        document.getElementById("soundtrack-status");
+
+    if (!status) return;
+
+    status.insertAdjacentHTML("beforebegin", `
+        <div style="
+            border-top:1px solid #35513b;
+            margin-top:16px;
+            padding-top:10px;
+        ">
+            <p>CINEMATIC VIDEO SEQUENCE</p>
+
+            <label for="cinematic-intro">
+                INTRODUCTION DURATION
+            </label>
+
+            <select id="cinematic-intro">
+                <option value="0">DISABLED</option>
+                <option value="2">2 SECONDS</option>
+                <option value="3">3 SECONDS</option>
+                <option value="5">5 SECONDS</option>
+                <option value="8">8 SECONDS</option>
+            </select>
+
+            <label for="cinematic-outro">
+                OUTRO DURATION
+            </label>
+
+            <select id="cinematic-outro">
+                <option value="0">DISABLED</option>
+                <option value="2">2 SECONDS</option>
+                <option value="3">3 SECONDS</option>
+                <option value="5">5 SECONDS</option>
+                <option value="8">8 SECONDS</option>
+            </select>
+
+            <p style="font-size:11px;color:#668b6c;">
+                OPTIONAL VIDEO TITLE CARDS.
+                INCLUDED IN EXPORT DURATION.
+            </p>
+        </div>
+    `);
+
+    console.log(
+        "IMPERIA WIRE: IW-053G Cinematic Sequence operational."
+    );
+})();
+</script>
+
+<script src="js/emblems.js"></script>
+<script src="js/video-export-settings.js"></script>
+<script src="js/video.js"></script>
+
+<script src="js/transmission-presets.js"></script>
+<script src="js/classification.js"></script>
+<script src="js/historical-themes.js"></script>
+<script src="js/crisis-mode.js"></script>
+<script src="js/crisis-audio.js"></script>
+<script src="js/crisis-sequence.js"></script>
+</body>
+</html>
