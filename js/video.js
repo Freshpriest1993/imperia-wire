@@ -730,6 +730,10 @@ const bellTime =
         ? 3.0
         : 0;
 
+            // IW-023B.4: sequential crisis dispatches
+            const sequence = crisis.enabled ? window.wireCrisisSequence.build(
+                text => wrapCanvasLines(ctx, text, WIDTH - 200), delay, bellTime
+            ) : null;
             const printingTime = chars.length * delay / 1000;
 
             const introTime = crisis.enabled ? 0 : Number(
@@ -740,7 +744,7 @@ const bellTime =
                 document.getElementById("cinematic-outro")?.value ?? 0
             );
 
-            const totalTime =
+            const totalTime = sequence ? sequence.end + outroTime :
                 introTime +
                 bellTime +
                 printingTime +
@@ -959,10 +963,21 @@ if (session.soundtrackSource) {
 
 
             if (session.mechanicalAudio) {
-                scheduleAudio(session, chars, delay, bellTime, audioStartTime + introTime);
-                window.wireCrisisAudio?.schedule(session, audioStartTime + introTime,
-                    bellTime + printingTime + FINAL_HOLD_SECONDS,
-                    Number(document.getElementById("audio-volume").value) / 100);
+                if (sequence) {
+                    sequence.pages.forEach((page, index) => {
+                        const initialBell = index === 0 ? bellTime : 0;
+                        scheduleAudio(session, page.chars, delay, initialBell,
+                            audioStartTime + page.start - initialBell);
+                    });
+                    // One ambient bed and one signal-fade envelope for the whole sequence.
+                    window.wireCrisisAudio?.schedule(session, audioStartTime, sequence.end,
+                        Number(document.getElementById("audio-volume").value) / 100);
+                } else {
+                    scheduleAudio(session, chars, delay, bellTime, audioStartTime + introTime);
+                    window.wireCrisisAudio?.schedule(session, audioStartTime + introTime,
+                        bellTime + printingTime + FINAL_HOLD_SECONDS,
+                        Number(document.getElementById("audio-volume").value) / 100);
+                }
             }
 
             let previousCount = -1;
@@ -995,6 +1010,27 @@ if (session.soundtrackSource) {
                     Math.max(0, session.audioContext
                         ? session.audioContext.currentTime - audioStartTime
                         : (now - startTime) / 1000);
+
+                if (sequence) {
+                    const page = window.wireCrisisSequence.frame(sequence, elapsed);
+                    if (page.black) drawCinematicCard(ctx, true);
+                    else drawFrame(ctx, page.text, page.complete);
+                    captureFrame();
+                    if (preview.textContent !== page.text) preview.textContent = page.text;
+                    const seconds = Math.floor(elapsed);
+                    if (seconds !== previousSecond) {
+                        status.textContent = "REC — DISPATCH " + Math.min(page.index + 1, sequence.pages.length) +
+                            " / " + sequence.pages.length + " — " + seconds + " / " + Math.ceil(totalTime) + " SEC";
+                        previousSecond = seconds;
+                    }
+                    if (elapsed >= totalTime) {
+                        session.completed = true;
+                        finishRecording();
+                        return;
+                    }
+                    session.frame = requestAnimationFrame(animate);
+                    return;
+                }
 
                 const printElapsed =
                     Math.max(0, elapsed - introTime - bellTime);
