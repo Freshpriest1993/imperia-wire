@@ -173,6 +173,7 @@
   motion.addEventListener?.('change',sync);
   document.addEventListener('input',requestTerminalFrame);
   document.addEventListener('change',requestTerminalFrame);
+  document.addEventListener('wire-emblem-change',requestTerminalFrame);
   mode.addEventListener('change',()=>terminal.reset(screenContext));
   function startSignalClock(){previewStart=performance.now();terminal.reset(screenContext);}
   $('transmit')?.addEventListener('click',()=>{if(settings().enabled)startSignalClock();},true);
@@ -186,11 +187,20 @@
     const elapsed=Number.isFinite(c.elapsed)?Math.max(0,c.elapsed):(now-clocks.get(c))/1000;
     const f=signal(c,elapsed);
     ctx.save();ctx.fillStyle='#000';ctx.fillRect(0,0,width,height);font(ctx);
-    ctx.fillStyle='#e9e7df';const left=100,top=106,step=42;
+    // Security markings sit at y=48. Stack the emblem and scrolling text below them.
+    const emblemBottom = c.terminal && window.wireEmblem?.draw(ctx, 0, width, 72,
+      {alignTop:true, phosphorInk:c.terminal.ink});
+    const top = emblemBottom ? emblemBottom + 42 : 106;
+    ctx.fillStyle='#e9e7df';const left=100,step=42;
     const count=Math.max(1,Math.floor((height-90-top)/step)+1);
     const rows=String(text).split('\n').slice(-count);
     ctx.save();ctx.globalAlpha=f.reception;
     if(c.terminal){
+      if(emblemBottom){
+        ctx.beginPath();
+        ctx.rect(0,emblemBottom+4,width,height-emblemBottom-4);
+        ctx.clip();
+      }
       terminal.drawBody(ctx,rows,left+f.drift,top,step,elapsed,c.terminal,c.reduced);
     }else{
       ctx.shadowBlur=f.glow;ctx.shadowColor='rgba(225,225,210,.65)';

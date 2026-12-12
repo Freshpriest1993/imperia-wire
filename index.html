@@ -3896,6 +3896,7 @@ customStamp.addEventListener("input", updateStamp);
 
     let originalImage = null;
     let monochromeImage = null;
+    const phosphorImages = new WeakMap();
     let uploadVersion = 0;
 
     // ==========================================
@@ -3974,6 +3975,29 @@ customStamp.addEventListener("input", updateStamp);
 
         ctx.putImageData(pixels, 0, 0);
 
+        return canvas;
+    }
+
+    // Derive a display copy from the grayscale artwork once per image and ink.
+    // A minimum brightness keeps dark insignia legible on a black terminal.
+    function phosphorImage(source, ink) {
+        const cached = phosphorImages.get(source);
+        if (cached?.ink === ink) return cached.canvas;
+        const canvas = document.createElement("canvas");
+        canvas.width = source.width;
+        canvas.height = source.height;
+        const ctx = canvas.getContext("2d");
+        const pixels = source.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+        const rgb = parseInt(ink.slice(1), 16);
+        const red = rgb >> 16, green = (rgb >> 8) & 255, blue = rgb & 255;
+        for (let i = 0; i < pixels.data.length; i += 4) {
+            const brightness = 0.25 + 0.75 * pixels.data[i] / 255;
+            pixels.data[i] = red * brightness;
+            pixels.data[i + 1] = green * brightness;
+            pixels.data[i + 2] = blue * brightness;
+        }
+        ctx.putImageData(pixels, 0, 0);
+        phosphorImages.set(source, {ink, canvas});
         return canvas;
     }
 
@@ -4119,6 +4143,7 @@ customStamp.addEventListener("input", updateStamp);
             settings.size;
 
         preview.hidden = !isActive();
+        document.dispatchEvent(new Event("wire-emblem-change"));
 
         if (!isActive()) return;
 
@@ -4151,13 +4176,16 @@ customStamp.addEventListener("input", updateStamp);
         ctx,
         paperX,
         paperWidth,
-        centerY
+        anchorY,
+        {alignTop = false, phosphorInk = null} = {}
     ) {
 
         if (!isActive()) return;
 
         const settings = getSettings();
-        const image = getImage();
+        const image = settings.style === "mono" && phosphorInk
+            ? phosphorImage(monochromeImage, phosphorInk)
+            : getImage();
 
         const scale = settings.size /
             Math.max(image.width, image.height);
@@ -4181,7 +4209,7 @@ customStamp.addEventListener("input", updateStamp);
                 (paperWidth - width) / 2;
         }
 
-        const y = centerY - height / 2;
+        const y = alignTop ? anchorY : anchorY - height / 2;
 
         ctx.save();
 
@@ -4195,6 +4223,7 @@ customStamp.addEventListener("input", updateStamp);
         );
 
         ctx.restore();
+        return y + height;
     }
 
     // ==========================================

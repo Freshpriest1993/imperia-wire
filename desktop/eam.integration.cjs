@@ -122,6 +122,53 @@ async function exerciseRenderer(exerciseTerminal) {
     await wait(150);
     check($('output').textContent === partial && !$('iw-eam-status').textContent, 'Stop freezes the active transmission');
 
+    // A wide, transparent emblem with two known colors lets us check the exported pixels.
+    const emblem = document.createElement('canvas');
+    emblem.width = 64; emblem.height = 32;
+    const art = emblem.getContext('2d');
+    art.fillStyle = '#0060ff'; art.fillRect(4, 4, 24, 24);
+    art.fillStyle = '#fff'; art.fillRect(36, 4, 24, 24);
+    const upload = new DataTransfer();
+    upload.items.add(new File([await new Promise(resolve => emblem.toBlob(resolve))], 'fixture.png', {type:'image/png'}));
+    set('iw-crisis-intensity', 'off');
+    set('iw-eam-cursor', 'steady');
+    set('iw-eam-persistence', false);
+    set('iw-eam-scan', '0');
+    set('emblem-size', '160');
+    $('emblem-file').files = upload.files;
+    $('emblem-file').dispatchEvent(new Event('change', {bubbles:true}));
+    const liveScreen = document.querySelector('.iw-eam-terminal').getContext('2d');
+    const pixel = (ctx, x, y) => Array.from(ctx.getImageData(x, y, 1, 1).data.slice(0, 3)).join();
+    await until(() => pixel(liveScreen, 670, 110) === '0,96,255', 'Original-color emblem on idle EAM screen');
+    const originalEmblem = wireEmblem.snapshot();
+    for (const [position, x] of [['left', 130], ['right', 1210], ['center', 670]]) {
+        set('emblem-position', position);
+        await until(() => pixel(liveScreen, x, 110) === '0,96,255', position + ' emblem alignment');
+    }
+    for (const style of ['color', 'mono']) {
+        set('emblem-style', style);
+        const color = style === 'color' ? '255,255,255' : '255,176,0';
+        await until(() => pixel(liveScreen, 750, 110) === color, style + ' emblem preview');
+        const name = 'imperia-wire-transmission.png';
+        files.delete(name); $('download-png').click();
+        await until(() => files.has(name), 'Emblem PNG');
+        const image = await createImageBitmap(await (await fetch(files.get(name))).blob());
+        const canvas = document.createElement('canvas');
+        canvas.width = image.width; canvas.height = image.height;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(image, 0, 0); image.close();
+        check(pixel(ctx, 750, 110) === color && pixel(ctx, 720, 110) === '0,0,0' &&
+            (style !== 'color' || pixel(ctx, 670, 110) === '0,96,255'), style + ' emblem and transparency survive PNG export');
+        const header = ctx.getImageData(90, 72, 520, 81).data;
+        const firstLit = header.findIndex((v, i) => i % 4 !== 3 && v > 0);
+        check(firstLit < 0, 'Transmission text clears the emblem band' + (firstLit < 0 ? '' :
+            ' (lit pixel at ' + (90 + Math.floor(firstLit / 4) % 520) + ', ' +
+            (72 + Math.floor(firstLit / (4 * 520))) + ', channel value ' + header[firstLit] + ')'));
+    }
+    set('emblem-enabled', false);
+    await until(() => pixel(liveScreen, 750, 110) === '0,0,0', 'Disabled emblem clears the screen');
+    set('emblem-enabled', true);
+    set('iw-eam-cursor', 'slow'); set('iw-eam-persistence', true); set('iw-eam-scan', '60');
     set('iw-project-name', 'Receiver');
     $('iw-project-save').click();
     await until(() => files.has('Receiver.iw-project.json'), 'Project save');
@@ -135,9 +182,14 @@ async function exerciseRenderer(exerciseTerminal) {
         check($('iw-project-status').textContent.startsWith('PROJECT LOADED'), 'Project file loads');
     }
     set('iw-crisis-mode', 'paper');
+    $('remove-emblem').click();
+    set('emblem-style', 'color');
     set('iw-eam-scene', 'radio');
     for (const [id, value] of Object.entries(wireEamTerminal.defaults)) set(id, value);
     await load(project);
+    check(wireEmblem.active() && wireEmblem.snapshot() === originalEmblem &&
+        $('emblem-style').value === 'mono' && $('emblem-size').value === '160',
+        'Project restores original artwork and phosphor style from existing emblem fields');
     check(wireEam.selected() && $('iw-eam-scene').value === 'subsea' && $('message').value.includes('Lantern'),
         'Project round trip restores mode, receiver environment and message');
     const restored = wireCrisis.settings().terminal;
@@ -174,7 +226,12 @@ async function exerciseRenderer(exerciseTerminal) {
             ctx.drawImage(video, 0, 0);
             const rgb = $('iw-eam-color').value.slice(1).match(/../g).map(hex => parseInt(hex, 16));
             const hue = rgb.map(v => v / Math.max(...rgb));
-            const pixels = ctx.getImageData(55, 45, 800, 450).data;
+            const pixels = ctx.getImageData(55, 150, 800, 345).data;
+            const originalColor = $('emblem-style').value === 'color';
+            const emblemPixel = ctx.getImageData(originalColor ? 447 : 500, 73, 1, 1).data;
+            const expected = originalColor ? [0,96,255] : rgb;
+            check(expected.every((v, ch) => Math.abs(emblemPixel[ch] - v) < 45),
+                'Decoded video includes the ' + (originalColor ? 'original-color' : 'phosphor') + ' emblem');
             let matches = 0;
             // Scaling and lossy video encoding dim thin glyphs. Compare the proportions
             // of the three color channels on bright pixels; PNGs are tested exactly.
@@ -202,6 +259,7 @@ async function exerciseRenderer(exerciseTerminal) {
     set('audio-enabled', false);
     set('print-speed', '0');
     set('iw-eam-color', '#FF3333');
+    set('emblem-style', 'color');
     await record(960, false);
     const soundtrack = new DataTransfer();
     const wav = await (await fetch('assets/audio/eam/radio_static.wav')).blob();

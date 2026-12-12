@@ -40,6 +40,8 @@
         showLevels();
         function sync() {
             panel.hidden = mode.value !== 'eam';
+            $('emblem-style').querySelector('option[value="mono"]').textContent =
+                panel.hidden ? 'ARCHIVAL MONOCHROME' : 'TERMINAL PHOSPHOR';
             for (const id of ['iw-crisis-scan', 'iw-crisis-glow']) $(id).closest('label').hidden = !panel.hidden;
         }
         mode.addEventListener('change', sync);
@@ -68,8 +70,8 @@
         const cursorY = top + last * step - 25;
         if (terminal.persistence && !reduced) {
             let history = histories.get(ctx);
-            if (!history || history.ink !== terminal.ink || elapsed < history.time || elapsed - history.time > lifetime) {
-                history = {ink: terminal.ink, ghosts: []};
+            if (!history || history.top !== top || history.ink !== terminal.ink || elapsed < history.time || elapsed - history.time > lifetime) {
+                history = {ink: terminal.ink, top, ghosts: []};
             }
             if (history.rows) {
                 history.rows.forEach((line, i) => {
