@@ -166,20 +166,15 @@ window.wireStamp?.drawGroup(
     200
 );
 // IW-018: Institutional emblem
-window.wireEmblem?.draw(
+const stampOffset = window.wireStamp?.getLayoutOffset() || 0;
+const emblemBottom = window.wireEmblem?.draw(
     ctx,
     120,
     1680,
-    240 + (window.wireStamp?.getLayoutOffset() || 0)
+    170 + stampOffset, {alignTop: true}
 );
 
-const emblemActive =
-    Boolean(window.wireEmblem?.active());
-
-const textStartY = (
-    emblemActive ? 385 : 205
-) + pageLayout.topOffset +
-    (window.wireStamp?.getLayoutOffset() || 0);
+const textStartY = pageLayout.topOffset + (emblemBottom ? emblemBottom + 62 : 205 + stampOffset);
 
 const lineHeight =
     window.wireAppearance.getBodyLineHeight(44);

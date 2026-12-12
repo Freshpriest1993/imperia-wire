@@ -24,7 +24,7 @@ if (!process.versions.electron) {
         win.webContents.once('did-finish-load', async () => {
             try {
                 const report = await win.webContents.executeJavaScript(
-                    '(' + exerciseRenderer.toString() + ')(' + exerciseTerminal.toString() + ')', true);
+                    '(' + exerciseRenderer.toString() + ')(' + exerciseTerminal.toString() + ',' + exerciseSizes.toString() + ')', true);
                 console.log(report.join('\n'));
                 clearTimeout(timeout);
                 app.exit(0);
@@ -37,7 +37,7 @@ if (!process.versions.electron) {
     require('./main.cjs');
 }
 
-async function exerciseRenderer(exerciseTerminal) {
+async function exerciseRenderer(exerciseTerminal, exerciseSizes) {
     const $ = id => document.getElementById(id);
     const report = [];
     function check(condition, message) {
@@ -72,6 +72,7 @@ async function exerciseRenderer(exerciseTerminal) {
     set('print-speed', '10');
     set('audio-enabled', true);
     const paper = createTransmission();
+    check($('emblem-size').value === '120' && $('emblem-size-number').value === '120', 'Both size controls default to 120');
     check(!wireCrisis.settings().enabled, 'Paper is the default');
     set('iw-crisis-mode', 'crisis');
     set('iw-sequence-composition', 'dispatches');
@@ -173,13 +174,15 @@ async function exerciseRenderer(exerciseTerminal) {
     $('iw-project-save').click();
     await until(() => files.has('Receiver.iw-project.json'), 'Project save');
     const project = await (await fetch(files.get('Receiver.iw-project.json'))).json();
-    async function load(projectData) {
+    async function load(projectData, expectInvalidSize = false) {
         const transfer = new DataTransfer();
         transfer.items.add(new File([JSON.stringify(projectData)], 'test.json'));
         $('iw-project-file').files = transfer.files;
         $('iw-project-load').click();
         await until(() => !$('iw-project-load').disabled, 'Project load');
-        check($('iw-project-status').textContent.startsWith('PROJECT LOADED'), 'Project file loads');
+        const status = $('iw-project-status').textContent;
+        if (expectInvalidSize) check(status.includes('Range out of bounds: emblem-size'), 'Project rejects out-of-range size');
+        else check(status.startsWith('PROJECT LOADED'), 'Project file loads');
     }
     set('iw-crisis-mode', 'paper');
     $('remove-emblem').click();
@@ -206,7 +209,7 @@ async function exerciseRenderer(exerciseTerminal) {
     await until(() => !$('iw-crisis-mode').disabled, 'Cancel recording');
     check(!files.has('imperia-wire-transmission.webm') && $('video-status').textContent.includes('cancelled'),
         'Cancelled EAM recording releases controls and discards partial video');
-    async function record(width, expectAudio) {
+    async function record(width, expectAudio, verifyFrame) {
         const name = 'imperia-wire-transmission.webm';
         files.delete(name);
         $('record-video').click();
@@ -217,30 +220,33 @@ async function exerciseRenderer(exerciseTerminal) {
         check(video.videoWidth === width && video.videoHeight === 720 && video.duration >= 4.9,
             'Exported ' + $('iw-crisis-mode').value + ' WebM metadata: ' + video.videoWidth + ' × ' +
             video.videoHeight + ', ' + video.duration.toFixed(2) + ' sec (expected ' + width + ' × 720)');
-        if (wireEam.selected()) {
+        if (wireEam.selected() || verifyFrame) {
             video.currentTime = video.duration / 2;
             await until(() => !video.seeking && video.readyState >= 2, 'Decoded terminal video frame');
             const sample = document.createElement('canvas');
             sample.width = width; sample.height = 720;
             const ctx = sample.getContext('2d');
             ctx.drawImage(video, 0, 0);
-            const rgb = $('iw-eam-color').value.slice(1).match(/../g).map(hex => parseInt(hex, 16));
-            const hue = rgb.map(v => v / Math.max(...rgb));
-            const pixels = ctx.getImageData(55, 150, 800, 345).data;
-            const originalColor = $('emblem-style').value === 'color';
-            const emblemPixel = ctx.getImageData(originalColor ? 447 : 500, 73, 1, 1).data;
-            const expected = originalColor ? [0,96,255] : rgb;
-            check(expected.every((v, ch) => Math.abs(emblemPixel[ch] - v) < 45),
-                'Decoded video includes the ' + (originalColor ? 'original-color' : 'phosphor') + ' emblem');
-            let matches = 0;
-            // Scaling and lossy video encoding dim thin glyphs. Compare the proportions
-            // of the three color channels on bright pixels; PNGs are tested exactly.
-            for (let i = 0; i < pixels.length; i += 4) {
-                const peak = Math.max(pixels[i], pixels[i + 1], pixels[i + 2]);
-                if (peak >= 120 && hue.every((v, ch) => Math.abs(pixels[i + ch] / peak - v) < 0.18)) matches++;
+            if (verifyFrame) verifyFrame(ctx);
+            else {
+                const rgb = $('iw-eam-color').value.slice(1).match(/../g).map(hex => parseInt(hex, 16));
+                const hue = rgb.map(v => v / Math.max(...rgb));
+                const pixels = ctx.getImageData(55, 150, 800, 345).data;
+                const originalColor = $('emblem-style').value === 'color';
+                const emblemPixel = ctx.getImageData(originalColor ? 447 : 500, 73, 1, 1).data;
+                const expected = originalColor ? [0,96,255] : rgb;
+                check(expected.every((v, ch) => Math.abs(emblemPixel[ch] - v) < 45),
+                    'Decoded video includes the ' + (originalColor ? 'original-color' : 'phosphor') + ' emblem');
+                let matches = 0;
+                // Scaling and lossy video encoding dim thin glyphs. Compare the proportions
+                // of the three color channels on bright pixels; PNGs are tested exactly.
+                for (let i = 0; i < pixels.length; i += 4) {
+                    const peak = Math.max(pixels[i], pixels[i + 1], pixels[i + 2]);
+                    if (peak >= 120 && hue.every((v, ch) => Math.abs(pixels[i + ch] / peak - v) < 0.18)) matches++;
+                }
+                check(matches > 50, 'Decoded video body contains the selected ' + $('iw-eam-color').value +
+                    ' phosphor (' + matches + ' bright matching pixels at ' + video.currentTime.toFixed(2) + 's)');
             }
-            check(matches > 50, 'Decoded video body contains the selected ' + $('iw-eam-color').value +
-                ' phosphor (' + matches + ' bright matching pixels at ' + video.currentTime.toFixed(2) + 's)');
         }
         const bytes = await (await fetch(video.src)).arrayBuffer();
         if (expectAudio) {
@@ -311,8 +317,94 @@ async function exerciseRenderer(exerciseTerminal) {
         set('iw-crisis-mode', 'paper');
         check(createTransmission() === original, 'EAM preserves ' + format.value + ' transmission formatting');
     }
+    await exerciseSizes(check, set, files, until, project, load, record);
     await decoder.close();
     return report;
+}
+
+async function exerciseSizes(check, set, files, until, project, load, record) {
+    const $ = id => document.getElementById(id);
+    const slider = $('emblem-size'), number = $('emblem-size-number');
+    set(number.id, '401'); check(slider.value === '400' && number.value === '400', 'Numeric maximum clamps on commit');
+    set(number.id, '2'); check(slider.value === '40' && number.value === '40', 'Numeric minimum clamps on commit');
+    set(number.id, ''); check(number.value === '40', 'Empty entry restores the current size');
+    const portrait = document.createElement('canvas');
+    portrait.width = 32; portrait.height = 64;
+    const paint = portrait.getContext('2d');
+    paint.fillStyle = '#0060ff'; paint.fillRect(0, 0, 32, 64);
+    const fixture = structuredClone(project);
+    fixture.emblem = portrait.toDataURL();
+    Object.assign(fixture.settings, {'emblem-size':'400', 'emblem-style':'color', 'stamp-enabled':true,
+        'stamp-selection':'SECRET', 'secondary-stamp':'CONFIDENTIAL', 'tertiary-stamp':'TOP SECRET',
+        'wire-document-spacing':'compact', 'wire-font-size':'130', 'iw-crisis-intensity':'off',
+        'iw-eam-scan':'0', 'iw-eam-persistence':false, 'print-speed':'0', 'iw-export-resolution':'720'});
+    await load(fixture);
+    check(number.value === '400' && wireStamp.getAll().length === 3, 'Project imports maximum size with three markings');
+    for (const outside of ['39','401']) {
+        await load({...fixture, settings:{...fixture.settings, 'emblem-size':outside}}, true);
+        check(number.value === '400', 'Rejected project preserves the open draft size');
+    }
+
+    // Inspect the corners and the adjacent pixels on every edge of a 1:2 emblem.
+    function fits(ctx, x, y, w, h, inset = 0) {
+        function blue(px, py) {
+            const [r,g,b] = ctx.getImageData(Math.floor(px),Math.floor(py),1,1).data;
+            return r < 40 && Math.abs(g-96) < 35 && b > 210;
+        }
+        const right=x+w-1, bottom=y+h-1;
+        return [x+inset,right-inset].every(px => [y+inset,bottom-inset].every(py => blue(px,py))) &&
+            !blue(x-1-inset,y+h/2) && !blue(right+1+inset,y+h/2) &&
+            !blue(x+w/2,y-1-inset) && !blue(x+w/2,bottom+1+inset);
+    }
+    for (const mode of ['eam','paper']) {
+        set('iw-crisis-mode', mode);
+        for (const size of [40,120,220,300,400]) {
+            set(mode === 'eam' ? number.id : slider.id, String(size));
+            check(+number.value === size && +slider.value === size, mode + ' size controls synchronize at ' + size);
+            for (const align of ['left','center','right']) {
+                set('emblem-position', align);
+                const width = mode === 'eam' ? 1440 : 1600;
+                const w=size/2, x=align==='left' ? 100 : align==='right' ? width-100-w : (width-w)/2;
+                const y = mode === 'eam' ? 72 : 284;
+                if (mode === 'eam') {
+                    const live = document.querySelector('.iw-eam-terminal').getContext('2d');
+                    await until(() => fits(live,x,y,w,size), 'Live emblem ' + size + ' ' + align);
+                } else {
+                    const box = $('emblem-preview'), rect = box.firstElementChild.getBoundingClientRect();
+                    check(Math.abs(rect.height-size*0.55)<0.1 && Math.abs(rect.width-w*0.55)<0.1 &&
+                        getComputedStyle(box).textAlign === align && rect.bottom <= $('output').getBoundingClientRect().top,
+                        'Paper preview fits ' + size + ' ' + align);
+                }
+                const name='imperia-wire-transmission.png';
+                files.delete(name); $('download-png').click();
+                await until(() => files.has(name), 'Size matrix PNG');
+                const image=await createImageBitmap(await (await fetch(files.get(name))).blob());
+                const canvas=document.createElement('canvas'); canvas.width=image.width; canvas.height=image.height;
+                const ctx=canvas.getContext('2d'); ctx.drawImage(image,0,0); image.close();
+                check(fits(ctx,x,y,w,size), mode + ' PNG fits ' + size + ' ' + align);
+            }
+        }
+        const scale=2/3;
+        const x=mode==='eam' ? 1140 : 1500, y=mode==='eam' ? 72 : 270;
+        await record(mode==='eam' ? 960 : 1280, false, ctx =>
+            check(fits(ctx,x*scale,y*scale,200*scale,400*scale,3), mode + ' video fits the entire 400 px portrait'));
+    }
+    const portable = {format:'IMPERIA-WIRE-TEMPLATE',version:1,template:{
+        name:'Size test', settings:{...fixture.settings}, emblem:fixture.emblem}};
+    for (const size of ['39','401','40','400']) {
+        portable.template.settings['emblem-size']=size;
+        const transfer=new DataTransfer();
+        transfer.items.add(new File([JSON.stringify(portable)],'size.iw.json'));
+        $('preset-import-file').files=transfer.files;
+        $('preset-import-file').dispatchEvent(new Event('change'));
+        const valid=size==='40'||size==='400';
+        await until(() => $('preset-status').textContent.startsWith(valid?'TEMPLATE IMPORTED':'IMPORT REJECTED'), 'Template validation ' + size);
+        if (valid) {
+            $('preset-load').click();
+            await until(() => $('preset-status').textContent.startsWith('TEMPLATE LOADED'), 'Template restore');
+            check(number.value===size && slider.value===size, 'Imported template restores size ' + size);
+        }
+    }
 }
 
 async function exerciseTerminal(check, set, files, until) {

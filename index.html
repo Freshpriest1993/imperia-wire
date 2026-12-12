@@ -644,12 +644,12 @@ document.getElementById("stop-transmission")
         const contentWidth = paperWidth - margin * 2;
         const lineHeight =
             window.wireAppearance.getBodyLineHeight(58);
-        const startY = (
-            window.wireEmblem?.active()
-                ? 410
-                : 230
-        ) + pageLayout.topOffset +
-            (window.wireStamp?.getLayoutOffset() || 0);
+        const stampOffset = window.wireStamp?.getLayoutOffset() || 0;
+        const emblemTop = 184 + stampOffset;
+        const emblemHeight = window.wireEmblem?.dimensions().height || 0;
+        const startY = pageLayout.topOffset + (emblemHeight
+            ? emblemTop + emblemHeight + 72
+            : 230 + stampOffset);
 
         canvas.width = paperWidth;
         window.wireAppearance.applyBodyTypography(ctx, 38);
@@ -739,7 +739,7 @@ window.wireEmblem?.draw(
     ctx,
     0,
     canvas.width,
-    250 + (window.wireStamp?.getLayoutOffset() || 0)
+    emblemTop, {alignTop: true}
 );
         // Transmission body
         ctx.textAlign = "left";
@@ -3809,16 +3809,14 @@ customStamp.addEventListener("input", updateStamp);
                    id="emblem-file"
                    accept="image/png,image/jpeg,image/webp">
 
-            <label for="emblem-size">
-                EMBLEM SIZE —
-                <span id="emblem-size-display">120</span>
-            </label>
+            <label for="emblem-size">EMBLEM SIZE (LONGEST EDGE IN PIXELS)</label>
 
             <input type="range"
                    id="emblem-size"
-                   min="80"
-                   max="160"
+                   min="40"
+                   max="400"
                    value="120">
+            <input type="number" id="emblem-size-number" aria-label="Exact emblem size in pixels">
 
             <label for="emblem-position">
                 EMBLEM POSITION
@@ -3898,6 +3896,10 @@ customStamp.addEventListener("input", updateStamp);
     let monochromeImage = null;
     const phosphorImages = new WeakMap();
     let uploadVersion = 0;
+    const sizeSlider = byId("emblem-size");
+    const sizeNumber = byId("emblem-size-number");
+    sizeNumber.min = sizeSlider.min;
+    sizeNumber.max = sizeSlider.max;
 
     // ==========================================
     // SHARED EMBLEM SETTINGS
@@ -3908,9 +3910,6 @@ customStamp.addEventListener("input", updateStamp);
         return {
             enabled:
                 byId("emblem-enabled").checked,
-
-            size:
-                Number(byId("emblem-size").value),
 
             position:
                 byId("emblem-position").value,
@@ -3932,6 +3931,12 @@ customStamp.addEventListener("input", updateStamp);
         return getSettings().style === "mono"
             ? monochromeImage
             : originalImage;
+    }
+
+    function dimensions() {
+        if (!isActive()) return {width: 0, height: 0};
+        const scale = sizeSlider.valueAsNumber / Math.max(originalImage.width, originalImage.height);
+        return {width: originalImage.width * scale, height: originalImage.height * scale};
     }
 
     // ==========================================
@@ -4139,8 +4144,7 @@ customStamp.addEventListener("input", updateStamp);
 
         const settings = getSettings();
 
-        byId("emblem-size-display").textContent =
-            settings.size;
+        sizeNumber.value = sizeSlider.value;
 
         preview.hidden = !isActive();
         document.dispatchEvent(new Event("wire-emblem-change"));
@@ -4157,12 +4161,7 @@ customStamp.addEventListener("input", updateStamp);
 
         ctx.drawImage(image, 0, 0);
 
-        const scale =
-            settings.size * 0.55 /
-            Math.max(image.width, image.height);
-
-        previewCanvas.style.width =
-            Math.round(image.width * scale) + "px";
+        previewCanvas.style.width = dimensions().width * 0.55 + "px";
 
         preview.style.textAlign =
             settings.position;
@@ -4187,11 +4186,7 @@ customStamp.addEventListener("input", updateStamp);
             ? phosphorImage(monochromeImage, phosphorInk)
             : getImage();
 
-        const scale = settings.size /
-            Math.max(image.width, image.height);
-
-        const width = image.width * scale;
-        const height = image.height * scale;
+        const {width, height} = dimensions();
 
         let x;
 
@@ -4242,10 +4237,19 @@ customStamp.addEventListener("input", updateStamp);
         );
     });
 
-    byId("emblem-size").addEventListener(
-        "input",
-        updatePreview
-    );
+    sizeSlider.addEventListener("input", updatePreview);
+    function applyTypedSize() {
+        if (Number.isFinite(sizeNumber.valueAsNumber)) sizeSlider.value = sizeNumber.value;
+        updatePreview();
+    }
+    sizeNumber.addEventListener("input", () => {
+        // Leave partial numbers editable until the user commits the field.
+        if (sizeNumber.value && sizeNumber.validity.valid) applyTypedSize();
+    });
+    sizeNumber.addEventListener("change", applyTypedSize);
+    sizeNumber.addEventListener("blur", () => {
+        if (sizeNumber.value !== sizeSlider.value) applyTypedSize();
+    });
 
     byId("remove-emblem").addEventListener(
         "click",
@@ -4327,6 +4331,7 @@ async function restoreEmblem(data) {
 
 window.wireEmblem = {
     active: isActive,
+    dimensions,
     draw: drawEmblem,
     snapshot: snapshotEmblem,
     restore: restoreEmblem
